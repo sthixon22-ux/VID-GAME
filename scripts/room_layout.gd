@@ -51,6 +51,10 @@ static func crown_vault()->Dictionary:
  rect(cells,-1,1,-16,-10)
  rect(cells,-4,4,-22,-15)
  return cells
+static func crucible()->Dictionary:
+ var cells={}
+ for cell in storm_spire():cells[Vector2i(-cell.x,cell.y)]=true
+ return cells
 static func contains(cells:Dictionary,p:Vector3)->bool:
  return cells.has(Vector2i(floori((p.x+1)/2),floori((p.z+1)/2)))
 static func build(root:Node3D,cells:Dictionary,color_:Color,gaps:Array=[]):

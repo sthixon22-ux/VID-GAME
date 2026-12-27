@@ -2,7 +2,7 @@ class_name ExpeditionRules
 extends RefCounted
 static var regions:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/frontier_regions.json"))
 static func defaults()->Dictionary:
- return {"chests":[],"inscriptions":[],"briefed":[],"cleared":[],"side_claimed":[],"mirrors":[0,0,0],"lifts":[],"rooms":[],"boss_intro":[],"vines":[],"warmth":[],"ice_switches":[],"wind_angles":{},"wind_rods":[],"seal_inputs":{},"memory_seals":[],"ancestry_revealed":false}
+ return {"chests":[],"inscriptions":[],"briefed":[],"cleared":[],"side_claimed":[],"mirrors":[0,0,0],"lifts":[],"rooms":[],"boss_intro":[],"vines":[],"warmth":[],"ice_switches":[],"wind_angles":{},"wind_rods":[],"seal_inputs":{},"memory_seals":[],"ancestry_revealed":false,"coolant_settings":{},"cooled_channels":[]}
 static func progress(hero:Dictionary)->Dictionary:
  var c=MirefenRules.campaign(hero)
  if not c.get("expedition") is Dictionary:c.expedition={}
@@ -70,4 +70,5 @@ static func can_open(hero:Dictionary,region:String)->bool:
   "heat":return p.ice_switches.has(region+"0") and p.ice_switches.has(region+"1") and p.ice_switches.has(region+"2")
   "wind":return p.wind_rods.has(region+"0") and p.wind_rods.has(region+"1") and p.wind_rods.has(region+"2")
   "ancestral":return p.memory_seals.has(region+"0") and p.memory_seals.has(region+"1") and p.memory_seals.has(region+"2")
+  "coolant":return p.cooled_channels.has(region+"0") and p.cooled_channels.has(region+"1") and p.cooled_channels.has(region+"2")
  return false

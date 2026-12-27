@@ -930,5 +930,105 @@
       "Archivist Sable",
       "You owe neither blind obedience. Follow the old forge route to Cinderfall and see the cost of the plan with your own eyes."
     ]
+  ],
+  "cinderfall_intro": [
+    [
+      "Quartermaster Vesra",
+      "Before you ask: yes, I am demonkind. No, that does not mean I serve the generals. My people need clean water and a place to sleep."
+    ],
+    [
+      "Hero",
+      "I know what Vaelor is trying to do. I came to understand the cost."
+    ],
+    [
+      "Quartermaster Vesra",
+      "Read the relief markers at the ruined settlement, the coolant works and the unfinished crossing. We are not pawns, even when a king calls us his people."
+    ]
+  ],
+  "cinderfall_tablet_0": [
+    [
+      "Hero",
+      "Families from both realms were relocated when the underground gate heated. The relocation orders promised compensation that never arrived."
+    ]
+  ],
+  "cinderfall_tablet_1": [
+    [
+      "Hero",
+      "The coolant works were diverted to restart the old crossing. A note reads: “Pressure 2, flow 1. Pressure 1, flow 3. Pressure 3, flow 2.”"
+    ]
+  ],
+  "cinderfall_tablet_2": [
+    [
+      "Hero",
+      "Vaelor’s commission describes the forced opening as a necessary sacrifice. A human merchant counter-signed the delivery of the materials."
+    ]
+  ],
+  "cinderfall_key": [
+    [
+      "Quartermaster Vesra",
+      "Maelor was ordered to keep the crucible burning until the gates respond. Cool each magma channel by balancing its pressure and flow valves, then release the coolant. The protectors will resist."
+    ],
+    [
+      "Hero",
+      "Why did the people follow Vaelor?"
+    ],
+    [
+      "Quartermaster Vesra",
+      "Because our homes were cut off. He offered passage. That does not excuse sacrificing yours or ours."
+    ]
+  ],
+  "cinderfall_boss_before": [
+    [
+      "General Maelor",
+      "The gates must open. We have waited generations for a road home."
+    ],
+    [
+      "Hero",
+      "Then why are your own people sleeping in a relief camp?"
+    ],
+    [
+      "General Maelor",
+      "Aldren sealed the crossings. Vaelor says this is the only way back."
+    ],
+    [
+      "Hero",
+      "I know who Vaelor is. I am not here to obey him."
+    ]
+  ],
+  "cinderfall_boss_after": [
+    [
+      "General Maelor",
+      "The flow has stabilized. I can hear the water again."
+    ],
+    [
+      "Hero",
+      "Your people can still have a road home without burning someone else’s."
+    ],
+    [
+      "General Maelor",
+      "The Herald of Ash wanted the suffering to spread. Vaelor’s orders allowed it. Aldren’s blockades created it. Neither crown will admit its debt."
+    ],
+    [
+      "Hero",
+      "Who will tell me the rest?"
+    ],
+    [
+      "General Maelor",
+      "A wardkeeper in Mournglen has been sheltering people from both sides. She knows the old gates and refused both courts."
+    ]
+  ],
+  "cinderfall_after": [
+    [
+      "Quartermaster Vesra",
+      "The water is flowing. Reth can bring the displaced families back to the spring."
+    ],
+    [
+      "Hero",
+      "Maelor directed me to a wardkeeper in Mournglen."
+    ],
+    [
+      "Quartermaster Vesra",
+      "Take the highland pass. Whatever he has asked of you, remember what the relief camp taught you. No one owns your choices."
+    ]
   ]
 }

@@ -21,9 +21,10 @@ func show_speaker(who:String):
  var humanoid=true
  var role:Array=PEOPLE.get(who,[])
  var boss_model=""
+ var demonic=false
  for region in ExpeditionRules.regions.values():
-  if who==region.quest_npc:role=[region.npc_class,region.npc_sex]
-  elif who==region.side_npc:role=["Ranger",region.get("side_sex","Female")]
+  if who==region.quest_npc:role=[region.npc_class,region.npc_sex];demonic=region.get("npc_demonic",false)
+  elif who==region.side_npc:role=["Ranger",region.get("side_sex","Female")];demonic=region.get("side_demonic",false)
   elif who==region.get("boss_speaker",""):boss_model=region.boss_model
  if who=="Hero":
   var appearance=State.hero.profile.duplicate(true);appearance["class"]=State.hero.primary
@@ -34,6 +35,7 @@ func show_speaker(who:String):
   var kinds={"The Hollow Warden":"Warden","Keeper of the Drowned Oath":"ReliquaryKeeper","Namarra":"GlassSovereign","Vorr":"IronrootColossus","Wolf":"Wolf"}
   model=Art.actor(boss_model if not boss_model.is_empty() else kinds.get(who,"Wolf"))
  world.add_child(model);model.rotation.y=PI
+ if demonic:MarshArt.decorate_demon(model)
  if humanoid:
   camera.position=Vector3(0,1.6,1.12);camera.look_at(Vector3(0,1.57,0))
  else:

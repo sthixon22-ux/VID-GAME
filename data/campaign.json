@@ -105,12 +105,12 @@
       "id": "cinderfall",
       "name": "Cinderfall",
       "biome": "volcanic",
-      "minimum_level": 63,
-      "maximum_level": 71,
+      "minimum_level": 34,
+      "maximum_level": 40,
       "main_dungeon": "dungeon_9",
       "unlocked_after": "dungeon_8",
       "starting_town": "cinderfall_camp",
-      "implementation": "planning"
+      "implementation": "playable_alpha"
     },
     {
       "id": "mournglen",
@@ -278,12 +278,12 @@
       "name": "Ashen Crucible",
       "region_id": "cinderfall",
       "number": 9,
-      "level_min": 63,
-      "level_max": 71,
+      "level_min": 34,
+      "level_max": 40,
       "central_mechanic": "magma_cooling",
       "boss_id": "ashbound_general",
-      "playable": false,
-      "existing_scene": null,
+      "playable": true,
+      "existing_scene": "res://scenes/ashen_crucible.tscn",
       "requires": [
         "dungeon_8"
       ],
@@ -556,7 +556,7 @@
         ]
       },
       "notes": "Volcanic salvage and infernal smithing",
-      "playable": false
+      "playable": true
     },
     {
       "id": "mournglen_refuge",

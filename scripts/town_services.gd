@@ -1,6 +1,7 @@
 class_name TownServices
 extends RefCounted
 const DOORS={
+ "cinderfall":[[Vector3(-8,0,8),"weapons","Cinderforge Arms"],[Vector3(8,0,8),"armor","The Ashen Loom"],[Vector3(-8,0,0),"items","Reth’s Relief Supplies"],[Vector3(8,0,0),"inn","The Lantern Tent"]],
  "underdeep":[[Vector3(-8,0,8),"weapons","Vesper Relics"],[Vector3(8,0,8),"armor","The Archive Loom"],[Vector3(-8,0,0),"items","Nerin’s Sundries"],[Vector3(8,0,0),"inn","The Quiet Page"]],
  "galecrest":[[Vector3(-8,0,8),"weapons","Harbor Arms"],[Vector3(8,0,8),"armor","Stormcloak Sailcloth"],[Vector3(-8,0,0),"items","Finn’s Chandlery"],[Vector3(8,0,0),"inn","The Anchored Gull"]],
  "nivehold":[[Vector3(-8,0,8),"weapons","Snowmere Steel"],[Vector3(8,0,8),"armor","The Winter Loom"],[Vector3(-8,0,0),"items","Oskar’s Provisions"],[Vector3(8,0,0),"inn","The Warm Lantern"]],
@@ -32,7 +33,7 @@ static func enter(tree:SceneTree,region:String,door:Array):
  State.shop_id=shop(region,door[1])
  State.save_game()
  tree.change_scene_to_file("res://scenes/town_interior.tscn")
-static func inn_price(region:String)->int:return {"forest":12,"mirefen":24,"sahir":32,"kharholt":45,"canopy":50,"nivehold":58,"galecrest":65,"underdeep":75}.get(region,12)
+static func inn_price(region:String)->int:return {"forest":12,"mirefen":24,"sahir":32,"kharholt":45,"canopy":50,"nivehold":58,"galecrest":65,"underdeep":75,"cinderfall":84}.get(region,12)
 static func rest(region:String)->bool:
  var price=inn_price(region)
  if State.hero.gold<price:return false

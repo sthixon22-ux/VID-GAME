@@ -111,9 +111,16 @@ static func valid_nested(data: Dictionary) -> bool:
  if campaign.has("expedition"):
   var progress=campaign.expedition
   if not progress is Dictionary:return false
-  for field in ["chests","inscriptions","briefed","cleared","side_claimed","lifts","rooms","boss_intro","vines","warmth","ice_switches","wind_rods","memory_seals"]:
+  for field in ["chests","inscriptions","briefed","cleared","side_claimed","lifts","rooms","boss_intro","vines","warmth","ice_switches","wind_rods","memory_seals","cooled_channels"]:
    if progress.has(field) and not string_array(progress[field]):return false
   if progress.has("ancestry_revealed") and not progress.ancestry_revealed is bool:return false
+  if progress.has("coolant_settings"):
+   if not progress.coolant_settings is Dictionary:return false
+   for key in progress.coolant_settings:
+    var pair=progress.coolant_settings[key]
+    if not key is String or not pair is Array or pair.size()!=2:return false
+    for value in pair:
+     if not numeric(value) or value<0 or value>3:return false
   if progress.has("seal_inputs"):
    if not progress.seal_inputs is Dictionary:return false
    for key in progress.seal_inputs:

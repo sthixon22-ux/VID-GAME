@@ -30,6 +30,7 @@ var vine_bridges:Array=[]
 var ice_gates:Array=[]
 var wind_bridges:Array=[]
 var seal_gates:Array=[]
+var magma_channels:Array=[]
 const HEAT_SHELTERS=[Vector3(-18,0,4),Vector3(18,0,-14),Vector3(-18,0,-40)]
 var yaw=0.0
 var pitch=-.5
@@ -59,6 +60,8 @@ func _ready():
    elif region_id=="sahir":child.environment.fog_light_color=Color("d1b68b");child.environment.ambient_light_color=Color("e2cfae")
    elif info.mechanic=="heat":child.environment.fog_light_color=Color("d9e5ed");child.environment.ambient_light_color=Color("c4dae6")
    elif info.mechanic=="wind":child.environment.fog_light_color=Color("9cbdcb");child.environment.ambient_light_color=Color("91aabc")
+   elif info.mechanic=="coolant":
+    child.environment.fog_light_color=Color("a87967");child.environment.ambient_light_color=Color("d4a08b")
    elif info.mechanic=="ancestral":
     child.environment.background_mode=Environment.BG_COLOR;child.environment.background_color=Color("191827");child.environment.fog_light_color=Color("635a80");child.environment.ambient_light_color=Color("9b8daf")
  if dungeon:build_dungeon()
@@ -97,7 +100,7 @@ func targets()->Array:
  return result
 func terrain(color_:Color)->ShaderMaterial:
  var material=ShaderMaterial.new();material.shader=load("res://assets/shaders/frontier_ground.gdshader")
- var type_="dirt" if region_id=="sahir" or info.mechanic=="heat" else "grass"
+ var type_="dirt" if region_id=="sahir" or info.mechanic in ["heat","coolant"] else "grass"
  material.set_shader_parameter("detail",load("res://assets/textures/rpg/"+type_+"_albedo.png"))
  material.set_shader_parameter("normal_detail",load("res://assets/textures/rpg/"+type_+"_normal.png"))
  material.set_shader_parameter("tint",color_)
@@ -121,8 +124,8 @@ func build_region():
   Art.box(self,pair[0],pair[1],Color(info.color).lightened(.13)).material_override=terrain(Color(info.color).lightened(.13))
  for pos in [Vector3(-8,0,5),Vector3(8,0,5),Vector3(-8,0,-3),Vector3(8,0,-3)]:VillageArt.cottage(self,pos)
  TownServices.signs(self,region_id)
- MarshArt.npc(self,GUIDE,info.quest_npc,info.npc_class,info.npc_sex)
- MarshArt.npc(self,Vector3(4,0,-8),info.side_npc,"Ranger",info.get("side_sex","Female"))
+ MarshArt.npc(self,GUIDE,info.quest_npc,info.npc_class,info.npc_sex,info.get("npc_demonic",false))
+ MarshArt.npc(self,Vector3(4,0,-8),info.side_npc,"Ranger",info.get("side_sex","Female"),info.get("side_demonic",false))
  var reserved=reserved_terrain_points()
  for i in 52:
   var rng=RandomNumberGenerator.new();rng.seed=1330+i*31+(int(info.number)-3)*500
@@ -179,6 +182,17 @@ func build_landmarks():
    var plank=Art.box(self,Vector3(29+i*.3,.4+i*.12,-30),Vector3(2,.16,.25),Color.WHITE)
    plank.rotation.z=.4;plank.material_override=Art.surface(Color("b0926d"),"wood",1)
   VillageArt.piece(self,"Prop_Crate",Vector3(30,0,-32),Vector3(1.2,1.1,1.2))
+ elif info.mechanic=="coolant":
+  for i in 10:
+   var x=-52 if i%2==0 else 52
+   Art.shape(self,Vector3(x,6,-62+i*9),Vector3(19,24+sin(i)*7,19),Color("554952"),"cone")
+  for i in 7:
+   var pos=Vector3(-44-i*.7,-.05,-45+i*9)
+   var magma=Art.shape(self,pos,Vector3(5,.15,7),Color("d96939"),"cylinder")
+   magma.material_override=BattleMotion.effect_material(Color("e17a42"),.7)
+  for point in targets():
+   VillageArt.piece(self,"Prop_Crate",point+Vector3(2.2,0,2),Vector3(1.15,1,1.12))
+   Art.box(self,point+Vector3(0,2.7,-1.8),Vector3(3,.2,1.3),Color("ac9380"))
  elif info.mechanic=="ancestral":
   for i in 11:
    var x=-50 if i%2==0 else 50
@@ -228,7 +242,7 @@ func build_landmarks():
    VillageArt.piece(self,"Prop_Crate",point,Vector3(1.1,.9,1.1))
    Art.box(self,point+Vector3(0,.9,0),Vector3(2,.1,1.3),Color("8e8b75"))
 func build_dungeon():
- cells=RoomLayout.storm_spire() if info.mechanic=="wind" else (RoomLayout.crown_vault() if info.mechanic=="ancestral" else RoomLayout.expedition())
+ cells=RoomLayout.storm_spire() if info.mechanic=="wind" else (RoomLayout.crown_vault() if info.mechanic=="ancestral" else (RoomLayout.crucible() if info.mechanic=="coolant" else RoomLayout.expedition()))
  if info.mechanic=="wind":
   var gaps:Array=[[],[],[]]
   for x in [-6,-5,-4]:
@@ -271,6 +285,24 @@ func build_dungeon():
    vine_bridges.append({"model":bridge,"cells":gaps[index]})
   refresh_vines()
  else:RoomLayout.build(self,cells,Color(info.dungeon_color))
+ if info.mechanic=="coolant":
+  var channels:Array=[[],[],[]]
+  for x in [4,5,6]:
+   for z in [-10,-9,-8]:channels[0].append(Vector2i(x,z))
+  for x in [-10,-9,-8]:
+   for z in [-10,-9,-8]:channels[1].append(Vector2i(x,z))
+  for x in [-1,0,1]:
+   for z in [-14,-13]:channels[2].append(Vector2i(x,z))
+  for i in 3:
+   var hot=Node3D.new();add_child(hot)
+   var cooled=Node3D.new();add_child(cooled)
+   for cell in channels[i]:
+    var pos=Vector3(cell.x*2,0,cell.y*2)
+    var lava=Art.box(hot,pos+Vector3(0,.035,0),Vector3(1.98,.05,1.98),Color("e87940"))
+    lava.material_override=BattleMotion.effect_material(Color("e87940"),.78)
+    Art.box(cooled,pos+Vector3(0,.035,0),Vector3(1.98,.06,1.98),Color("4f4e58")).material_override=Art.surface(Color("4b4c55"),"stone",1)
+   magma_channels.append({"hot":hot,"cooled":cooled,"cells":channels[i]})
+  refresh_cooling()
  if info.mechanic=="ancestral":
   var gates:Array=[[],[],[]]
   for x in [-2,-1,0,1,2]:gates[0].append(Vector2i(x,-4))
@@ -320,6 +352,12 @@ func build_dungeon():
    var beam=Art.box(beam_root,Vector3(0,0,-2),Vector3(.045,.045,4),Color("f3d995"))
    beam.material_override=BattleMotion.effect_material(Color("f3d995"),.75)
    mechanism_models.append({"mirror":mirror,"beam":beam_root})
+  elif info.mechanic=="coolant":
+   var valves=Node3D.new();add_child(valves);valves.position=p+Vector3(0,1.4,0)
+   for side in [-1,1]:
+    var wheel=Art.shape(valves,Vector3(side*.55,.25,0),Vector3(.85,.2,.85),Color("779eab" if side<0 else "b3a083"),"cylinder")
+    wheel.rotation.x=PI/2
+   mechanism_models.append({"mirror":valves})
   elif info.mechanic=="ancestral":
    var seal=Node3D.new();add_child(seal);seal.position=p+Vector3(0,1.4,0)
    for j in 4:
@@ -345,9 +383,9 @@ func build_dungeon():
   else:
    var wheel=Art.shape(self,p+Vector3(0,1.6,0),Vector3(1.8,.25,1.8),Color("b78f60"),"cylinder")
    mechanism_models.append({"mirror":wheel})
-  Art.sign_(self,p+Vector3(0,3,0),("Sun mirror" if region_id=="sahir" else ("Living root altar" if info.mechanic=="vines" else ("Ice switch" if info.mechanic=="heat" else ("Wind bridge & rod" if info.mechanic=="wind" else ("Witness seal" if info.mechanic=="ancestral" else "Steam lift")))))+" %s [E]" % (i+1))
+  Art.sign_(self,p+Vector3(0,3,0),("Sun mirror" if region_id=="sahir" else ("Living root altar" if info.mechanic=="vines" else ("Ice switch" if info.mechanic=="heat" else ("Wind bridge & rod" if info.mechanic=="wind" else ("Witness seal" if info.mechanic=="ancestral" else ("Coolant valves" if info.mechanic=="coolant" else "Steam lift"))))))+" %s [E]" % (i+1))
  Art.sign_(self,Vector3(0,2.4,3),"[E] Return to "+info.name)
- Art.sign_(self,Vector3(0,2.4,-18),"DAWN faces EAST · DUSK faces WEST · MOON faces SOUTH" if region_id=="sahir" else ("Water first · Light next · Join the roots" if info.mechanic=="vines" else ("Warm at a shelter before touching the frozen switches." if info.mechanic=="heat" else ("Face east · south · north; ground each lightning rod." if info.mechanic=="wind" else ("Read the three witness phrases in sequence." if info.mechanic=="ancestral" else "Cool the west anvil, then vent the east. Watchers carry the valve keys.")))))
+ Art.sign_(self,Vector3(0,2.4,-18),"DAWN faces EAST · DUSK faces WEST · MOON faces SOUTH" if region_id=="sahir" else ("Water first · Light next · Join the roots" if info.mechanic=="vines" else ("Warm at a shelter before touching the frozen switches." if info.mechanic=="heat" else ("Face east · south · north; ground each lightning rod." if info.mechanic=="wind" else ("Read the three witness phrases in sequence." if info.mechanic=="ancestral" else ("Balance coolant pressure and flow before release." if info.mechanic=="coolant" else "Cool the west anvil, then vent the east. Watchers carry the valve keys."))))))
  gate=Art.box(self,Vector3(0,1.5,-28),Vector3(5.5,3,.5),Color("a38d67"));gate.material_override=Art.surface(Color("a38d67"),"metal",2)
  boss=Art.actor(info.boss_model)
  add_child(boss);boss.position=BOSS
@@ -359,6 +397,12 @@ func build_dungeon():
   homes=[]
   for xy in info.room_homes:homes.append(Vector3(xy[0],0,xy[1]))
  for i in foes.size():spawn(homes[i],foes[i],int(info.number)*1000+100+i)
+func refresh_cooling():
+ for i in magma_channels.size():
+  var cooled=progress().cooled_channels.has(region_id+str(i))
+  magma_channels[i].hot.visible=not cooled
+  magma_channels[i].cooled.visible=cooled
+ if is_instance_valid(hud):hud.map.queue_redraw()
 func refresh_seals():
  for i in seal_gates.size():
   seal_gates[i].model.visible=not progress().memory_seals.has(region_id+str(i))
@@ -397,6 +441,10 @@ func spawn(point:Vector3,species:String,id:int):
 func modal()->bool:return transitioning or dialogue.active or options.active or auto_panel.active or menu.get_parent().get_parent().visible or puzzle.get_parent().get_parent().visible
 func walkable(p:Vector3)->bool:
  if dungeon:
+  if info.mechanic=="coolant":
+   var cell=Vector2i(floori((p.x+1)/2),floori((p.z+1)/2))
+   for i in magma_channels.size():
+    if not progress().cooled_channels.has(region_id+str(i)) and magma_channels[i].cells.has(cell):return false
   if info.mechanic=="ancestral":
    var cell=Vector2i(floori((p.x+1)/2),floori((p.z+1)/2))
    for i in seal_gates.size():
@@ -436,6 +484,9 @@ func _process(delta):
    if region_id=="sahir":
     mechanism_models[i].mirror.rotation.y=int(progress().mirrors[i])*PI/2
     mechanism_models[i].beam.rotation.y=int(progress().mirrors[i])*PI/2
+   elif info.mechanic=="coolant":
+    var pair:Array=progress().coolant_settings.get(region_id+str(i),[0,0])
+    for j in 2:mechanism_models[i].mirror.get_child(j).rotation.z=pair[j]*PI/2
    elif info.mechanic=="ancestral":
     mechanism_models[i].mirror.rotation.y=clock*.3 if progress().memory_seals.has(region_id+str(i)) else 0
    elif info.mechanic=="wind":
@@ -519,6 +570,26 @@ func mechanism(index:int):
   UI.label(puzzle,"Facing: "+["North","East","South","West"][progress().mirrors[index]])
   UI.button(puzzle,"Rotate mirror clockwise",func():progress().mirrors[index]=(int(progress().mirrors[index])+1)%4;State.save_game();mechanism(index))
   UI.label(puzzle,"All three beams align. The guardian chamber is open." if ExpeditionRules.can_open(State.hero,region_id) else "A beam waits for the other chambers.")
+ elif info.mechanic=="coolant":
+  var key=region_id+str(index)
+  var pair:Array=progress().coolant_settings.get(key,[0,0])
+  var target:Array=info.coolant_targets[index]
+  var cooled=progress().cooled_channels.has(key)
+  var previous=index==0 or progress().cooled_channels.has(region_id+str(index-1))
+  var guarded=not progress().rooms.has(str(int(info.number)*1000+100+index))
+  UI.label(puzzle,"COOLANT CHANNEL "+str(index+1))
+  UI.label(puzzle,str(info.coolant_clues[index]))
+  UI.label(puzzle,"Pressure: %s · Flow: %s" % [pair[0],pair[1]])
+  if cooled:UI.label(puzzle,"The magma has cooled to solid stone.")
+  elif guarded:UI.label(puzzle,"Defeat the chamber protector first.")
+  elif not previous:UI.label(puzzle,"Cool the previous channel first.")
+  for j in 2:
+   var valve=j
+   UI.button(puzzle,"Increase pressure" if j==0 else "Increase flow",func():
+    var next:Array=progress().coolant_settings.get(key,[0,0]).duplicate()
+    next[valve]=(int(next[valve])+1)%4;progress().coolant_settings[key]=next;State.save_game();mechanism(index)).disabled=cooled or guarded or not previous
+  UI.button(puzzle,"Release coolant",func():
+   progress().cooled_channels.append(key);refresh_cooling();State.save_game();mechanism(index)).disabled=cooled or guarded or not previous or int(pair[0])!=int(target[0]) or int(pair[1])!=int(target[1])
  elif info.mechanic=="ancestral":
   var key=region_id+str(index)
   var target:Array=info.seal_sequences[index]

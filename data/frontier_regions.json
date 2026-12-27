@@ -602,7 +602,7 @@
     "rock": "4b5366",
     "quest_npc": "Archivist Sable",
     "npc_class": "Sorcerer",
-    "next": "",
+    "next": "cinderfall",
     "prior": "galecrest",
     "dungeon": "hollow_crown",
     "boss": "memory_keeper",
@@ -694,7 +694,7 @@
     "inscription": "Registry fragment",
     "back_label": "Galecrest",
     "onward_label": "Cinderfall road",
-    "goal_cleared": "The sealed name is known · rest at Vesper Archive",
+    "goal_cleared": "The sealed name is known · the Cinderfall road is open",
     "dungeon_color": "625b7a",
     "mechanic": "ancestral",
     "dungeon_mobs": [
@@ -761,6 +761,174 @@
       "First the root shelters, then the lantern guides, then the bell calls.",
       "The crown signs, the root binds, the bell welcomes.",
       "The lantern bears witness, the bell speaks, the crown listens."
+    ]
+  },
+  "cinderfall": {
+    "name": "Cinderfall",
+    "town": "Cinderfall Encampment",
+    "color": "70584e",
+    "rock": "494651",
+    "quest_npc": "Quartermaster Vesra",
+    "npc_class": "Necromancer",
+    "npc_demonic": true,
+    "next": "",
+    "prior": "underdeep",
+    "requires_ancestry": true,
+    "dungeon": "ashen_crucible",
+    "boss": "ashbound_general",
+    "boss_id": 9300,
+    "title": "Ashen Crucible",
+    "objective": "Investigate three civilian relief sites, then report to Vesra.",
+    "locations": [
+      [
+        -26,
+        -15,
+        "Displaced settlement"
+      ],
+      [
+        27,
+        -21,
+        "Broken coolant works"
+      ],
+      [
+        -23,
+        -38,
+        "Unfinished crossing"
+      ],
+      [
+        25,
+        -43,
+        "Ember ravine"
+      ]
+    ],
+    "targets": [
+      [
+        -26,
+        -15
+      ],
+      [
+        27,
+        -21
+      ],
+      [
+        -23,
+        -38
+      ]
+    ],
+    "mobs": [
+      [
+        -20,
+        -5,
+        "ash_fiend"
+      ],
+      [
+        22,
+        -12,
+        "ember_hound"
+      ],
+      [
+        -18,
+        -28,
+        "slag_construct"
+      ],
+      [
+        24,
+        -34,
+        "ash_fiend"
+      ],
+      [
+        4,
+        -38,
+        "slag_construct"
+      ],
+      [
+        30,
+        7,
+        "ash_fiend"
+      ]
+    ],
+    "reward_gold": 920,
+    "reward_xp": 1640,
+    "number": 9,
+    "boss_model": "AshboundGeneral",
+    "boss_speaker": "General Maelor",
+    "boss_title": "MAELOR · THE ASHBOUND GENERAL",
+    "boss_reward": "Ashen Covenant",
+    "npc_sex": "Female",
+    "side_npc": "Medic Reth",
+    "side_sex": "Male",
+    "side_demonic": true,
+    "side_species": "ash_fiend",
+    "side_count": 3,
+    "side_gold": 600,
+    "side_xp": 1020,
+    "inscription": "Relief marker",
+    "back_label": "Vesper Archive",
+    "onward_label": "Mournglen road",
+    "goal_cleared": "The crucible has cooled · rest with the relief camp",
+    "dungeon_color": "705d57",
+    "mechanic": "coolant",
+    "dungeon_mobs": [
+      "ash_fiend",
+      "ember_hound",
+      "slag_construct",
+      "ash_fiend",
+      "slag_construct"
+    ],
+    "mechanisms": [
+      [
+        -18,
+        0
+      ],
+      [
+        18,
+        -18
+      ],
+      [
+        -18,
+        -36
+      ]
+    ],
+    "room_homes": [
+      [
+        -12,
+        0
+      ],
+      [
+        12,
+        -18
+      ],
+      [
+        -18,
+        -30
+      ],
+      [
+        0,
+        -16
+      ],
+      [
+        -22,
+        -40
+      ]
+    ],
+    "coolant_targets": [
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "coolant_clues": [
+      "Western channel: pressure 2, flow 1.",
+      "Eastern channel: pressure 1, flow 3.",
+      "Deep channel: pressure 3, flow 2."
     ]
   }
 }
