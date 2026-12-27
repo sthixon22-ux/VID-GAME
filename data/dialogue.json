@@ -1030,5 +1030,123 @@
       "Quartermaster Vesra",
       "Take the highland pass. Whatever he has asked of you, remember what the relief camp taught you. No one owns your choices."
     ]
+  ],
+  "mournglen_intro": [
+    [
+      "Caretaker Liora",
+      "These hills remember both versions of every oath. Our wardkeeper has been holding the echoes back."
+    ],
+    [
+      "Hero",
+      "I came looking for someone who refused both crowns."
+    ],
+    [
+      "Caretaker Liora",
+      "Then listen to the records before you look for her. The treaty memorial, border post and refuge each preserve dissonant memories."
+    ]
+  ],
+  "mournglen_tablet_0": [
+    [
+      "Hero",
+      "The royal decree closed the old crossings after war. A witness remembers stranded families left behind. Neither fact erases the other."
+    ]
+  ],
+  "mournglen_tablet_1": [
+    [
+      "Hero",
+      "An invoice and relief marker show how both courts profited, and how the forced opening displaced people."
+    ]
+  ],
+  "mournglen_tablet_2": [
+    [
+      "Hero",
+      "The wardkeeper’s record calls a child a person, not a key. The memory is protected by a living hand."
+    ]
+  ],
+  "mournglen_key": [
+    [
+      "Caretaker Liora",
+      "The Palace holds echoes of competing accounts. Compare their evidence and reconstruct what happened rather than pledging loyalty. Then quiet the witness at the heart of the Palace."
+    ]
+  ],
+  "mournglen_boss_before": [
+    [
+      "The Oathbound Specter",
+      "They promised safety, passage and freedom. Then each crown tore away a different word."
+    ],
+    [
+      "Hero",
+      "I have heard their records and the witnesses. Both histories can be true."
+    ],
+    [
+      "The Oathbound Specter",
+      "Then face the oath they failed to keep."
+    ]
+  ],
+  "mournglen_boss_after": [
+    [
+      "The Oathbound Specter",
+      "The memories no longer fight each other."
+    ],
+    [
+      "Hero",
+      "The old passages did not have to belong to one throne."
+    ],
+    [
+      "The Oathbound Specter",
+      "A living wardkeeper has held these memories in peace. Return to the refuge. She has been waiting to speak with you."
+    ]
+  ],
+  "mournglen_after": [
+    [
+      "Caretaker Liora",
+      "The echoes are quiet. Seren can leave the ward circle now."
+    ],
+    [
+      "Hero",
+      "Seren is here?"
+    ],
+    [
+      "Caretaker Liora",
+      "She is waiting near the hearth. Speak with her."
+    ]
+  ],
+  "mournglen_seren": [
+    [
+      "Seren",
+      "I knew the bell had answered, but I did not know whether you would find your own way here."
+    ],
+    [
+      "Hero",
+      "You are my mother. I thought the record was all that remained."
+    ],
+    [
+      "Seren",
+      "I lived because there were people from both realms who chose to shelter me. I hid you because your father loved his people, but he was willing to make your life the price of their freedom."
+    ],
+    [
+      "Hero",
+      "And Aldren?"
+    ],
+    [
+      "Seren",
+      "He closed the gates to stop a war and called the people left behind an acceptable cost. He fears what Vaelor will do, and his fear is not groundless."
+    ],
+    [
+      "Hero",
+      "What should I do?"
+    ],
+    [
+      "Seren",
+      "I cannot decide for you. The Obsidian Gate in Black March can be repaired or opened. You can refuse a crown’s demand even while helping its people. Learn what each seal does, then choose with open eyes."
+    ],
+    [
+      "Hero",
+      "Will you be here when I return?"
+    ],
+    [
+      "Seren",
+      "Yes. I have spent too long hiding. This refuge is my home now."
+    ]
   ]
 }

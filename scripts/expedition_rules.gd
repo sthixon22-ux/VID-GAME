@@ -2,7 +2,7 @@ class_name ExpeditionRules
 extends RefCounted
 static var regions:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/frontier_regions.json"))
 static func defaults()->Dictionary:
- return {"chests":[],"inscriptions":[],"briefed":[],"cleared":[],"side_claimed":[],"mirrors":[0,0,0],"lifts":[],"rooms":[],"boss_intro":[],"vines":[],"warmth":[],"ice_switches":[],"wind_angles":{},"wind_rods":[],"seal_inputs":{},"memory_seals":[],"ancestry_revealed":false,"coolant_settings":{},"cooled_channels":[]}
+ return {"chests":[],"inscriptions":[],"briefed":[],"cleared":[],"side_claimed":[],"mirrors":[0,0,0],"lifts":[],"rooms":[],"boss_intro":[],"vines":[],"warmth":[],"ice_switches":[],"wind_angles":{},"wind_rods":[],"seal_inputs":{},"memory_seals":[],"ancestry_revealed":false,"coolant_settings":{},"cooled_channels":[],"echoes_reconciled":[],"seren_met":false}
 static func progress(hero:Dictionary)->Dictionary:
  var c=MirefenRules.campaign(hero)
  if not c.get("expedition") is Dictionary:c.expedition={}
@@ -31,7 +31,7 @@ static func accessible(hero:Dictionary,area:String)->bool:
  var region=region_for(area)
  if not regions.has(region):return false
  if region=="sahir":return hero.campaign.get("reported",false)
- return p.cleared.has(regions[region].prior) and (not regions[region].get("requires_ancestry",false) or p.ancestry_revealed)
+ return p.cleared.has(regions[region].prior) and (not regions[region].get("requires_ancestry",false) or p.ancestry_revealed) and (not regions[region].get("requires_seren",false) or p.seren_met)
 static func count(hero:Dictionary,region:String)->int:
  var p=progress(hero)
  var n=0
@@ -43,6 +43,7 @@ static func goal(hero:Dictionary,region:String)->String:
  var d:Dictionary=regions[region]
  if p.cleared.has(region):
   if revelation_pending(hero,region):return "Speak with the Memory Keeper to learn the sealed history"
+  if region=="mournglen" and not p.seren_met:return "Find Seren in the Mournglen Refuge"
   return d.goal_cleared
  if p.briefed.has(region):return d.title+" · Solve its chamber mechanisms and confront its guardian"
  return d.objective+" (%s/3)" % count(hero,region)
@@ -61,6 +62,12 @@ static func complete_guardian_dialogue(region:String):
   progress(State.hero).ancestry_revealed=true
   State.notice="The sealed name is known. Your choices remain your own."
   State.save_game()
+static func meet_seren():
+ var p=progress(State.hero)
+ if p.cleared.has("mournglen") and p.ancestry_revealed and not p.seren_met:
+  p.seren_met=true
+  State.notice="Seren is alive. You are free to choose your own oath."
+  State.save_game()
 static func can_open(hero:Dictionary,region:String)->bool:
  var p=progress(hero)
  match regions[region].mechanic:
@@ -71,4 +78,5 @@ static func can_open(hero:Dictionary,region:String)->bool:
   "wind":return p.wind_rods.has(region+"0") and p.wind_rods.has(region+"1") and p.wind_rods.has(region+"2")
   "ancestral":return p.memory_seals.has(region+"0") and p.memory_seals.has(region+"1") and p.memory_seals.has(region+"2")
   "coolant":return p.cooled_channels.has(region+"0") and p.cooled_channels.has(region+"1") and p.cooled_channels.has(region+"2")
+  "echoes":return p.echoes_reconciled.has(region+"0") and p.echoes_reconciled.has(region+"1") and p.echoes_reconciled.has(region+"2")
  return false

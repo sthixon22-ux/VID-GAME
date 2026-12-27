@@ -586,5 +586,77 @@
     "potions": 2,
     "ether": 2,
     "equipment": ""
+  },
+  "broken_oaths_vault_0": {
+    "region": "broken_oaths",
+    "position": [
+      -21,
+      0,
+      -4
+    ],
+    "gold": 435,
+    "potions": 3,
+    "ether": 2,
+    "equipment": ""
+  },
+  "broken_oaths_vault_1": {
+    "region": "broken_oaths",
+    "position": [
+      21,
+      0,
+      -22
+    ],
+    "gold": 435,
+    "potions": 3,
+    "ether": 2,
+    "equipment": ""
+  },
+  "broken_oaths_vault_2": {
+    "region": "broken_oaths",
+    "position": [
+      -21,
+      0,
+      -40
+    ],
+    "gold": 435,
+    "potions": 3,
+    "ether": 2,
+    "equipment": "Oathlight Mace"
+  },
+  "mournglen_wild_0": {
+    "region": "mournglen",
+    "position": [
+      -32,
+      0,
+      -20
+    ],
+    "gold": 340,
+    "potions": 2,
+    "ether": 2,
+    "equipment": ""
+  },
+  "mournglen_wild_1": {
+    "region": "mournglen",
+    "position": [
+      30,
+      0,
+      -34
+    ],
+    "gold": 340,
+    "potions": 2,
+    "ether": 2,
+    "equipment": ""
+  },
+  "mournglen_wild_2": {
+    "region": "mournglen",
+    "position": [
+      32,
+      0,
+      10
+    ],
+    "gold": 340,
+    "potions": 2,
+    "ether": 2,
+    "equipment": ""
   }
 }

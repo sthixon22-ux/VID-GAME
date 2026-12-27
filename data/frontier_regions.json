@@ -771,7 +771,7 @@
     "quest_npc": "Quartermaster Vesra",
     "npc_class": "Necromancer",
     "npc_demonic": true,
-    "next": "",
+    "next": "mournglen",
     "prior": "underdeep",
     "requires_ancestry": true,
     "dungeon": "ashen_crucible",
@@ -865,7 +865,7 @@
     "inscription": "Relief marker",
     "back_label": "Vesper Archive",
     "onward_label": "Mournglen road",
-    "goal_cleared": "The crucible has cooled · rest with the relief camp",
+    "goal_cleared": "The crucible has cooled · the Mournglen road is open",
     "dungeon_color": "705d57",
     "mechanic": "coolant",
     "dungeon_mobs": [
@@ -929,6 +929,184 @@
       "Western channel: pressure 2, flow 1.",
       "Eastern channel: pressure 1, flow 3.",
       "Deep channel: pressure 3, flow 2."
+    ]
+  },
+  "mournglen": {
+    "name": "Mournglen Highlands",
+    "town": "Mournglen Refuge",
+    "color": "777381",
+    "rock": "555364",
+    "quest_npc": "Caretaker Liora",
+    "npc_class": "Healer",
+    "next": "",
+    "prior": "cinderfall",
+    "dungeon": "broken_oaths",
+    "boss": "oathbound_specter",
+    "boss_id": 10300,
+    "title": "Palace of Broken Oaths",
+    "objective": "Investigate three disputed historical echoes; consult Liora.",
+    "locations": [
+      [
+        -27,
+        -14,
+        "Old treaty memorial"
+      ],
+      [
+        29,
+        -19,
+        "Abandoned border post"
+      ],
+      [
+        -23,
+        -39,
+        "Wardkeeper’s refuge"
+      ],
+      [
+        26,
+        -43,
+        "Silent cairn"
+      ]
+    ],
+    "targets": [
+      [
+        -27,
+        -14
+      ],
+      [
+        29,
+        -19
+      ],
+      [
+        -23,
+        -39
+      ]
+    ],
+    "mobs": [
+      [
+        -18,
+        -6,
+        "oath_echo"
+      ],
+      [
+        22,
+        -12,
+        "mourn_hound"
+      ],
+      [
+        -19,
+        -29,
+        "vow_sentinel"
+      ],
+      [
+        24,
+        -34,
+        "oath_echo"
+      ],
+      [
+        0,
+        -38,
+        "vow_sentinel"
+      ],
+      [
+        30,
+        7,
+        "oath_echo"
+      ]
+    ],
+    "reward_gold": 1100,
+    "reward_xp": 1950,
+    "number": 10,
+    "boss_model": "OathboundSpecter",
+    "boss_speaker": "The Oathbound Specter",
+    "boss_title": "THE OATHBOUND SPECTER · KEEPER OF BROKEN PROMISES",
+    "boss_reward": "Serens Ward",
+    "npc_sex": "Female",
+    "side_npc": "Keeper Dain",
+    "side_sex": "Male",
+    "side_species": "oath_echo",
+    "side_count": 3,
+    "side_gold": 700,
+    "side_xp": 1250,
+    "inscription": "Historical echo",
+    "back_label": "Cinderfall",
+    "onward_label": "Black March road",
+    "goal_cleared": "The past is reconciled · speak with Seren at the refuge",
+    "dungeon_color": "777387",
+    "mechanic": "echoes",
+    "dungeon_mobs": [
+      "oath_echo",
+      "mourn_hound",
+      "vow_sentinel",
+      "oath_echo",
+      "vow_sentinel"
+    ],
+    "mechanisms": [
+      [
+        -18,
+        0
+      ],
+      [
+        18,
+        -18
+      ],
+      [
+        -18,
+        -36
+      ]
+    ],
+    "room_homes": [
+      [
+        -12,
+        0
+      ],
+      [
+        12,
+        -18
+      ],
+      [
+        -18,
+        -30
+      ],
+      [
+        0,
+        -16
+      ],
+      [
+        -22,
+        -40
+      ]
+    ],
+    "echo_questions": [
+      {
+        "claim": "A royal account: “The gates were closed to protect the border.” A refugee’s testimony: “The closure stranded us on the far side.”",
+        "prompt": "Which reconstruction accounts for both records?",
+        "choices": [
+          "The border war happened, then closure stranded civilians from the other realm.",
+          "The gates were closed before any conflict, and no civilians suffered.",
+          "The refugee records are false because the court issued a decree."
+        ],
+        "answer": 0
+      },
+      {
+        "claim": "A forge invoice records purchases by both courts. A relief marker records the diversion of coolant after Vaelor ordered the gate restarted.",
+        "prompt": "Which account is supported by the evidence?",
+        "choices": [
+          "Only the human crown bears responsibility for the ruined crossing.",
+          "Both courts profited from the conflict; forced reopening endangered civilians.",
+          "The forced opening harmed nobody, so all opposition was dishonest."
+        ],
+        "answer": 1
+      },
+      {
+        "claim": "Seren’s dispatch requests protected passage for a traveler. The central registry explains that Vaelor intended his child to serve as a key.",
+        "prompt": "What does the wardkeeper’s record establish?",
+        "choices": [
+          "The child was pledged to an allegiance by birth.",
+          "Seren hid only the king’s weapons, not the child.",
+          "Seren hid the child to protect the child’s freedom to choose."
+        ],
+        "answer": 2
+      }
     ]
   }
 }

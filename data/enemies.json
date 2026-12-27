@@ -877,5 +877,102 @@
     "charge_warning": "The crucible brightens! Ashen Surge next turn — DEFEND!",
     "charge_name": "Ashen Surge",
     "charge_interval": 3
+  },
+  "oath_echo": {
+    "name": "Forgotten Oath Echo",
+    "model": "OathEcho",
+    "hp": 635,
+    "attack": 74,
+    "defense": 28,
+    "speed": 23,
+    "agility": 23,
+    "dexterity": 4,
+    "xp": 820,
+    "gold": 280,
+    "tags": [
+      "spirit",
+      "flying"
+    ],
+    "affinities": {
+      "holy": 1.35,
+      "shadow": 0.5
+    },
+    "behavior": "mana",
+    "boss": false,
+    "drop_chance": 3,
+    "attack_name": "Echo strike"
+  },
+  "mourn_hound": {
+    "name": "Mournglen Hound",
+    "model": "MournHound",
+    "hp": 675,
+    "attack": 75,
+    "defense": 33,
+    "speed": 22,
+    "agility": 22,
+    "dexterity": 4,
+    "xp": 850,
+    "gold": 295,
+    "tags": [
+      "beast"
+    ],
+    "affinities": {
+      "holy": 1.25
+    },
+    "behavior": "ambush",
+    "boss": false,
+    "drop_chance": 3,
+    "attack_name": "Echo strike"
+  },
+  "vow_sentinel": {
+    "name": "Broken Vow Sentinel",
+    "model": "VowSentinel",
+    "hp": 730,
+    "attack": 76,
+    "defense": 37,
+    "speed": 13,
+    "agility": 13,
+    "dexterity": 4,
+    "xp": 900,
+    "gold": 320,
+    "tags": [
+      "construct",
+      "armored"
+    ],
+    "affinities": {
+      "arcane": 1.3,
+      "holy": 1.2
+    },
+    "behavior": "guard",
+    "boss": false,
+    "drop_chance": 3,
+    "attack_name": "Echo strike"
+  },
+  "oathbound_specter": {
+    "name": "The Oathbound Specter",
+    "model": "OathboundSpecter",
+    "hp": 1380,
+    "attack": 72,
+    "defense": 36,
+    "speed": 12,
+    "agility": 12,
+    "dexterity": 4,
+    "xp": 4000,
+    "gold": 1800,
+    "tags": [
+      "spirit",
+      "guardian"
+    ],
+    "affinities": {
+      "holy": 1.25,
+      "shadow": 0.6
+    },
+    "behavior": "oath",
+    "boss": true,
+    "drop_chance": 3,
+    "attack_name": "Oath strike",
+    "charge_warning": "The shattered vows begin to ring! Broken Covenant next turn — DEFEND!",
+    "charge_name": "Broken Covenant",
+    "charge_interval": 3
   }
 }

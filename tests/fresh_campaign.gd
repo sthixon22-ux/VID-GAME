@@ -388,6 +388,13 @@ func run_frontier(region:String)->bool:
   elif build=="sword":
    if not await buy_at(region,"weapons",["Ashen Guard Blade"]):return false
   if build!="caster" and not await buy_at(region,"armor",["Cinderward Vest"]):return false
+ elif region=="mournglen":
+  if not verify(State.equip("Accessory","Ashen Covenant"),"Equip earned relief camp seal"):return false
+  if build=="caster":
+   if not await buy_at(region,"weapons",["Refuge Staff"]):return false
+   if not await buy_at(region,"armor",["Oathwoven Vestments"]):return false
+  else:
+   if not await buy_at(region,"armor",["Refuge Guard"]):return false
  else:
   # Keep the last sword and armor; change the accessory only to an earned item.
   if not verify(State.equip("Accessory","Prismheart Pendant"),"Equip reward earned from Sahir"):return false
@@ -421,7 +428,18 @@ func finish_frontier_dungeon(region:String)->bool:
  var node=area()
  if not verify(node.dungeon and node.region_id==region,"Entered story dungeon from actual door"):return false
  if not verify(not ExpeditionRules.can_open(State.hero,region),"Guardian locked before puzzles"):return false
- if region=="cinderfall":
+ if region=="mournglen":
+  for i in 3:
+   var barrier=area().echo_barriers[i]
+   var cell=barrier.cells[0]
+   var pos=Vector3(cell.x*2,0,cell.y*2)
+   if not verify(not area().walkable(pos),"Unreconciled echo blocks route"):return false
+   if not await frontier_encounter(i):return false
+   var answer=int(area().info.echo_questions[i].answer)
+   if not await activate_mechanism(i,1,"Choose reconstruction "+str(answer+1)):return false
+   if not verify(area().walkable(pos) and ExpeditionRules.progress(State.hero).echoes_reconciled.has(region+str(i)),"Evidence reconciliation opens actual path"):return false
+   if not await open_vault(i):return false
+ elif region=="cinderfall":
   for i in 3:
    var channel=area().magma_channels[i]
    var cell=channel.cells[0]
@@ -500,6 +518,10 @@ func finish_frontier_dungeon(region:String)->bool:
  node=area()
  if not await meet(node,Vector3(0,0,3)):return false
  node=area()
+ if region=="mournglen":
+  if not verify(not ExpeditionRules.progress(State.hero).seren_met,"Seren must be met in person after the guardian"):return false
+  if not await meet(node,node.SEREN_POS):return false
+  if not verify(ExpeditionRules.progress(State.hero).seren_met,"Met living Seren and completed her dialogue"):return false
  if not await meet(node,node.GUIDE):return false
  if not await meet(node,Vector3(4,0,-8)):return false
  if not verify(ExpeditionRules.progress(State.hero).side_claimed.has(region),"Completed unique regional bounty without repeated enemy farming"):return false
@@ -577,24 +599,28 @@ func run():
  print("Fresh campaign through Sahir: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," traced distance ",roundi(distance)," level ",State.hero.level," gold ",State.hero.gold)
  if success:success=await run_frontier("kharholt")
  print("Fresh campaign through Kharholt: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," traced distance ",roundi(distance)," level ",State.hero.level," gold ",State.hero.gold)
- if success and ("--through-canopy" in OS.get_cmdline_user_args() or "--through-nivehold" in OS.get_cmdline_user_args() or "--through-galecrest" in OS.get_cmdline_user_args() or "--through-underdeep" in OS.get_cmdline_user_args() or "--through-cinderfall" in OS.get_cmdline_user_args()):
+ if success and ("--through-canopy" in OS.get_cmdline_user_args() or "--through-nivehold" in OS.get_cmdline_user_args() or "--through-galecrest" in OS.get_cmdline_user_args() or "--through-underdeep" in OS.get_cmdline_user_args() or "--through-cinderfall" in OS.get_cmdline_user_args() or "--through-mournglen" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("canopy")
   print("Fresh campaign through Canopy: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
- if success and ("--through-nivehold" in OS.get_cmdline_user_args() or "--through-galecrest" in OS.get_cmdline_user_args() or "--through-underdeep" in OS.get_cmdline_user_args() or "--through-cinderfall" in OS.get_cmdline_user_args()):
+ if success and ("--through-nivehold" in OS.get_cmdline_user_args() or "--through-galecrest" in OS.get_cmdline_user_args() or "--through-underdeep" in OS.get_cmdline_user_args() or "--through-cinderfall" in OS.get_cmdline_user_args() or "--through-mournglen" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("nivehold")
   print("Fresh campaign through Nivehold: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
- if success and ("--through-galecrest" in OS.get_cmdline_user_args() or "--through-underdeep" in OS.get_cmdline_user_args() or "--through-cinderfall" in OS.get_cmdline_user_args()):
+ if success and ("--through-galecrest" in OS.get_cmdline_user_args() or "--through-underdeep" in OS.get_cmdline_user_args() or "--through-cinderfall" in OS.get_cmdline_user_args() or "--through-mournglen" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("galecrest")
   print("Fresh campaign through Galecrest: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
- if success and ("--through-underdeep" in OS.get_cmdline_user_args() or "--through-cinderfall" in OS.get_cmdline_user_args()):
+ if success and ("--through-underdeep" in OS.get_cmdline_user_args() or "--through-cinderfall" in OS.get_cmdline_user_args() or "--through-mournglen" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("underdeep")
   print("Fresh campaign through Underdeep: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
- if success and "--through-cinderfall" in OS.get_cmdline_user_args():
+ if success and ("--through-cinderfall" in OS.get_cmdline_user_args() or "--through-mournglen" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("cinderfall")
   print("Fresh campaign through Cinderfall: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
+ if success and "--through-mournglen" in OS.get_cmdline_user_args():
+  success=await meet(area(),area().ONWARD)
+  if success:success=await run_frontier("mournglen")
+  print("Fresh campaign through Mournglen: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
  get_tree().quit(0 if success and failures==0 else 1)

@@ -116,12 +116,12 @@
       "id": "mournglen",
       "name": "Mournglen",
       "biome": "haunted_highlands",
-      "minimum_level": 71,
-      "maximum_level": 79,
+      "minimum_level": 39,
+      "maximum_level": 45,
       "main_dungeon": "dungeon_10",
       "unlocked_after": "dungeon_9",
       "starting_town": "mournglen_refuge",
-      "implementation": "planning"
+      "implementation": "playable_alpha"
     },
     {
       "id": "black_march",
@@ -294,12 +294,12 @@
       "name": "Palace of Broken Oaths",
       "region_id": "mournglen",
       "number": 10,
-      "level_min": 71,
-      "level_max": 79,
+      "level_min": 39,
+      "level_max": 45,
       "central_mechanic": "historical_echoes",
       "boss_id": "oathbound_specter",
-      "playable": false,
-      "existing_scene": null,
+      "playable": true,
+      "existing_scene": "res://scenes/broken_oaths.tscn",
       "requires": [
         "dungeon_9"
       ],
@@ -579,7 +579,7 @@
         ]
       },
       "notes": "Refuge from ancestral hauntings",
-      "playable": false
+      "playable": true
     },
     {
       "id": "black_march_outpost",
