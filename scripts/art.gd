@@ -41,7 +41,19 @@ static func shape(parent: Node3D, pos: Vector3, scale_: Vector3, color: Color, k
  parent.add_child(mesh)
  return mesh
 static func actor(kind: String, gear: Dictionary={}) -> Node3D:
- if kind in ["SandDrake","Scarab","GlassWisp","GlassSovereign","CragHound","ForgeSentinel","StormRoc","IronrootColossus","Thorncat","VenomIdol","CanopyWisp","FangKeeper","Frostling","RimeHound","IceSentinel","FrostWarden","StormHarpy","TideCrawler","LightningWisp","StormWarden","MemoryEcho","VaultSentinel","GlyphWisp","MemoryKeeper","AshFiend","EmberHound","SlagConstruct","AshboundGeneral","OathEcho","MournHound","VowSentinel","OathboundSpecter","GateRaider","ObsidianHound","VoidWatcher","GateChampion"]:return FrontierCreature.new(kind)
+ if kind in ["VaelorKing","AldrenKing","RoyalGuard","CrownMagus"]:
+  var demonic=kind=="VaelorKing"
+  var monarch=kind in ["VaelorKing","AldrenKing"]
+  var equipment={"Chest":"Oathkeeper Plate" if kind!="CrownMagus" else "Aetherweave Robe","Weapon":"Obsidian Edge" if demonic else ("Archivist Staff" if kind=="CrownMagus" else "Dawnforged Saber"),"Shield":"Sentinel Shield" if kind in ["AldrenKing","RoyalGuard"] else "None","Helmet":"None"}
+  var actor=HeroVisual.new(equipment,{"class":"Necromancer" if demonic else ("Wizard" if kind=="CrownMagus" else "Paladin"),"sex":"Male","skin":2 if demonic else 0})
+  if monarch:
+   for i in 7:
+    var a=i*TAU/7
+    var point=Art.shape(actor,Vector3(sin(a)*.15,1.87,cos(a)*.15),Vector3(.07,.16,.07),Color("c9ab65"),"cone")
+    point.material_override=Art.surface(Color("c9ab65"),"metal",1)
+  if demonic:MarshArt.decorate_demon(actor)
+  return actor
+ if kind in ["SandDrake","Scarab","GlassWisp","GlassSovereign","CragHound","ForgeSentinel","StormRoc","IronrootColossus","Thorncat","VenomIdol","CanopyWisp","FangKeeper","Frostling","RimeHound","IceSentinel","FrostWarden","StormHarpy","TideCrawler","LightningWisp","StormWarden","MemoryEcho","VaultSentinel","GlyphWisp","MemoryKeeper","AshFiend","EmberHound","SlagConstruct","AshboundGeneral","OathEcho","MournHound","VowSentinel","OathboundSpecter","GateRaider","ObsidianHound","VoidWatcher","GateChampion","TetherGuard","GateEngine","AshHerald","SiegeSentinel"]:return FrontierCreature.new(kind)
  if kind in ["MireLeech","BogWisp","ReedStalker","DrownedSentinel","ReliquaryKeeper"]:return MarshCreature.new(kind)
  if kind=="Goblin": return CompanionVisual.model("res://assets/models/enemies/forest_goblin.glb")
  if kind=="Wolf": return CompanionVisual.build("intro_wolf")

@@ -6,6 +6,7 @@ var stats: Dictionary
 var enemy: Dictionary
 var species="goblin"
 var charging=false
+var phase_changed=false
 var chemistry: Array=JSON.parse_string(FileAccess.get_file_as_string("res://data/chemistry.json"))
 var companion_data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/companions.json"))
 var buffs: Dictionary={}
@@ -153,6 +154,11 @@ func enemy_turn():
   bound-=1
   emit("Goblin","Goblin",0,"Entangled; loses turn")
   return
+ if enemy.has("phase_threshold") and not phase_changed and float(enemy_hp)/float(enemy.hp)<=float(enemy.phase_threshold):
+  phase_changed=true
+  enemy.attack=int(enemy.attack)+int(enemy.get("phase_attack",0))
+  enemy.defense=int(enemy.defense)+int(enemy.get("phase_defense",0))
+  emit("Goblin","Goblin",0,str(enemy.phase_warning))
  if enemy.has("charge_warning") and turns%int(enemy.get("charge_interval",3))==1 and not charging:
   charging=true
   emit("Goblin","Goblin",0,str(enemy.charge_warning))
@@ -169,7 +175,7 @@ func enemy_turn():
   charging=true
   emit("Goblin","Goblin",0,"Branches coil! Crushing Canopy next turn — DEFEND!")
   return
- if enemy.get("behavior","")=="guard" and turns%3==1:
+ if enemy.get("behavior","") in ["guard","royal_guard"] and turns%3==1:
   enemy_hp=mini(int(enemy.hp),enemy_hp+12)
   emit("Goblin","Goblin",-12,"Silt mends the sentinel")
   return

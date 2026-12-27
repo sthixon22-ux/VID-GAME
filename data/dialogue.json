@@ -1232,5 +1232,181 @@
       "Gatekeeper Avar",
       "Choose a road. The consequences will be yours. You may consider both before committing."
     ]
+  ],
+  "demon_citadel_intro": [
+    [
+      "Refuge Warden Kaela",
+      "You came to stop Vaelor’s forced opening, not to destroy our people. The families here are afraid of both armies."
+    ],
+    [
+      "Hero",
+      "I promised to protect passage without turning people into keys."
+    ],
+    [
+      "Refuge Warden Kaela",
+      "Hear the three testimonies, then take the old gate anchor route. Restore the wards to voluntary stewardship."
+    ]
+  ],
+  "demon_citadel_tablet_0": [
+    [
+      "Hero",
+      "A refugee asks for a road home, not a new empire."
+    ]
+  ],
+  "demon_citadel_tablet_1": [
+    [
+      "Hero",
+      "Workers describe Vaelor’s forced tether, which turns the heir’s bloodline into authority over every gate."
+    ]
+  ],
+  "demon_citadel_tablet_2": [
+    [
+      "Hero",
+      "The memorial names the old free passage, protected by willing wardkeepers from both realms."
+    ]
+  ],
+  "demon_citadel_key": [
+    [
+      "Refuge Warden Kaela",
+      "Release each coerced tether, then bind the anchor to a voluntary ward. Each room protector must stand down first."
+    ]
+  ],
+  "demon_citadel_boss_before": [
+    [
+      "Vaelor",
+      "My child. I waited for you while my people waited for a road home. Stand with me, and the world will never close a gate against us again."
+    ],
+    [
+      "Hero",
+      "Your people deserve passage. They do not deserve to be used, and neither do I. I will not let you force the gates open."
+    ],
+    [
+      "Vaelor",
+      "If you will not take the crown, you must stop me from wearing it."
+    ]
+  ],
+  "demon_citadel_boss_after": [
+    [
+      "Vaelor",
+      "The tether is broken. I thought I could give my people safety by owning every road."
+    ],
+    [
+      "Hero",
+      "You cannot own the people who walk those roads. You cannot own me."
+    ],
+    [
+      "Vaelor",
+      "Then let the anchors remain with the wardkeepers. I will step away from the forced crossing."
+    ],
+    [
+      "Hero",
+      "Aldren must answer for the blockade and the people it stranded. Both realms deserve safe passage and a voice in keeping it."
+    ],
+    [
+      "Refuge Warden Kaela",
+      "The refugees are no longer bound to the crown’s tether. Representatives from both realms will oversee the restored crossings."
+    ],
+    [
+      "Hero",
+      "The choice is ours now. No birthright demands obedience."
+    ]
+  ],
+  "demon_citadel_after": [
+    [
+      "Refuge Warden Kaela",
+      "Your oath prevented the forced crossing. The refuge will remain open to travelers from both realms."
+    ],
+    [
+      "Hero",
+      "There is still work to do. I will return to the people who helped me."
+    ]
+  ],
+  "aurel_intro": [
+    [
+      "Captain Anwen",
+      "I serve the people of Aurel, not every order from the palace. The blockade harms families on both sides."
+    ],
+    [
+      "Hero",
+      "I will confront Aldren, but I will not grant Vaelor ownership of the gates."
+    ],
+    [
+      "Captain Anwen",
+      "Collect the witness records from the civil quarter, trade hall and petition archive. The palace locks respond to evidence of the old covenant."
+    ]
+  ],
+  "aurel_tablet_0": [
+    [
+      "Hero",
+      "A mother petitions the crown to allow her separated family to cross. The original treaty promised passage."
+    ]
+  ],
+  "aurel_tablet_1": [
+    [
+      "Hero",
+      "The relief ledger records losses from the blockade and from forced reopening. No court is innocent."
+    ]
+  ],
+  "aurel_tablet_2": [
+    [
+      "Hero",
+      "The witness registry reminds the court that inherited responsibility is not absolute authority."
+    ]
+  ],
+  "aurel_key": [
+    [
+      "Captain Anwen",
+      "The palace seals recognize the treaty record, relief ledger, and witness registry. Present the right evidence at each chamber after overcoming the guards."
+    ]
+  ],
+  "aurel_boss_before": [
+    [
+      "Aldren",
+      "You were meant to defend the peace. Do you not see what Vaelor will do if I yield?"
+    ],
+    [
+      "Hero",
+      "I see what fear made you do. The blockade stranded people, and you concealed the truth. I will stop it without accepting Vaelor’s coercion."
+    ],
+    [
+      "Aldren",
+      "If you would overturn my decree, you must answer for the peace that follows."
+    ]
+  ],
+  "aurel_boss_after": [
+    [
+      "Aldren",
+      "I called the closure protection. Every year I allowed it to become a prison."
+    ],
+    [
+      "Hero",
+      "The people cannot pay forever for a war they did not start. End the blockade and give the crossing back to its stewards."
+    ],
+    [
+      "Aldren",
+      "The decrees are yours to revoke. Let the petitions be read in public."
+    ],
+    [
+      "Hero",
+      "Vaelor must also renounce the forced tethers. Father or not, he has no claim over another person’s freedom."
+    ],
+    [
+      "Captain Anwen",
+      "The gates can reopen under a council of wardkeepers. Families may return without an oath to either throne."
+    ],
+    [
+      "Hero",
+      "A peace chosen by its people is worth more than a crown won by force."
+    ]
+  ],
+  "aurel_after": [
+    [
+      "Captain Anwen",
+      "The court has rescinded the blockade. The petition quarter is open to travelers again."
+    ],
+    [
+      "Hero",
+      "We have more work ahead, but no king owns the road."
+    ]
   ]
 }

@@ -2,7 +2,7 @@ class_name ExpeditionRules
 extends RefCounted
 static var regions:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/frontier_regions.json"))
 static func defaults()->Dictionary:
- return {"chests":[],"inscriptions":[],"briefed":[],"cleared":[],"side_claimed":[],"mirrors":[0,0,0],"lifts":[],"rooms":[],"boss_intro":[],"vines":[],"warmth":[],"ice_switches":[],"wind_angles":{},"wind_rods":[],"seal_inputs":{},"memory_seals":[],"ancestry_revealed":false,"coolant_settings":{},"cooled_channels":[],"echoes_reconciled":[],"seren_met":false,"ward_choices":{},"allegiance":"","ending":"","postgame":false}
+ return {"chests":[],"inscriptions":[],"briefed":[],"cleared":[],"side_claimed":[],"mirrors":[0,0,0],"lifts":[],"rooms":[],"boss_intro":[],"vines":[],"warmth":[],"ice_switches":[],"wind_angles":{},"wind_rods":[],"seal_inputs":{},"memory_seals":[],"ancestry_revealed":false,"coolant_settings":{},"cooled_channels":[],"echoes_reconciled":[],"seren_met":false,"ward_choices":{},"allegiance":"","ending":"","postgame":false,"anchor_steps":{},"court_decrees":[]}
 static func progress(hero:Dictionary)->Dictionary:
  var c=MirefenRules.campaign(hero)
  if not c.get("expedition") is Dictionary:c.expedition={}
@@ -22,7 +22,7 @@ static func boss_region(species:String)->String:
  return ""
 static func room_guard(id:int)->bool:
  for region in regions:
-  var start=int(regions[region].number)*1000+100
+  var start=int(regions[region].get("encounter_base",int(regions[region].number)*1000))+100
   if id>=start and id<start+100:return true
  return false
 static func scene(area:String)->String:return "res://scenes/"+area+".tscn"
@@ -42,8 +42,9 @@ static func goal(hero:Dictionary,region:String)->String:
  var p=progress(hero)
  var d:Dictionary=regions[region]
  if p.cleared.has(region):
-  if revelation_pending(hero,region):return "Speak with the Memory Keeper to learn the sealed history"
+  if revelation_pending(hero,region):return "Speak with the Memory Keeper to learn the sealed history" if region=="underdeep" else "Speak with the defeated ruler to witness the ending"
   if region=="mournglen" and not p.seren_met:return "Find Seren in the Mournglen Refuge"
+  if regions[region].has("requires_allegiance") and p.ending==regions[region].requires_allegiance:return "CAMPAIGN COMPLETE · "+("the crossings remain free" if p.ending=="human_crown" else "the blockade has ended")+" · explore the world"
   if region=="black_march":
    if p.allegiance.is_empty():return "Return to Avar and make your final allegiance decision"
    return "Chosen oath: oppose "+("Vaelor" if p.allegiance=="human_crown" else "Aldren")+" · follow the final road"
@@ -59,12 +60,19 @@ static func boss_win(species:String):
   State.grant_item(regions[region].boss_reward)
   State.notice="Guardian restored. Return to "+regions[region].quest_npc+"."
 static func revelation_pending(hero:Dictionary,region:String)->bool:
- return region=="underdeep" and progress(hero).cleared.has(region) and not progress(hero).ancestry_revealed
+ var p=progress(hero)
+ if region=="underdeep":return p.cleared.has(region) and not p.ancestry_revealed
+ return regions.has(region) and regions[region].has("requires_allegiance") and p.cleared.has(region) and p.ending.is_empty()
 static func complete_guardian_dialogue(region:String):
- if revelation_pending(State.hero,region):
-  progress(State.hero).ancestry_revealed=true
+ if not revelation_pending(State.hero,region):return
+ var p=progress(State.hero)
+ if region=="underdeep":
+  p.ancestry_revealed=true
   State.notice="The sealed name is known. Your choices remain your own."
-  State.save_game()
+ elif regions[region].has("requires_allegiance") and p.allegiance==regions[region].requires_allegiance:
+  p.ending=p.allegiance;p.postgame=true
+  State.notice="Campaign complete. Your chosen oath is remembered. Explore freely."
+ State.save_game()
 static func meet_seren():
  var p=progress(State.hero)
  if p.cleared.has("mournglen") and p.ancestry_revealed and not p.seren_met:
@@ -92,4 +100,6 @@ static func can_open(hero:Dictionary,region:String)->bool:
   "coolant":return p.cooled_channels.has(region+"0") and p.cooled_channels.has(region+"1") and p.cooled_channels.has(region+"2")
   "echoes":return p.echoes_reconciled.has(region+"0") and p.echoes_reconciled.has(region+"1") and p.echoes_reconciled.has(region+"2")
   "wards":return p.ward_choices.has(region+"0") and p.ward_choices.has(region+"1") and p.ward_choices.has(region+"2")
+  "anchors":return int(p.anchor_steps.get(region+"0",0))==2 and int(p.anchor_steps.get(region+"1",0))==2 and int(p.anchor_steps.get(region+"2",0))==2
+  "decrees":return p.court_decrees.has(region+"0") and p.court_decrees.has(region+"1") and p.court_decrees.has(region+"2")
  return false

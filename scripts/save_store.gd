@@ -111,11 +111,17 @@ static func valid_nested(data: Dictionary) -> bool:
  if campaign.has("expedition"):
   var progress=campaign.expedition
   if not progress is Dictionary:return false
-  for field in ["chests","inscriptions","briefed","cleared","side_claimed","lifts","rooms","boss_intro","vines","warmth","ice_switches","wind_rods","memory_seals","cooled_channels","echoes_reconciled"]:
+  for field in ["chests","inscriptions","briefed","cleared","side_claimed","lifts","rooms","boss_intro","vines","warmth","ice_switches","wind_rods","memory_seals","cooled_channels","echoes_reconciled","court_decrees"]:
    if progress.has(field) and not string_array(progress[field]):return false
+  if progress.has("anchor_steps"):
+   if not progress.anchor_steps is Dictionary:return false
+   for key in progress.anchor_steps:
+    if not key is String or not numeric(progress.anchor_steps[key]) or progress.anchor_steps[key]<0 or progress.anchor_steps[key]>2:return false
   if progress.has("allegiance") and progress.allegiance not in ["","human_crown","demon_throne"]:return false
   if progress.has("ending") and progress.ending not in ["","human_crown","demon_throne"]:return false
   if progress.has("postgame") and not progress.postgame is bool:return false
+  if not str(progress.get("ending","")).is_empty() and progress.get("ending","")!=progress.get("allegiance",""):return false
+  if progress.get("postgame",false) and str(progress.get("ending","")).is_empty():return false
   if progress.has("ward_choices"):
    if not progress.ward_choices is Dictionary:return false
    for key in progress.ward_choices:

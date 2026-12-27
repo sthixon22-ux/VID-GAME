@@ -55,6 +55,19 @@ static func crucible()->Dictionary:
  var cells={}
  for cell in storm_spire():cells[Vector2i(-cell.x,cell.y)]=true
  return cells
+static func citadel_keep()->Dictionary:
+ var cells=expedition()
+ # Deep citadel gallery and western prison annex; those extra rooms do
+ # not bypass any of the three anchor screens.
+ rect(cells,-13,-12,-21,-15)
+ rect(cells,-12,-11,-18,-16)
+ return cells
+static func royal_keep()->Dictionary:
+ var cells=storm_spire()
+ # Symmetric audience antechamber and eastern keep galleries.
+ rect(cells,12,13,-21,-15)
+ rect(cells,12,13,-3,3)
+ return cells
 static func contains(cells:Dictionary,p:Vector3)->bool:
  return cells.has(Vector2i(floori((p.x+1)/2),floori((p.z+1)/2)))
 static func build(root:Node3D,cells:Dictionary,color_:Color,gaps:Array=[]):

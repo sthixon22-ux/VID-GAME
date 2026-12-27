@@ -1267,5 +1267,317 @@
       "Repair limits the crossing until it is stable. Breaking allows passage immediately, risking the unready gate.",
       "Repair preserves local stewardship. Breaking removes the inherited restriction so the oath can be rewritten."
     ]
+  },
+  "demon_citadel": {
+    "next": "",
+    "prior": "black_march",
+    "requires_ancestry": true,
+    "requires_seren": true,
+    "reward_gold": 1500,
+    "reward_xp": 2700,
+    "number": 12,
+    "npc_sex": "Female",
+    "side_sex": "Male",
+    "side_count": 3,
+    "side_gold": 1000,
+    "side_xp": 1700,
+    "back_label": "Black March",
+    "onward_label": "The chosen oath",
+    "goal_cleared": "Campaign complete · continue exploring or return to town",
+    "name": "Vaelor’s Citadel",
+    "town": "Crossing Refuge",
+    "color": "715263",
+    "rock": "514050",
+    "quest_npc": "Refuge Warden Kaela",
+    "npc_class": "Healer",
+    "npc_demonic": true,
+    "requires_allegiance": "human_crown",
+    "dungeon": "vaelor_keep",
+    "encounter_base": 12000,
+    "boss": "vaelor",
+    "boss_id": 12300,
+    "title": "Citadel of the Open Gate",
+    "boss_model": "VaelorKing",
+    "boss_speaker": "Vaelor",
+    "boss_title": "VAELOR · SOVEREIGN OF THE ROOTGATES",
+    "boss_reward": "Free Crossing Sigil",
+    "objective": "Hear three crossing witnesses and return to Kaela.",
+    "locations": [
+      [
+        -27,
+        -14,
+        "Refugee terrace"
+      ],
+      [
+        26,
+        -18,
+        "Forced tether works"
+      ],
+      [
+        -23,
+        -37,
+        "Open crossing memorial"
+      ],
+      [
+        26,
+        -43,
+        "Citadel bridge"
+      ]
+    ],
+    "targets": [
+      [
+        -27,
+        -14
+      ],
+      [
+        26,
+        -18
+      ],
+      [
+        -23,
+        -37
+      ]
+    ],
+    "mobs": [
+      [
+        -18,
+        -6,
+        "tether_guard"
+      ],
+      [
+        22,
+        -12,
+        "gate_engine"
+      ],
+      [
+        -19,
+        -29,
+        "ash_herald"
+      ],
+      [
+        24,
+        -34,
+        "tether_guard"
+      ],
+      [
+        0,
+        -38,
+        "gate_engine"
+      ],
+      [
+        30,
+        7,
+        "tether_guard"
+      ]
+    ],
+    "side_npc": "Scribe Ysolde",
+    "side_demonic": true,
+    "side_species": "tether_guard",
+    "inscription": "Crossing testimony",
+    "dungeon_color": "795468",
+    "mechanic": "anchors",
+    "dungeon_mobs": [
+      "tether_guard",
+      "gate_engine",
+      "ash_herald",
+      "tether_guard",
+      "gate_engine"
+    ],
+    "mechanisms": [
+      [
+        -18,
+        0
+      ],
+      [
+        18,
+        -18
+      ],
+      [
+        -18,
+        -36
+      ]
+    ],
+    "room_homes": [
+      [
+        -12,
+        0
+      ],
+      [
+        12,
+        -18
+      ],
+      [
+        -18,
+        -30
+      ],
+      [
+        0,
+        -16
+      ],
+      [
+        -22,
+        -40
+      ]
+    ]
+  },
+  "aurel": {
+    "next": "",
+    "prior": "black_march",
+    "requires_ancestry": true,
+    "requires_seren": true,
+    "reward_gold": 1500,
+    "reward_xp": 2700,
+    "number": 12,
+    "npc_sex": "Female",
+    "side_sex": "Female",
+    "side_count": 3,
+    "side_gold": 1000,
+    "side_xp": 1700,
+    "back_label": "Black March",
+    "onward_label": "The chosen oath",
+    "goal_cleared": "Campaign complete · continue exploring or return to town",
+    "name": "Capital Aurel",
+    "town": "Aurel Royal Capital",
+    "color": "a09b89",
+    "rock": "827e78",
+    "quest_npc": "Captain Anwen",
+    "npc_class": "Warrior",
+    "requires_allegiance": "demon_throne",
+    "dungeon": "aurel_royal_keep",
+    "encounter_base": 12500,
+    "boss": "aldren",
+    "boss_id": 12800,
+    "title": "Aurel Royal Keep",
+    "boss_model": "AldrenKing",
+    "boss_speaker": "Aldren",
+    "boss_title": "ALDREN · KING OF THE HUMAN CROWN",
+    "boss_reward": "Crownless Covenant",
+    "objective": "Recover three civil witness records and return to Anwen.",
+    "locations": [
+      [
+        -26,
+        -12,
+        "Civilian quarter"
+      ],
+      [
+        28,
+        -21,
+        "Closed trade hall"
+      ],
+      [
+        -24,
+        -38,
+        "Petition archive"
+      ],
+      [
+        26,
+        -43,
+        "Palace road"
+      ]
+    ],
+    "targets": [
+      [
+        -26,
+        -12
+      ],
+      [
+        28,
+        -21
+      ],
+      [
+        -24,
+        -38
+      ]
+    ],
+    "mobs": [
+      [
+        -18,
+        -6,
+        "royal_guard"
+      ],
+      [
+        22,
+        -12,
+        "crown_magus"
+      ],
+      [
+        -19,
+        -29,
+        "siege_sentinel"
+      ],
+      [
+        24,
+        -34,
+        "royal_guard"
+      ],
+      [
+        0,
+        -38,
+        "siege_sentinel"
+      ],
+      [
+        30,
+        7,
+        "royal_guard"
+      ]
+    ],
+    "side_npc": "Medic Talia",
+    "side_species": "royal_guard",
+    "inscription": "Civil witness record",
+    "dungeon_color": "a59b89",
+    "mechanic": "decrees",
+    "dungeon_mobs": [
+      "royal_guard",
+      "crown_magus",
+      "siege_sentinel",
+      "royal_guard",
+      "crown_magus"
+    ],
+    "mechanisms": [
+      [
+        18,
+        0
+      ],
+      [
+        -18,
+        -18
+      ],
+      [
+        18,
+        -36
+      ]
+    ],
+    "room_homes": [
+      [
+        12,
+        0
+      ],
+      [
+        -12,
+        -18
+      ],
+      [
+        18,
+        -30
+      ],
+      [
+        0,
+        -16
+      ],
+      [
+        22,
+        -40
+      ]
+    ],
+    "decree_names": [
+      "Treaty record",
+      "Relief ledger",
+      "Witness registry"
+    ],
+    "decree_clues": [
+      "The first door demands the original compact of passage between the realms.",
+      "The second door demands proof of the civilian cost of the blockade and forced opening.",
+      "The third door demands the archive identifying the hereditary claim as a duty, not a command."
+    ]
   }
 }

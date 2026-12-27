@@ -1,7 +1,7 @@
 class_name CampaignCatalog
 extends RefCounted
 
-# Campaign registry: eleven playable regions; later records remain planning.
+# Campaign registry: twelve main-story dungeons with two finale routes; later records remain planning.
 const PATH := "res://data/campaign.json"
 const CLASSES := ["Warrior", "Barbarian", "Paladin", "Wizard", "Sorcerer", "Healer", "Ranger", "Rogue", "Assassin", "Monk", "Druid", "Necromancer"]
 
@@ -91,7 +91,10 @@ static func validate(data: Dictionary) -> Array[String]:
    errors.append("Authored region absent from campaign catalog: "+region);continue
   var chapter:Dictionary=dungeons.get(regions[region].main_dungeon,{})
   if not chapter.get("playable",false):errors.append("Authored region not marked playable: "+region)
-  if chapter.get("boss_id","")!=record.boss:errors.append("Guardian ID mismatch: "+region)
+  if int(chapter.get("number",0))==12:
+   var branch:Dictionary=chapter.get("branch_options",{}).get(record.get("requires_allegiance",""),{})
+   if branch.get("final_boss_id","")!=record.boss or branch.get("region_id","")!=region or branch.get("existing_scene","")!=ExpeditionRules.scene(record.dungeon):errors.append("Final branch mismatch: "+region)
+  elif chapter.get("boss_id","")!=record.boss:errors.append("Guardian ID mismatch: "+region)
   if not ResourceLoader.exists(ExpeditionRules.scene(region)) or not ResourceLoader.exists(ExpeditionRules.scene(record.dungeon)):errors.append("Missing region scene: "+region)
   if not enemies.get(record.boss,{}).get("boss",false):errors.append("Missing real guardian: "+region)
   if not equipment.has(record.boss_reward):errors.append("Missing guardian gear: "+region)

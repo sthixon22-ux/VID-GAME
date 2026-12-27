@@ -8,6 +8,7 @@ var fights=0
 var total_rounds=0
 var distance=0.0
 var build="sword"
+var allegiance="human_crown"
 const BUILDS={
  "sword":{"primary":"Paladin","secondary":["Ranger","Druid"],"opening":"Iron Sword","mirefen_weapon":"","mirefen_armor":["Knight’s Harness","Sentinel Shield","Sunstone Pendant","Steel Helm","Steel Gauntlets"],"sahir_weapon":"Dawnforged Saber","sahir_armor":["Oathkeeper Plate","Steel Greaves","Steel Sabatons"]},
  "caster":{"primary":"Wizard","secondary":["Sorcerer","Healer"],"opening":"Oak Staff","mirefen_weapon":"Runekeeper Staff","mirefen_armor":["Runewoven Robe","Moonleaf Charm","Ranger Hood","Leather Gloves"],"sahir_weapon":"Astral Staff","sahir_armor":["Aetherweave Robe","Ranger Trousers","Trail Boots"]},
@@ -265,7 +266,7 @@ func run_mirefen()->bool:
   if not await fight():return false
   # Use actual supplies, not artificial restoration.
   if State.hero.hp<State.stats().max_hp*.6 and State.hero.potions>0:State.use_item("potion")
-  if State.hero.mp<(State.stats().max_mp*.40 if build=="caster" else 10) and State.item_count("ether")>0:State.use_item("ether")
+  if State.hero.mp<(State.stats().max_mp*.40 if build=="caster" else maxf(10,State.stats().max_mp*.20)) and State.item_count("ether")>0:State.use_item("ether")
  node=area()
  if not await meet(node,node.JORY):return false
  if not verify(State.hero.side_quests.claimed.has("causeway"),"Unique patrol enemies complete Jory's side quest without repeats"):return false
@@ -308,7 +309,7 @@ func stock_at(region:String)->bool:
  var shop=area()
  if not verify(shop.scene_file_path=="res://scenes/character.tscn","Item merchant opens shop"):return false
  # Reasonable reserves, bought only with the earned purse and offered stock.
- var reserves={"potion":8,"ether":5 if build=="caster" else 3,"treat":2}
+ var reserves={"potion":8,"ether":(8 if State.hero.level>=30 else 5) if build=="caster" else (5 if State.hero.level>=25 else 3),"treat":2}
  for supply in reserves:
   var target=reserves[supply]
   while State.item_count(supply)<target:
@@ -318,7 +319,7 @@ func stock_at(region:String)->bool:
  return true
 func maintain_resources():
  if State.hero.hp<State.stats().max_hp*.60 and State.hero.potions>0:State.use_item("potion")
- if State.hero.mp<(State.stats().max_mp*.40 if build=="caster" else 10) and State.item_count("ether")>0:State.use_item("ether")
+ if State.hero.mp<(State.stats().max_mp*.40 if build=="caster" else maxf(10,State.stats().max_mp*.20)) and State.item_count("ether")>0:State.use_item("ether")
  var companion=State.companion_record()
  if not companion.is_empty() and int(companion.hp)<State.companion_max_hp()*.5 and State.item_count("treat")>0:State.use_item("treat")
 func frontier_encounter(index:int)->bool:
@@ -401,6 +402,10 @@ func run_frontier(region:String)->bool:
   var weapon={"sword":"Obsidian Edge","dagger":"Gateward Daggers","caster":"Last Lantern Staff"}[build]
   if not await buy_at(region,"weapons",[weapon]):return false
   if build!="caster" and not await buy_at(region,"armor",["Obsidian Mantle"]):return false
+ elif region in ["demon_citadel","aurel"]:
+  if not verify(State.equip("Accessory","Chosen Oath Ring"),"Equip earned final oath ring"):return false
+  var weapon={"sword":"Oathforged Sword","dagger":"Oathforged Dagger","caster":"Oathforged Staff"}[build]
+  if not await buy_at(region,"weapons",[weapon]):return false
  else:
   # Keep the last sword and armor; change the accessory only to an earned item.
   if not verify(State.equip("Accessory","Prismheart Pendant"),"Equip reward earned from Sahir"):return false
@@ -419,7 +424,7 @@ func run_frontier(region:String)->bool:
  for i in 6:
   # A prepared traveler returns to town before running out of supplies;
   # distinct encounters are never repeated to fund this.
-  if i>0 and (State.hero.potions<(5 if build=="caster" else 3) or (State.hero.mp<State.stats().max_mp*.35 and State.item_count("ether")==0 and build=="caster") or (State.hero.hp<State.stats().max_hp*.40 and State.item_count("ether")==0)):
+  if i>0 and (State.hero.potions<(5 if build=="caster" else 3) or (State.hero.mp<State.stats().max_mp*.40 and State.item_count("ether")<=2 and build=="caster" or (State.hero.mp<State.stats().max_mp*.25 and State.item_count("ether")<=1 and State.hero.level>=25)) or (State.hero.hp<State.stats().max_hp*.40 and State.item_count("ether")==0)):
    if not await rest_at(region):return false
    if not await stock_at(region):return false
   if not await frontier_encounter(i):return false
@@ -434,7 +439,21 @@ func finish_frontier_dungeon(region:String)->bool:
  var node=area()
  if not verify(node.dungeon and node.region_id==region,"Entered story dungeon from actual door"):return false
  if not verify(not ExpeditionRules.can_open(State.hero,region),"Guardian locked before puzzles"):return false
- if region=="black_march":
+ if region in ["demon_citadel","aurel"]:
+  for i in 3:
+   var gate=area().final_gates[i]
+   var cell=gate.cells[0]
+   var pos=Vector3(cell.x*2,0,cell.y*2)
+   if not verify(not area().walkable(pos),"Final stronghold gate blocks passage"):return false
+   if not await frontier_encounter(i):return false
+   if region=="demon_citadel":
+    if not await activate_mechanism(i,1,"Release forced tether"):return false
+    if not await activate_mechanism(i,1,"Bind voluntary ward"):return false
+   else:
+    if not await activate_mechanism(i,1,"Present "+str(area().info.decree_names[i])):return false
+   if not verify(area().walkable(pos) and area().final_gate_open(i),"Chosen-route mechanism opens real passage"):return false
+   if not await open_vault(i):return false
+ elif region=="black_march":
   for i in 3:
    var gate=area().ward_gates[i]
    var cell=gate.cells[0]
@@ -532,6 +551,8 @@ func finish_frontier_dungeon(region:String)->bool:
  if not await fight():return false
  if not verify(ExpeditionRules.progress(State.hero).cleared.has(region),"Defeated and restored "+region+" guardian"):return false
  if region=="underdeep" and not verify(ExpeditionRules.progress(State.hero).ancestry_revealed,"Witnessed the actual parentage revelation dialogue"):return false
+ if region in ["demon_citadel","aurel"]:
+  if not verify(ExpeditionRules.progress(State.hero).ending==allegiance and ExpeditionRules.progress(State.hero).postgame,"Actual ruler epilogue completed and postgame unlocked"):return false
  node=area()
  if not await meet(node,Vector3(0,0,3)):return false
  node=area()
@@ -559,14 +580,46 @@ func finish_frontier_dungeon(region:String)->bool:
   if not await meet(area(),area().ONWARD):return false
   return verify(area().scene_file_path==ExpeditionRules.scene("kharholt"),"Sahir passes into Kharholt")
  return verify(area().scene_file_path==ExpeditionRules.scene(region),"Campaign chapter ends safely in "+region)
+func choose_final_route()->bool:
+ var node=area()
+ if not verify(node.region_id=="black_march" and ExpeditionRules.progress(State.hero).allegiance.is_empty(),"Final choice begins from uncommitted Black March save"):return false
+ if not await meet(node,node.GUIDE):return false
+ var prefix="Accept Aldren" if allegiance=="human_crown" else "Accept Vaelor"
+ for stage in [prefix,"Confirm allegiance"]:
+  var button:Button
+  for child in node.puzzle.get_children():
+   if child is Button and child.text.begins_with(stage):button=child;break
+  if not verify(is_instance_valid(button) and not button.disabled,"Actual choice control: "+stage):return false
+  button.pressed.emit()
+  if stage==prefix and not verify(ExpeditionRules.progress(State.hero).allegiance.is_empty(),"Preview does not commit"):return false
+ if not verify(ExpeditionRules.progress(State.hero).allegiance==allegiance,"Confirmed chosen allegiance saved"):return false
+ State.reset();State.load_game()
+ var region=ExpeditionRules.final_destination(State.hero)
+ var other="aurel" if region=="demon_citadel" else "demon_citadel"
+ if not verify(not region.is_empty() and ExpeditionRules.accessible(State.hero,region) and not ExpeditionRules.accessible(State.hero,other),"Exactly one chosen-route destination is accessible"):return false
+ if not verify(TravelRules.discovered(State.hero).has(region) and not TravelRules.discovered(State.hero).has(other),"Waystones cannot bypass oath"):return false
+ if not await meet(area(),area().ONWARD):return false
+ if not await run_frontier(region):return false
+ if not verify(ExpeditionRules.progress(State.hero).ending==allegiance and ExpeditionRules.progress(State.hero).postgame and not ExpeditionRules.accessible(State.hero,other),"Ending persists, opposite route remains blocked"):return false
+ if not verify(TravelRules.discovered(State.hero).has("forest") and TravelRules.discovered(State.hero).has("black_march"),"Earlier world remains accessible in postgame"):return false
+ return true
 func run():
  for arg in OS.get_cmdline_user_args():
   if arg.begins_with("--build="):build=arg.trim_prefix("--build=")
+  if arg.begins_with("--allegiance="):allegiance=arg.trim_prefix("--allegiance=")
  if not verify(BUILDS.has(build),"Known progression test build: "+build):
   get_tree().quit(1);return
  Engine.time_scale=8
  UserSettings.set_option("minimal_animations",true)
  UserSettings.set_option("muted",true)
+ if "--resume-finale" in OS.get_cmdline_user_args():
+  var valid=State.hero.profile.name=="Aster" and State.hero.journey.region=="black_march" and ExpeditionRules.progress(State.hero).cleared.has("black_march") and State.hero.primary==BUILDS[build].primary
+  if not verify(valid,"Resume authentic completed Black March save"):
+   get_tree().quit(1);return
+  await load_scene(State.travel_scene())
+  var finished=await choose_final_route()
+  print("Earned complete campaign finale ",allegiance,": ",finished," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
+  get_tree().quit(0 if finished and failures==0 else 1);return
  for arg in OS.get_cmdline_user_args():
   if not arg.begins_with("--resume-after="):continue
   var prior=arg.trim_prefix("--resume-after=")
@@ -626,32 +679,35 @@ func run():
  print("Fresh campaign through Sahir: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," traced distance ",roundi(distance)," level ",State.hero.level," gold ",State.hero.gold)
  if success:success=await run_frontier("kharholt")
  print("Fresh campaign through Kharholt: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," traced distance ",roundi(distance)," level ",State.hero.level," gold ",State.hero.gold)
- if success and ("--through-canopy" in OS.get_cmdline_user_args() or "--through-nivehold" in OS.get_cmdline_user_args() or "--through-galecrest" in OS.get_cmdline_user_args() or "--through-underdeep" in OS.get_cmdline_user_args() or "--through-cinderfall" in OS.get_cmdline_user_args() or "--through-mournglen" in OS.get_cmdline_user_args() or "--through-black-march" in OS.get_cmdline_user_args()):
+ if success and ("--through-complete" in OS.get_cmdline_user_args() or "--through-canopy" in OS.get_cmdline_user_args() or "--through-nivehold" in OS.get_cmdline_user_args() or "--through-galecrest" in OS.get_cmdline_user_args() or "--through-underdeep" in OS.get_cmdline_user_args() or "--through-cinderfall" in OS.get_cmdline_user_args() or "--through-mournglen" in OS.get_cmdline_user_args() or "--through-black-march" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("canopy")
   print("Fresh campaign through Canopy: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
- if success and ("--through-nivehold" in OS.get_cmdline_user_args() or "--through-galecrest" in OS.get_cmdline_user_args() or "--through-underdeep" in OS.get_cmdline_user_args() or "--through-cinderfall" in OS.get_cmdline_user_args() or "--through-mournglen" in OS.get_cmdline_user_args() or "--through-black-march" in OS.get_cmdline_user_args()):
+ if success and ("--through-complete" in OS.get_cmdline_user_args() or "--through-nivehold" in OS.get_cmdline_user_args() or "--through-galecrest" in OS.get_cmdline_user_args() or "--through-underdeep" in OS.get_cmdline_user_args() or "--through-cinderfall" in OS.get_cmdline_user_args() or "--through-mournglen" in OS.get_cmdline_user_args() or "--through-black-march" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("nivehold")
   print("Fresh campaign through Nivehold: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
- if success and ("--through-galecrest" in OS.get_cmdline_user_args() or "--through-underdeep" in OS.get_cmdline_user_args() or "--through-cinderfall" in OS.get_cmdline_user_args() or "--through-mournglen" in OS.get_cmdline_user_args() or "--through-black-march" in OS.get_cmdline_user_args()):
+ if success and ("--through-complete" in OS.get_cmdline_user_args() or "--through-galecrest" in OS.get_cmdline_user_args() or "--through-underdeep" in OS.get_cmdline_user_args() or "--through-cinderfall" in OS.get_cmdline_user_args() or "--through-mournglen" in OS.get_cmdline_user_args() or "--through-black-march" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("galecrest")
   print("Fresh campaign through Galecrest: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
- if success and ("--through-underdeep" in OS.get_cmdline_user_args() or "--through-cinderfall" in OS.get_cmdline_user_args() or "--through-mournglen" in OS.get_cmdline_user_args() or "--through-black-march" in OS.get_cmdline_user_args()):
+ if success and ("--through-complete" in OS.get_cmdline_user_args() or "--through-underdeep" in OS.get_cmdline_user_args() or "--through-cinderfall" in OS.get_cmdline_user_args() or "--through-mournglen" in OS.get_cmdline_user_args() or "--through-black-march" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("underdeep")
   print("Fresh campaign through Underdeep: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
- if success and ("--through-cinderfall" in OS.get_cmdline_user_args() or "--through-mournglen" in OS.get_cmdline_user_args() or "--through-black-march" in OS.get_cmdline_user_args()):
+ if success and ("--through-complete" in OS.get_cmdline_user_args() or "--through-cinderfall" in OS.get_cmdline_user_args() or "--through-mournglen" in OS.get_cmdline_user_args() or "--through-black-march" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("cinderfall")
   print("Fresh campaign through Cinderfall: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
- if success and ("--through-mournglen" in OS.get_cmdline_user_args() or "--through-black-march" in OS.get_cmdline_user_args()):
+ if success and ("--through-complete" in OS.get_cmdline_user_args() or "--through-mournglen" in OS.get_cmdline_user_args() or "--through-black-march" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("mournglen")
   print("Fresh campaign through Mournglen: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
- if success and "--through-black-march" in OS.get_cmdline_user_args():
+ if success and ("--through-black-march" in OS.get_cmdline_user_args() or "--through-complete" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("black_march")
   print("Fresh campaign through Black March: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
+ if success and "--through-complete" in OS.get_cmdline_user_args():
+  success=await choose_final_route()
+  print("Fresh entire campaign ",allegiance,": ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
  get_tree().quit(0 if success and failures==0 else 1)

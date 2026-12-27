@@ -1,6 +1,8 @@
 class_name TownServices
 extends RefCounted
 const DOORS={
+ "demon_citadel":[[Vector3(-8,0,8),"weapons","Freeguard Arms"],[Vector3(8,0,8),"armor","Crossing Wardrobe"],[Vector3(-8,0,0),"items","Refuge Provisions"],[Vector3(8,0,0),"inn","The Open Gate Inn"]],
+ "aurel":[[Vector3(-8,0,8),"weapons","Petition Quarter Arms"],[Vector3(8,0,8),"armor","Aurel Armory"],[Vector3(-8,0,0),"items","Civil Relief Supplies"],[Vector3(8,0,0),"inn","The Common Hearth"]],
  "black_march":[[Vector3(-8,0,8),"weapons","Gateward Arms"],[Vector3(8,0,8),"armor","Obsidian Wardrobe"],[Vector3(-8,0,0),"items","Tessel’s Provisions"],[Vector3(8,0,0),"inn","The Border Lantern"]],
  "mournglen":[[Vector3(-8,0,8),"weapons","Refuge Arms"],[Vector3(8,0,8),"armor","Oathwoven Wardrobe"],[Vector3(-8,0,0),"items","Dain’s Supplies"],[Vector3(8,0,0),"inn","The Open Hearth"]],
  "cinderfall":[[Vector3(-8,0,8),"weapons","Cinderforge Arms"],[Vector3(8,0,8),"armor","The Ashen Loom"],[Vector3(-8,0,0),"items","Reth’s Relief Supplies"],[Vector3(8,0,0),"inn","The Lantern Tent"]],
@@ -35,7 +37,7 @@ static func enter(tree:SceneTree,region:String,door:Array):
  State.shop_id=shop(region,door[1])
  State.save_game()
  tree.change_scene_to_file("res://scenes/town_interior.tscn")
-static func inn_price(region:String)->int:return {"forest":12,"mirefen":24,"sahir":32,"kharholt":45,"canopy":50,"nivehold":58,"galecrest":65,"underdeep":75,"cinderfall":84,"mournglen":95,"black_march":110}.get(region,12)
+static func inn_price(region:String)->int:return {"forest":12,"mirefen":24,"sahir":32,"kharholt":45,"canopy":50,"nivehold":58,"galecrest":65,"underdeep":75,"cinderfall":84,"mournglen":95,"black_march":110,"demon_citadel":120,"aurel":120}.get(region,12)
 static func rest(region:String)->bool:
  var price=inn_price(region)
  if State.hero.gold<price:return false

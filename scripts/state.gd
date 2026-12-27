@@ -244,7 +244,11 @@ func merge_defaults(default, value):
  return value
 func travel_scene() -> String:
  if hero.profile.economy and not hero.profile.created: return "res://scenes/create.tscn"
- if ExpeditionRules.is_area(hero.journey.region):return ExpeditionRules.scene(hero.journey.region)
+ if ExpeditionRules.is_area(hero.journey.region):
+  var region=ExpeditionRules.region_for(hero.journey.region)
+  if ExpeditionRules.regions[region].has("requires_allegiance") and not ExpeditionRules.accessible(hero,region):
+   hero.journey.region="black_march";remember_position(Vector3(0,0,10))
+  return ExpeditionRules.scene(hero.journey.region)
  if hero.journey.region=="dungeon": return "res://scenes/dungeon.tscn"
  if hero.journey.region=="interior":return "res://scenes/town_interior.tscn"
  if hero.journey.region=="mirefen": return "res://scenes/mirefen.tscn"

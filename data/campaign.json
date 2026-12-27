@@ -138,12 +138,34 @@
       "id": "two_thrones",
       "name": "The Two Thrones",
       "biome": "branching_finale",
-      "minimum_level": 87,
-      "maximum_level": 95,
+      "minimum_level": 49,
+      "maximum_level": 56,
       "starting_town": "aurel",
       "main_dungeon": "dungeon_12",
       "unlocked_after": "dungeon_11",
-      "implementation": "planning"
+      "implementation": "playable_branching"
+    },
+    {
+      "id": "demon_citadel",
+      "name": "Vaelor’s Citadel",
+      "biome": "demonic_citadel",
+      "minimum_level": 49,
+      "maximum_level": 56,
+      "main_dungeon": "dungeon_12",
+      "unlocked_after": "dungeon_11",
+      "starting_town": "citadel_refuge",
+      "implementation": "playable_branching"
+    },
+    {
+      "id": "aurel",
+      "name": "Capital Aurel",
+      "biome": "royal_capital",
+      "minimum_level": 49,
+      "maximum_level": 56,
+      "main_dungeon": "dungeon_12",
+      "unlocked_after": "dungeon_11",
+      "starting_town": "aurel",
+      "implementation": "playable_branching"
     }
   ],
   "dungeons": [
@@ -326,11 +348,11 @@
       "name": "Throne of Two Kings",
       "region_id": "two_thrones",
       "number": 12,
-      "level_min": 87,
-      "level_max": 95,
+      "level_min": 49,
+      "level_max": 56,
       "central_mechanic": "allegiance_routes",
       "boss_id": "vaelor_or_aldren",
-      "playable": false,
+      "playable": true,
       "existing_scene": null,
       "requires": [
         "dungeon_11"
@@ -338,11 +360,15 @@
       "branch_options": {
         "human_crown": {
           "final_boss_id": "vaelor",
-          "destination": "demon_citadel"
+          "destination": "demon_citadel",
+          "region_id": "demon_citadel",
+          "existing_scene": "res://scenes/vaelor_keep.tscn"
         },
         "demon_throne": {
           "final_boss_id": "aldren",
-          "destination": "aurel_royal_keep"
+          "destination": "aurel_royal_keep",
+          "region_id": "aurel",
+          "existing_scene": "res://scenes/aurel_royal_keep.tscn"
         }
       }
     }
@@ -607,7 +633,7 @@
     {
       "id": "aurel",
       "name": "Aurel Royal Capital",
-      "region_id": "two_thrones",
+      "region_id": "aurel",
       "shop_specialties": {
         "classes": [
           "Warrior",
@@ -625,7 +651,30 @@
         ]
       },
       "notes": "Royal armories; final allegiance matters",
-      "playable": false
+      "playable": true
+    },
+    {
+      "id": "citadel_refuge",
+      "name": "Crossing Refuge",
+      "region_id": "demon_citadel",
+      "shop_specialties": {
+        "classes": [
+          "Necromancer",
+          "Healer",
+          "Warrior"
+        ],
+        "weapon_families": [
+          "scythe",
+          "staff",
+          "sword"
+        ],
+        "armor_categories": [
+          "medium_armor",
+          "heavy_armor"
+        ]
+      },
+      "notes": "Neutral civilians and freely chosen wards",
+      "playable": true
     }
   ]
 }
