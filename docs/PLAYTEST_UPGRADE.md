@@ -26,4 +26,38 @@ See WINDOWS_ARM_GRAPHICS.md for supported alternative direct-run rendering backe
 
 ## Verification
 
-Integrated regression, fresh complete campaigns and clean package checks are in progress. Final results will be recorded here before the download is delivered.
+### Integrated checks
+
+**13,778 passing assertions across 52 logical suites (53 grouped executions)**, all exit 0, including the additional Greatsword live combat UI test. Representative suites:
+
+| Test | Passing assertions |
+|---|---:|
+| Every weapon-tree move node: acquired prerequisites, no stat boost on the art node, compatibility, cooldown/MP, damage/status, native animation and save persistence | 931 |
+| Greatsword actual Reedcross purchase/equip, point investments, Weapon Skills button, Wide Cleave animated attack and mana gauge update | 17 |
+| Field/battle vitals, low/zero health, companion active/down state, actual potion/mana/inn, and HUD positioning | 61 |
+| Six real sanctuary exit → inn → restoration → reentry cycles and a real reload | 87 |
+| Developer tour real destination/boss route, ending previews, exit and normal-save preservation | 265 |
+| Tour controls, both finale routes, actual Vesper inn and optional Echo | 9 |
+| Original terrain/camera and repeated Reliquary combat stress | 1,841 / 211 |
+| Previous landscape exploration and full weapon shape/clearance verification | 1,019 / 588 / 532 |
+| Complete forged gear, class skins, and usual progression/role tests | 2,741 / 209 / 287 / 136 |
+
+The precise reentry stress run from the clean archive traversed 1,423.495 legal world units. In six warm cycles it retained exactly 935 live scene nodes, 4,164 objects and 137 resources, with roughly 273.21 MiB of tracked static memory; no monotonic scene-resource count growth or crash occurred. Headless graphics warnings sometimes reported the preexisting dummy-renderer material-null diagnostic; no failed assertion or game-script error was observed. Actual Qualcomm GPU execution and the native crash remain unverified.
+
+### Fresh earned campaigns
+
+The automated normal-play pilots use the real game scenes, collision-constrained walking, legal combat and actual equipment/skill acquisition, supplies, shops and inn rests. The pilots do not install free story progress, grant cheat stats or repeatedly farm defeated monsters. This is separate from the deliberately artificial developer tour. The sword pilot also uses the new weapon art legally in normal fights.
+
+| Build | Ending | Assertions | Distinct battles | Combat turns | Result |
+|---|---|---:|---:|---:|---|
+| Wizard / Sorcerer / Healer | Human crown | 1,984 | 113 | 520 | Complete at level 55 |
+| Rogue / Assassin / Ranger | Demon throne | 1,936 | 113 | 470 | Complete at level 55 |
+| Paladin / Ranger / Druid | Human crown | 2,117 | 113 | 643 | Complete at level 55 |
+
+All three fresh pilots finished both finale routes with **6,037 additional passing assertions**, without a defeated encounter or repeated enemy farming, and verified persisted ending, opposite route blocked, and postgame access to earlier towns.
+
+### Exact clean source archive
+
+Combined code candidate GitHub commit `2a65f006cf0b205eaeb906af7e478b6836a843a8`, tree `ed0976c52bccbb00fbd1bf7cfe049ffcb327cf4d`: a Git archive extracted into a separate directory passed ZIP integrity, clean Godot 4.8 editor import (exit 0) and title launch (exit 0). The exact extracted candidate repeated 61 HUD, 931 weapon, 268 complete tour, 9 tour control, 87 sanctuary reentry, and 6 layout checks; the subsequently added Greatsword live test was copied into that exact extracted code and passed 17 more checks (1,379 total additional assertions). The late debug-only tour navigation/title/graph font edits are included in this clean candidate, checked by those targeted suites; normal gameplay logic is unchanged from the integrated fresh campaigns.
+
+The final download adds only the additional live-test files and this completed report to the clean-tested game code. No native Windows graphical run, faulting driver module or guarantee against future crashes is claimed.
