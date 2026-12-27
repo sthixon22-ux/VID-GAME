@@ -6,6 +6,8 @@ const CRYSTALS=[Vector3(28,0,-47),Vector3(44,0,-66),Vector3(57,0,-46)]
 # Nessa stands clear of the newly visible armor-shop entrance.
 const QUEST_NPCS=[Vector3(-5,0,8),Vector3(11,0,8),Vector3(-11,0,0)]
 var obstacles:Array[Vector3]=[]
+var houses:Array[Vector3]=[]
+var fences:Array[Vector3]=[]
 var herbs:Array[Node3D]=[]
 var crystals:Array[Node3D]=[]
 var herb_positions=[Vector3(-7,0,-25),Vector3(-9,0,-43),Vector3(35,0,-57)]
@@ -32,11 +34,12 @@ func build(root:Node3D):
   for x in [15.5,18,20.5]: Art.box(root,Vector3(x,0.55,z),Vector3(0.16,1.1,0.16),Color("6f5945"))
  for pos in [Vector3(-8,0,5),Vector3(7,0,5),Vector3(-9,0,-4),Vector3(8,0,-5),Vector3(-11,0,12),Vector3(12,0,12)]:
   VillageArt.cottage(root,pos)
-  obstacles.append(Vector3(pos.x,2.65,pos.z))
+  houses.append(pos)
  Art.sign_(root,Vector3(0,3,-14),"WILLOWBROOK\nWoodland road · north")
  for x in [-3.2,3.2]:
   Art.shape(root,Vector3(x,1.7,-14),Vector3(0.5,3.4,0.5),Color("60675c"),"cylinder").material_override=Art.surface(Color("a5aa96"),"stone",2)
  for x in [-15,-11,-7,7,11,15]:
+  fences.append(Vector3(x,0,-13))
   Art.box(root,Vector3(x,0.65,-13),Vector3(3.6,1.3,0.25),Color("75624b")).material_override=Art.surface(Color("ab9778"),"wood",3)
  TownServices.signs(root,"forest")
  Art.sign_(root,Vector3(3.5,2.8,1),"TOWN SERVICES\nWeapons · west house\nArmor · east house\nItems & inn · north lane")
@@ -148,12 +151,17 @@ func build(root:Node3D):
    obstacles.append(Vector3(marker.x,.48,marker.z))
   Art.box(root,p+Vector3(0,.32,-2.2),Vector3(4,.64,.55),site[1])
   for x in [-1.5,-.5,.5,1.5]:obstacles.append(Vector3(p.x+x,.33,p.z-2.2))
+ RegionalLandscape.cover(root,"forest",-26,77,-80,16,can_walk,func(p):return near_route(p,2.25) or p.z> -16 and absf(p.x)<16,1150)
  LandscapeEdge.woodland(root)
 func can_walk(pos:Vector3)->bool:
  if pos.x< -27 or pos.x>78 or pos.z< -81 or pos.z>17: return false
  if not LandscapeEdge.gate_clear(pos,Vector3(0,0,13)):return false
  if pos.z> -31 and pos.x>18: return false
  if absf(pos.x-18)<1.8 and absf(pos.z+54)>1.4: return false
+ for fence in fences:
+  if absf(pos.x-fence.x)<1.88 and absf(pos.z-fence.z)<.23:return false
+ for house in houses:
+  if absf(pos.x-house.x)<2.02 and absf(pos.z-house.z)<1.82:return false
  for obstacle in obstacles:
   if Vector2(pos.x-obstacle.x,pos.z-obstacle.z).length()<obstacle.y+0.3: return false
  return true

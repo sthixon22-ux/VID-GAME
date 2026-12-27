@@ -80,3 +80,21 @@ static func apply(hero:HeroVisual):
     for j in 3:
      var toe=Art.box(node,Vector3(0,.018,-.125+j*.045),Vector3(.112,.026,.039),Color(data.color))
      toe.material_override=p.trim if j==0 else p.bright
+
+static func demon_head(hero:HeroVisual):
+ if hero.has_meta("demon_head_applied"):return
+ hero.set_meta("demon_head_applied",true)
+ var head=anchor(hero,"Head",Vector3(0,.21,-.045))
+ for side in [-1,1]:
+  CreatureSculpt.branch(head,Vector3(side*.105,-.035,.03),Vector3(side*.19,.12,.10),.047,.004,Color("725349"),Vector3(side*.04,.055,0))
+  CreatureSculpt.branch(head,Vector3(side*.108,-.024,.025),Vector3(side*.146,.045,.047),.031,.027,Color("ae8062"))
+
+static func crown(hero:HeroVisual,court:String):
+ var head=anchor(hero,"Head",Vector3(0,.21,-.043))
+ var metal=Color("bea575") if court=="aldren" else Color("9d7866")
+ var jewel=Color("538da7") if court=="aldren" else Color("d28f80")
+ CompanionDesign.band(head,Vector3.ZERO,.133,.018,metal,Vector3.ZERO,Vector3(1.08,1.0,1.05))
+ for i in 7:
+  var a=i*TAU/7
+  var tip=CompanionDesign.plume(head,Vector3(cos(a)*.133,0,sin(a)*.133),Vector3(cos(a)*.150,.10+(.04 if i==0 else .0),sin(a)*.150),.028,.016,Vector3(0,.02,0),metal,metal.lightened(.28),.55)
+ CompanionDesign.gem(head,Vector3(0,.041,-.146),Vector3(.034,.057,.018),jewel,.21)

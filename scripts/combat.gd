@@ -470,20 +470,29 @@ func auto_action() -> String:
  # spells. Elixirs remain finite paid supplies; using them costs a turn.
  if legal("battle_elixir") and (h.hp<stats.max_hp*.38 or (h.hp<stats.max_hp*.65 and h.mp<stats.max_mp*.16)):return "battle_elixir"
  var available=AbilityBook.available(h)+AbilityBook.techniques(h)
- if h.hp<stats.max_hp/2:
+ # A slow hero can take the next attack before a healing spell resolves.
+ # Budget for the actual enemy threat, and compare immediate potion
+ # healing with the strongest available spell instead of healing-looping.
+ var incoming=damage(int(enemy.attack)+3+(6 if enemy.get("behavior","")=="ambush" and turns==0 else 0),current_stat("defense"))
+ var safe_threshold=maxf(stats.max_hp*.50,float(incoming)*1.80)
+ if h.hp<safe_threshold:
   var healing=""
   var healing_value=0.0
+  var missing=float(stats.max_hp-h.hp)
   for id in available:
    var art=AbilityBook.entry(id)
    if not legal(id) or art.effect not in ["heal","regrowth","renewal"]:continue
-   var value=minf(float(stats.max_hp-h.hp),float(art.power)+float(stats.get("healing",0)))
-   if art.effect in ["regrowth","renewal"] and regeneration==0:value+=18
+   var value=minf(missing,float(art.power)+float(stats.get("healing",0)))
+   # Renewal can be useful after surviving the next hit, not instead of
+   # immediate recovery when threatened.
+   if h.hp>incoming*1.35 and art.effect in ["regrowth","renewal"] and regeneration==0:value+=12
    value+=float(art.get("ward",0))*2
    if value>healing_value:healing_value=value;healing=id
+  var potion_value=minf(missing,45.)
+  if legal("items") and (healing.is_empty() or potion_value>healing_value+5.0):return "Items"
   if not healing.is_empty():return healing
-  if h.hp>=stats.max_hp*.42 and h.mp<10 and legal("battle_ether"):
-   return "battle_ether"
   if legal("items"):return "Items"
+  if h.hp>float(incoming)*1.60 and h.mp<10 and legal("battle_ether"):return "battle_ether"
  if h.mp<mini(12,maxi(4,int(stats.max_mp*.25))) and legal("battle_ether"):return "battle_ether"
  var best="Attack"
  var score=estimated_damage("Attack")

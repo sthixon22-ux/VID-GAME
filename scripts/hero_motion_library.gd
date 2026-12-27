@@ -28,7 +28,7 @@ static func build(target:Skeleton3D)->AnimationLibrary:
      if anim.track_get_type(index)==Animation.TYPE_POSITION_3D:
       for key in range(anim.track_get_key_count(index)):
        anim.track_set_key_value(index,key,anim.track_get_key_value(index,key)*ratio)
-   anim.loop_mode=Animation.LOOP_LINEAR if clip in ["Idle","Walk","Sprint","Sword_Idle","Idle_Shield","Spell_Simple_Idle"] else Animation.LOOP_NONE
+   anim.loop_mode=Animation.LOOP_LINEAR if clip in ["Idle","Walk","Sprint","Sword_Idle","Idle_Shield","Spell_Simple_Idle","Sitting_Idle","Sitting_Idle_Loop"] else Animation.LOOP_NONE
    cached.add_animation(clip,anim)
   source.free()
  libraries[signature]=cached

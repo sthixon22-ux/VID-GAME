@@ -71,15 +71,4 @@ static func royal_keep()->Dictionary:
 static func contains(cells:Dictionary,p:Vector3)->bool:
  return cells.has(Vector2i(floori((p.x+1)/2),floori((p.z+1)/2)))
 static func build(root:Node3D,cells:Dictionary,color_:Color,gaps:Array=[]):
- var floor_mat=Art.surface(color_,"stone",1)
- var wall_mat=Art.surface(color_.lightened(.12),"stone",1)
- for cell in cells:
-  var point=Vector3(cell.x*2,0,cell.y*2)
-  if not gaps.has(cell):Art.box(root,point+Vector3(0,-.15,0),Vector3(2,.3,2),Color.WHITE).material_override=floor_mat
-  for edge in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
-   if cells.has(cell+edge):continue
-   var height=1.25 if edge==Vector2i.DOWN else 2.8
-   var size_=Vector3(.2 if edge.x else 2.1,height,.2 if edge.y else 2.1)
-   var wall=Art.box(root,point+Vector3(edge.x,height/2,edge.y),size_,Color.WHITE)
-   wall.material_override=wall_mat
-   CameraObstacles.box(root,wall.position,size_)
+ DungeonArt.shell(root,cells,color_,gaps)

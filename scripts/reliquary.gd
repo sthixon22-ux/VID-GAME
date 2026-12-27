@@ -103,6 +103,7 @@ func _build() -> void:
  var ring=Art.shape(self,Vector3(0,.05,-45),Vector3(10,.15,10),Color("6aa6a3"),"cylinder")
  ring.material_override=Art.surface(Color("a4bdac"),"stone",4)
  for p in [WEST, EAST]:
+  DungeonArt.altar(self,p,"mirefen",0 if p==WEST else 1)
   Art.shape(self, p + Vector3(0, 0.9, 0), Vector3(1.7, 1.8, 1.7), Color("a9bbaa"), "cylinder")
   var wheel=Art.shape(self,p+Vector3(0,1.9,0),Vector3(1.3,.2,1.3),Color("b5a577"),"cylinder")
   wheel.rotation.x=PI/2

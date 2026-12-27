@@ -87,3 +87,7 @@ No new third-party downloads were used. Sahir and Kharholt reuse the existing cr
 The new outfit patterns are original derivatives of the existing credited CC0 Quaternius-derived class atlases; their hashes and generator are recorded in `textures/equipment/DERIVATIVES.json`. Weapon ornaments and named-material variants are original runtime code in `EquipmentStyle`. No new third-party pack was downloaded.
 
 The true-dragon model is now an original four-limbed derivative of the verified CC0 `Dragon_Evolved.glb`, with two hind legs, two supporting wing-arms, wrist claws, a remapped rig and nine original clips. See `models/companions/refined/DRAGON_WINGARM_SOURCE.json` for input/output hashes and `tools/build_wingarm_dragon.py` for reproduction. Companion and Namarra use it; Sandglass Drakes retain the original source anatomy. Upstream source files and license notices remain untouched.
+
+## Original art & exploration overhaul
+
+All new scenery, architectural profiles, mosaic shaders, weapon/shield profiles, wearable garment details, creature lofts and rig-bound design pieces are original game code. Existing verified CC0 models, base textures and animation clips are retained as foundations. The bonded and wild dragon sculpts use their existing four-limbed rig and a new original skin-weighted membrane; the constructed guardians use the existing animation skeleton with new original articulated visible meshes. No third-party proprietary game art, purchased assets or new downloaded recordings are used. See [ART_OVERHAUL.md](../docs/ART_OVERHAUL.md).

@@ -1,5 +1,6 @@
 extends Node3D
 var follower=CompanionFollow.new()
+var mount=MountTravel.new()
 @export var region_id="sahir"
 @export var dungeon=false
 var MECHANISMS=[Vector3(-18,0,0),Vector3(18,0,-18),Vector3(-18,0,-36)]
@@ -88,6 +89,9 @@ func _ready():
  companion=CompanionVisual.build(State.hero.companion.current);add_child(companion);companion.position=hero.position+Vector3(1,0,1)
  camera=ExplorationCamera.new();add_child(camera);camera.current=true
  hud=ExplorationHUD.new();add_child(hud);hud.map.dungeon=dungeon;hud.map.floor_cells=cells
+ if not dungeon:
+  hud.map.routes=region_trails()
+  hud.map.houses=[Vector3(-8,0,5),Vector3(8,0,5),Vector3(-8,0,-3),Vector3(8,0,-3)]
  for pos in (MECHANISMS if dungeon else targets()):hud.map.markers.append({"position":pos,"color":Color("e9cf88")})
  dialogue=Dialogue.new();add_child(dialogue)
  options=OptionsPanel.new();add_child(options)
@@ -114,6 +118,25 @@ func targets()->Array:
  var result=[]
  for p in info.targets:result.append(Vector3(p[0],0,p[1]))
  return result
+func optional_landmark()->Array:
+ for location in info.locations:
+  var p=Vector3(location[0],0,location[1])
+  if not targets().has(p):return [p,location[2]]
+ return []
+func discover_landmark():
+ var landmark=optional_landmark()
+ if landmark.is_empty():return
+ if progress().discoveries.has(region_id):
+  message=str(landmark[1])+" · already recorded in your travel journal.";return
+ var reward=20+int(info.number)*8
+ progress().discoveries.append(region_id)
+ State.award_gold(reward,"Wayfarer discovery")
+ State.hero.potions+=1
+ State.save_game()
+ var details={"sahir":"Wind-polished stone reveals an abandoned caravan trail.","kharholt":"Old trail marks point toward a miner's lost camp.","canopy":"The roots shelter a hollow where orchid seeds once rested.","nivehold":"A snow-covered traveler mark keeps the sheltered pass visible.","galecrest":"The cliff marker remembers sailing routes before the storms.","underdeep":"A weathered arch preserves a forgotten passage in the treaty records.","cinderfall":"The old crossing marks a safe place used by displaced travelers.","mournglen":"The cairn remembers those who chose to keep the refuge open.","black_march":"The cliffs preserve marks of the travelers who crossed before the toll.","demon_citadel":"The bridge bears the names of those who sought a free crossing.","aurel":"The palace road bears an old seal of the common petitioners."}
+ message=str(landmark[1])+": "+str(details.get(region_id,"A distant marker tells of an old road."))+" +%s gold, 1 potion." % reward
+ State.notice=message
+ Sound.cue("confirm")
 func terrain(color_:Color)->ShaderMaterial:
  var material=ShaderMaterial.new();material.shader=load("res://assets/shaders/frontier_ground.gdshader")
  var type_="dirt" if region_id=="sahir" or info.mechanic in ["heat","coolant"] else "grass"
@@ -161,15 +184,13 @@ func build_region():
  if region_id=="mournglen" and progress().cleared.has(region_id):
   MarshArt.npc(self,SEREN_POS,"Seren","Druid","Female")
  var reserved=reserved_terrain_points()
+ RegionalLandscape.civic(self,region_id,info,reserved,rock_footprints)
  for i in 52:
   var rng=RandomNumberGenerator.new();rng.seed=1330+i*31+(int(info.number)-3)*500
   var p=Vector3(rng.randf_range(-43,43),0,rng.randf_range(-62,22))
-  if absf(p.x)<13 or near_trail(p) or reserved.any(func(t):return t.distance_to(p)<5):continue
+  if absf(p.x)<13 or near_trail(p) or reserved.any(func(t):return t.distance_to(p)<5) or rock_footprints.any(func(f):return p.distance_to(f.center)<5):continue
   var size_=Vector3(rng.randf_range(2,5),rng.randf_range(2,6),rng.randf_range(2,5))
-  var rock=Art.shape(self,p+Vector3(0,size_.y*.4,0),size_,Color(info.rock))
-  rock.material_override=Art.surface(Color(info.rock),"stone",3)
-  rock_footprints.append({"center":p,"radius":Vector2(size_.x*.5+.35,size_.z*.5+.35)})
-  CameraObstacles.box(self,rock.position,size_*.8)
+  RegionalLandscape.obstacle(self,p,size_,Color(info.rock),rock_footprints,RegionalArt.theme(region_id).land)
   if region_id=="kharholt" and i%3==0:Art.tree(self,p,1.0)
   if info.mechanic=="heat":
    Art.shape(self,p+Vector3(0,size_.y*.82,0),Vector3(size_.x*.86,.5,size_.z*.84),Color("e5eef0"))
@@ -181,13 +202,16 @@ func build_region():
    for j in 4:
     var leaf=Art.shape(self,p+Vector3(cos(j*1.6)*1.8,.6,sin(j*1.6)*1.8),Vector3(1.4,.25,.45),Color("89b162"))
     leaf.rotation.y=j*1.6
- for location in info.locations:
+ for i in info.locations.size():
+  var location=info.locations[i]
   var point=Vector3(location[0],0,location[1])
-  Art.sign_(self,point+Vector3(0,3,0),location[2])
-  for side in [-1,1]:
-   var post=Art.shape(self,point+Vector3(side*2,1.8,0),Vector3(.65,3.6,.65),Color(info.rock),"cylinder")
-   post.material_override=Art.surface(Color(info.rock).lightened(.1),"stone",2)
-  Art.box(self,point+Vector3(0,3.6,0),Vector3(4.5,.5,.8),Color(info.rock))
+  Art.sign_(self,point+Vector3(0,3,0),location[2]+(" · [E] Discover" if not targets().has(point) else ""))
+  RegionalLandscape.site(self,point,region_id,i,reserved,rock_footprints)
+ for id in TreasureField.table:
+  var entry:Dictionary=TreasureField.table[id]
+  if entry.region==region_id:
+   RegionalLandscape.cache_site(self,Vector3(entry.position[0],0,entry.position[2]),region_id,rock_footprints,reserved)
+ RegionalLandscape.cover(self,region_id,-42,42,-64,24,walkable,func(p):return near_trail(p) or absf(p.x)<12 and p.z> -12 or reserved.any(func(q):return q.distance_to(p)<2.0))
  build_landmarks()
  LandscapeEdge.frontier(self,info)
  for i in 3:
@@ -206,6 +230,7 @@ func build_landmarks():
   var pond=Art.shape(self,Vector3(-34,.025,-12),Vector3(8,.05,6),Color("5ba6ae"),"cylinder")
   var water=ShaderMaterial.new();water.shader=load("res://assets/shaders/water.gdshader")
   water.set_shader_parameter("deep_color",Color("286b77"));water.set_shader_parameter("shallow_color",Color("80bdc0"));pond.material_override=water
+  rock_footprints.append({"center":Vector3(-34,0,-12),"radius":Vector2(4.0,3.0)})
   for offset in [Vector3(-4,0,-1),Vector3(3,0,-3),Vector3(4,0,3)]:
    var origin=Vector3(-34,0,-12)+offset
    Art.shape(self,origin+Vector3(0,1.9,0),Vector3(.35,3.8,.35),Color("8c7150"),"cylinder")
@@ -254,6 +279,7 @@ func build_landmarks():
    var pos=Vector3(-44-i*.7,-.05,-45+i*9)
    var magma=Art.shape(self,pos,Vector3(5,.15,7),Color("d96939"),"cylinder")
    magma.material_override=BattleMotion.effect_material(Color("e17a42"),.7)
+   rock_footprints.append({"center":pos,"radius":Vector2(2.5,3.5)})
   for point in targets():
    VillageArt.piece(self,"Prop_Crate",point+Vector3(2.2,0,2),Vector3(1.15,1,1.12))
    Art.box(self,point+Vector3(0,2.7,-1.8),Vector3(3,.2,1.3),Color("ac9380"))
@@ -464,6 +490,7 @@ func build_dungeon():
   var ring=Art.shape(self,pos+Vector3(0,.03,0),Vector3(5,.05,5),Color("b8a478"),"cylinder")
  for i in MECHANISMS.size():
   var p=MECHANISMS[i]
+  DungeonArt.altar(self,p,region_id,i)
   Art.shape(self,p+Vector3(0,.75,0),Vector3(1.4,1.5,1.4),Color(info.rock),"cylinder")
   if region_id=="sahir":
    var mirror=Art.box(self,p+Vector3(0,1.7,0),Vector3(1.5,1.5,.12),Color("a4dfdf"));mirror.rotation.y=i*.5
@@ -518,7 +545,7 @@ func build_dungeon():
   Art.sign_(self,p+Vector3(0,3,0),("Sun mirror" if region_id=="sahir" else ("Living root altar" if info.mechanic=="vines" else ("Ice switch" if info.mechanic=="heat" else ("Wind bridge & rod" if info.mechanic=="wind" else ("Witness seal" if info.mechanic=="ancestral" else ("Coolant valves" if info.mechanic=="coolant" else ("Historical echo" if info.mechanic=="echoes" else ("Obsidian ward" if info.mechanic=="wards" else ("Tether anchor" if info.mechanic=="anchors" else ("Court decree" if info.mechanic=="decrees" else "Steam lift"))))))))))+" %s [E]" % (i+1))
  Art.sign_(self,Vector3(0,2.4,3),"[E] Return to "+info.name)
  Art.sign_(self,Vector3(0,2.4,-18),"DAWN faces EAST · DUSK faces WEST · MOON faces SOUTH" if region_id=="sahir" else ("Water first · Light next · Join the roots" if info.mechanic=="vines" else ("Warm at a shelter before touching the frozen switches." if info.mechanic=="heat" else ("Face east · south · north; ground each lightning rod." if info.mechanic=="wind" else ("Read the three witness phrases in sequence." if info.mechanic=="ancestral" else ("Balance coolant pressure and flow before release." if info.mechanic=="coolant" else ("Compare testimony. Reconcile the evidence, not a crown’s demand." if info.mechanic=="echoes" else ("Repair or break the wards. No crown is chosen by a ward setting." if info.mechanic=="wards" else ("Release forced tethers, then bind voluntary wards." if info.mechanic=="anchors" else ("Present the evidence demanded by each royal decree." if info.mechanic=="decrees" else "Cool the west anvil, then vent the east. Watchers carry the valve keys."))))))))))
- gate=Art.box(self,Vector3(0,1.5,-28),Vector3(5.5,3,.5),Color("a38d67"));gate.material_override=Art.surface(Color("a38d67"),"metal",2)
+ gate=Art.box(self,Vector3(0,1.5,-28),Vector3(6.0,3,.5),Color("a38d67"));gate.material_override=Art.surface(Color("a38d67"),"metal",2)
  boss=Art.actor(info.boss_model)
  add_child(boss);boss.position=BOSS
  Art.sign_(self,BOSS+Vector3(0,5,0),info.boss_title)
@@ -646,7 +673,7 @@ func walkable(p:Vector3)->bool:
  if not LandscapeEdge.gate_clear(p,BACK):return false
  if (not str(info.next).is_empty() or region_id=="black_march") and not LandscapeEdge.gate_clear(p,ONWARD):return false
  for h in [Vector3(-8,0,5),Vector3(8,0,5),Vector3(-8,0,-3),Vector3(8,0,-3)]:
-  if absf(p.x-h.x)<2.5 and absf(p.z-h.z)<2.4:return false
+  if absf(p.x-h.x)<2.02 and absf(p.z-h.z)<1.82:return false
  for footprint in rock_footprints:
   var offset=Vector2(p.x-footprint.center.x,p.z-footprint.center.z)/footprint.radius
   if offset.length_squared()<1.0:return false
@@ -661,9 +688,10 @@ func _process(delta):
   if direction.length()>0:hero.rotation.y=lerp_angle(hero.rotation.y,atan2(-direction.x,-direction.z),minf(1,delta*12))
  State.remember_position(hero.position);Art.animate(hero,clock,direction.length()>0)
  companion.visible=State.hero.companion.active
- var moving=follower.follow(companion,hero,walkable,delta)
- Art.animate(companion,clock,moving)
- camera.update_view(hero.position+Vector3.UP*1.2,Vector3(sin(yaw)*cos(pitch)*8,-sin(pitch)*8+.3,cos(yaw)*cos(pitch)*8),delta)
+ if not mount.update(hero,companion,walkable,direction.length()>.01,Input.is_physical_key_pressed(KEY_SHIFT)):
+  var moving=follower.follow(companion,hero,walkable,delta)
+  Art.animate(companion,clock,moving)
+ camera.update_view(hero.position+Vector3.UP*(1.70 if mount.mounted else 1.2),Vector3(sin(yaw)*cos(pitch)*8,-sin(pitch)*8+.3,cos(yaw)*cos(pitch)*8),delta)
  for i in mobs.size():
   var mob=mobs[i];mob.model.visible=not progress().rooms.has(str(mob.id)) if dungeon else Time.get_ticks_msec()>int(State.cleared_until.get(mob.id,0))
   Art.animate(mob.model,clock,false)
@@ -716,6 +744,8 @@ func prompt()->String:
  if (not onward_region().is_empty() or region_id=="black_march") and hero.position.distance_to(ONWARD)<3:return "[E] "+info.onward_label
  for p in targets():
   if hero.position.distance_to(p)<2.5:return "[E] Read the ancient inscription"
+ var landmark=optional_landmark()
+ if not landmark.is_empty() and hero.position.distance_to(landmark[0])<2.5:return "[E] Record scenic discovery"
  return "Explore the paths, ruins and wilderness · Arrow keys / RMB orbit"
 func interact():
  if modal():return
@@ -753,6 +783,8 @@ func interact():
    var id=region_id+str(i)
    if not progress().inscriptions.has(id):progress().inscriptions.append(id);State.save_game()
    dialogue.show_id(region_id+"_tablet_"+str(i));return
+ var landmark=optional_landmark()
+ if not landmark.is_empty() and hero.position.distance_to(landmark[0])<2.5:discover_landmark();return
  if hero.position.distance_to(TOMB)<3:
   if progress().briefed.has(region_id):travel(info.dungeon,Vector3(0,0,3))
   else:message="Find the three inscriptions and speak with "+info.quest_npc+"."
@@ -977,6 +1009,8 @@ func _unhandled_input(event):
  if modal():return
  match event.keycode:
   KEY_E:interact()
+  KEY_M:
+   if not dungeon:message=mount.toggle(hero,companion,walkable)
   KEY_TAB:character("inventory")
   KEY_I:character("equipment")
   KEY_K:character("skills")

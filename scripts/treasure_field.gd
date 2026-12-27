@@ -30,7 +30,7 @@ func _ready():
    band.rotation.z=PI/2
   Art.box(chest,Vector3(0,.39,.37),Vector3(.22,.23,.055),trim)
   Art.box(chest,Vector3(0,.39,.404),Vector3(.047,.085,.014),Color("322b2c"))
-  Art.sign_(chest,Vector3(0,1.6,0),"Treasure chest · [E]")
+  Art.sign_(chest,Vector3(0,1.6,0),str(entry.get("label","Treasure chest"))+" · [E]")
   chest.visible=not progress.chests.has(id)
   chests[id]=chest
 func nearby(pos:Vector3)->String:

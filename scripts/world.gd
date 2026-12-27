@@ -1,5 +1,6 @@
 extends Node3D
 var follower=CompanionFollow.new()
+var mount=MountTravel.new()
 var treasures:TreasureField
 var dialogue: Dialogue
 var completion: VBoxContainer
@@ -73,6 +74,7 @@ func _ready():
  hud=hud_layer.status
  objective=hud_layer.objective
  prompt=hud_layer.prompt
+ hud_layer.map.houses=forest.houses
  hud_layer.map.markers=[{"position":Forest.SHRINE,"color":Color("8dc6ce")}]
  menu=UI.panel(self,Vector2(430,140),Vector2(420,460))
  menu.get_parent().get_parent().visible=false
@@ -110,6 +112,7 @@ func _unhandled_input(event):
  if event is InputEventKey and event.pressed and not event.echo:
   match event.keycode:
    KEY_E: interact()
+   KEY_M: message=mount.toggle(hero,wolf,forest.can_walk)
    KEY_Q: encounter(true)
    KEY_TAB: open_character("inventory")
    KEY_I: open_character("equipment")
@@ -157,9 +160,10 @@ func _process(delta):
  State.remember_position(hero.position)
  animate_actor(hero,direction.length()>0)
  wolf.visible=State.hero.companion.active
- var moving=follower.follow(wolf,hero,forest.can_walk,delta)
- wolf.position.y=.28 if absf(wolf.position.x-18)<2.5 and absf(wolf.position.z+54)<1.6 else 0.0
- animate_actor(wolf,moving)
+ if not mount.update(hero,wolf,forest.can_walk,direction.length()>.01,Input.is_physical_key_pressed(KEY_SHIFT)):
+  var moving=follower.follow(wolf,hero,forest.can_walk,delta)
+  wolf.position.y=.28 if absf(wolf.position.x-18)<2.5 and absf(wolf.position.z+54)<1.6 else 0.0
+  animate_actor(wolf,moving)
  for i in range(goblins.size()):
   var gob=goblins[i]
   gob.visible=Time.get_ticks_msec()>int(State.cleared_until.get(i,0))
@@ -174,7 +178,7 @@ func _process(delta):
  for i in range(field_guards.size()):
   field_guards[i].visible=not State.hero.demo.field_guards.has(i)
   animate_actor(field_guards[i],false)
- camera.update_view(hero.position+Vector3.UP*1.2,Vector3(sin(yaw)*cos(pitch)*8,-sin(pitch)*8+0.3,cos(yaw)*cos(pitch)*8),delta)
+ camera.update_view(hero.position+Vector3.UP*(1.70 if mount.mounted else 1.2),Vector3(sin(yaw)*cos(pitch)*8,-sin(pitch)*8+0.3,cos(yaw)*cos(pitch)*8),delta)
  var goal="Talk to Mira in Willowbrook"
  if State.hero.journey.started: goal="Gather Moonleaf: %s/3" % State.hero.exploration.herbs.size()
  if State.hero.exploration.herbs.size()==3: goal="Bring the Moonleaf to Mira"

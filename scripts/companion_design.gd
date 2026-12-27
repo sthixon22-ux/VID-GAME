@@ -95,6 +95,17 @@ static func apply(actor:Node3D):
  var id:String=actor.companion_id
  actor.set_meta("bonded_design",id)
  recolor(actor,id)
+ if id in ["dire_wolf","griffin","dragon"]:
+  var bone="Torso" if id=="dragon" else "Torso2"
+  var point=actor.to_local(actor.skeleton.to_global(actor.skeleton.get_bone_global_rest(actor.skeleton.find_bone(bone)).origin))
+  var saddle=mount(actor,bone,point)
+  var raise=.25 if id=="dragon" else .12 if id=="griffin" else .08
+  var shift=.30 if id=="dragon" else .20 if id=="griffin" else .14
+  var pad=CreatureSculpt.form(saddle,Vector3(0,raise,shift),Vector3(.39,.12,.43),Color("5a493e"),12,.03)
+  pad.material_override=material(Color("624c40"))
+  for side in [-1,1]:
+   var cloth=GearForge.plate(saddle,[[-.20,raise+.025],[.20,raise+.025],[.15,raise-.15],[-.15,raise-.15]],.025,material(Color("305c63")),material(Color("d3b57a"),.34),.14)
+   cloth.rotation.y=PI/2;cloth.position=Vector3(side*.185,0,shift)
  match id:
   "dire_wolf":
    # Moonward: dark blue body, sweeping silvery mantle and moonstone clasp.
@@ -154,7 +165,7 @@ static func apply(actor:Node3D):
    # tail fin. Existing four-limb wing-arm anatomy remains unchanged.
    var crown=mount(actor,"Head",Vector3(0,1.34,-.515))
    for side in [-1,1]:
-    plume(crown,Vector3(side*.17,.16,.07),Vector3(side*.37,.41,.38),.105,.065,Vector3(side*.05,.15,0),Color("a57843"),Color("f8d9a3"),.17)
+    if not actor.has_meta("wyvern_sculpted"):plume(crown,Vector3(side*.17,.16,.07),Vector3(side*.37,.41,.38),.105,.065,Vector3(side*.05,.15,0),Color("a57843"),Color("f8d9a3"),.17)
     plume(crown,Vector3(side*.18,-.03,.06),Vector3(side*.34,-.09,.24),.085,.035,Vector3(side*.04,.05,.04),Color("1f7274"),Color("e2af70"),.2)
    gem(crown,Vector3(0,.19,-.20),Vector3(.055,.09,.04),Color("e0a34e"),.23)
    for i in range(4):

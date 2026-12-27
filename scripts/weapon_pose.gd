@@ -13,7 +13,7 @@ static func weapon_basis(up:Vector3)->Basis:
  if x.length()<.1:x=Vector3.RIGHT
  return Basis(x,y,x.cross(y).normalized()).orthonormalized()
 func _process_modification():
- if not is_instance_valid(hero) or hero.locked_pose:return
+ if not is_instance_valid(hero) or hero.locked_pose or hero.mounted_visual:return
  var rig=get_skeleton()
  var family=hero.weapon_family
  if hero.action_remaining>0 and not hero.weapon_action and not hero.voice_action:

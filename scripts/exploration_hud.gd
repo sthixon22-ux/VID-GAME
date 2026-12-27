@@ -45,7 +45,7 @@ func make_label(root:Node,pos:Vector2,size_:Vector2,font_size:int)->Label:
 func update_view(hero_pos:Vector3,goal:String,context:String,notice:String,delta:float):
  var stats=State.stats()
  status.text="%s · Lv %s     HP %s / %s     MP %s / %s     %s gold     [Esc] Menu · [Tab] Inventory" % [State.hero.profile.name,State.hero.level,State.hero.hp,stats.max_hp,State.hero.mp,stats.max_mp,State.hero.gold]
- objective.text=goal+"   ·   [J] Journal"
+ objective.text=goal+"   ·   [J] Journal"+(" · [M] Mount / dismount" if MountTravel.outdoor(str(State.hero.journey.region)) and MountTravel.eligible(State.hero) else "")
  prompt.text=context
  if notice!=last_notice:
   last_notice=notice

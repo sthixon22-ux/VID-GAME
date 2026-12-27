@@ -99,6 +99,7 @@ func resolve_clip(requested:String)->String:
  return requested
 func _ready():
  bind_bounds=GearVisual.bounds(self)
+ if bonded and companion_id=="dragon":WyvernDesign.apply(self,"Copperleaf")
  if bonded and companion_id not in ["intro_wolf","drake"]:CompanionDesign.apply(self)
  motion(false)
 func motion(moving:bool,sprint=false):

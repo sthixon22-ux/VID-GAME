@@ -44,20 +44,16 @@ static func actor(kind: String, gear: Dictionary={}) -> Node3D:
  if kind in ["VaelorKing","AldrenKing","RoyalGuard","CrownMagus"]:
   var demonic=kind=="VaelorKing"
   var monarch=kind in ["VaelorKing","AldrenKing"]
-  var equipment={"Chest":"Oathkeeper Plate" if kind!="CrownMagus" else "Aetherweave Robe","Weapon":"Obsidian Edge" if demonic else ("Archivist Staff" if kind=="CrownMagus" else "Dawnforged Saber"),"Shield":"Sentinel Shield" if kind in ["AldrenKing","RoyalGuard"] else "None","Helmet":"None"}
+  var equipment={"Chest":"Obsidian Mantle" if demonic else ("Oathkeeper Plate" if kind!="CrownMagus" else "Aetherweave Robe"),"Weapon":"Obsidian Edge" if demonic else ("Archivist Staff" if kind=="CrownMagus" else "Dawnforged Saber"),"Shield":"Sentinel Shield" if kind in ["AldrenKing","RoyalGuard"] else "None","Helmet":"None"}
   var actor=HeroVisual.new(equipment,{"class":"Necromancer" if demonic else ("Wizard" if kind=="CrownMagus" else "Paladin"),"sex":"Male","skin":2 if demonic else 0})
-  if monarch:
-   for i in 7:
-    var a=i*TAU/7
-    var point=Art.shape(actor,Vector3(sin(a)*.15,1.87,cos(a)*.15),Vector3(.07,.16,.07),Color("c9ab65"),"cone")
-    point.material_override=Art.surface(Color("c9ab65"),"metal",1)
+  if monarch:actor.set_meta("royal_court","vaelor" if demonic else "aldren")
   if demonic:MarshArt.decorate_demon(actor)
   return actor
  if kind in ["SandDrake","Scarab","GlassWisp","GlassSovereign","CragHound","ForgeSentinel","StormRoc","IronrootColossus","Thorncat","VenomIdol","CanopyWisp","FangKeeper","Frostling","RimeHound","IceSentinel","FrostWarden","StormHarpy","TideCrawler","LightningWisp","StormWarden","MemoryEcho","VaultSentinel","GlyphWisp","MemoryKeeper","AshFiend","EmberHound","SlagConstruct","AshboundGeneral","OathEcho","MournHound","VowSentinel","OathboundSpecter","GateRaider","ObsidianHound","VoidWatcher","GateChampion","TetherGuard","GateEngine","AshHerald","SiegeSentinel"]:return FrontierCreature.new(kind)
  if kind in ["MireLeech","BogWisp","ReedStalker","DrownedSentinel","ReliquaryKeeper"]:return MarshCreature.new(kind)
- if kind=="Goblin": return CompanionVisual.model("res://assets/models/enemies/forest_goblin.glb")
+ if kind=="Goblin":return MonsterActor.new("Goblin")
  if kind=="Wolf": return CompanionVisual.build("intro_wolf")
- if kind=="Bristleback": return CompanionVisual.build("bristleback")
+ if kind=="Bristleback":return MonsterActor.new("Bristleback")
  if kind=="Hero":
   var appearance:Dictionary=State.hero.get("profile",{}).duplicate(true)
   appearance["class"]=State.hero.primary
@@ -66,8 +62,8 @@ static func actor(kind: String, gear: Dictionary={}) -> Node3D:
   var npc=load("res://scripts/hero_visual.gd").new({"Chest":"Leather Vest","Weapon":"Iron Sword","Shield":"None"},{"class":"Healer","sex":"Female"})
   npc.find_child("EquippedWeapon",true,false).hide()
   return npc
- if kind=="Warden": return warden()
- if kind=="Mossling": return mossling()
+ if kind=="Warden":return MonsterActor.new("VerdantWarden")
+ if kind=="Mossling":return MonsterActor.new("Mossling")
  return Node3D.new()
 static func tree(root:Node3D,pos:Vector3,size_:float=1.0):
  LandscapeFlora.tree(root,pos,size_)
@@ -89,6 +85,7 @@ static func environment_(root: Node3D):
  light.light_color=Color("fff4df")
  light.light_energy=.92
  light.shadow_enabled=true
+ light.directional_shadow_max_distance=42.0
  root.add_child(light)
  var env=WorldEnvironment.new()
  env.environment=Environment.new()

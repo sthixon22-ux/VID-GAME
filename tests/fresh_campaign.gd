@@ -288,9 +288,11 @@ func run_mirefen()->bool:
   if not move_to(node,node.ENCOUNTER_POS[i]):return false
   node._battle(i);await settle()
   if not await fight():return false
-  # Use actual supplies, not artificial restoration.
-  if State.hero.hp<State.stats().max_hp*.6 and State.hero.potions>0:State.use_item("potion")
-  if State.hero.mp<(State.stats().max_mp*.40 if build=="caster" else maxf(10,State.stats().max_mp*.20)) and State.item_count("ether")>0:State.use_item("ether")
+  # Prepared adventurers heal before the next dangerous, unique encounter.
+  # This spends real finite inventory, never grants XP or repeats a battle.
+  maintain_resources()
+  if i<4 and (State.hero.hp<State.stats().max_hp*.70 or (build=="caster" and State.hero.mp<State.stats().max_mp*.45)):
+   if not await rest_at("mirefen"):return false
  node=area()
  if not await meet(node,node.JORY):return false
  if not verify(State.hero.side_quests.claimed.has("causeway"),"Unique patrol enemies complete Jory's side quest without repeats"):return false
@@ -343,10 +345,15 @@ func stock_at(region:String)->bool:
  area().leave();await settle()
  return true
 func maintain_resources():
- if State.hero.hp<State.stats().max_hp*.60 and State.hero.potions>0:State.use_item("potion")
- if State.hero.mp<(State.stats().max_mp*.40 if build=="caster" else maxf(10,State.stats().max_mp*.20)) and State.item_count("ether")>0:State.use_item("ether")
+ while State.hero.hp<State.stats().max_hp*.82 and State.hero.potions>0:
+  if not State.use_item("potion"):break
+ var mana_target=State.stats().max_mp*.62 if build=="caster" else maxf(10,State.stats().max_mp*.30)
+ while State.hero.mp<mana_target and State.item_count("ether")>0:
+  if not State.use_item("ether"):break
  var companion=State.companion_record()
- if not companion.is_empty() and int(companion.hp)<State.companion_max_hp()*.5 and State.item_count("treat")>0:State.use_item("treat")
+ while not companion.is_empty() and int(companion.hp)<State.companion_max_hp()*.75 and State.item_count("treat")>0:
+  if not State.use_item("treat"):break
+  companion=State.companion_record()
 func prepare_guardian():
  # A player may prepare with owned supplies before engaging a boss.
  if (State.hero.hp<State.stats().max_hp*.7 or State.hero.mp<State.stats().max_mp*.55) and State.item_count("elixir")>0:State.use_item("elixir")

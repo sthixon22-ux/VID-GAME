@@ -34,32 +34,33 @@ func _ready():
  panel.get_parent().get_parent().hide()
  Sound.theme_("woodland")
 func build():
+ var regional=RegionalArt.theme(town)
  Art.studio(self)
  var pedestal=get_child(get_child_count()-1)
  remove_child(pedestal);pedestal.free()
  for child in get_children():
   if child is WorldEnvironment:
    child.environment.background_mode=Environment.BG_COLOR
-   child.environment.background_color=Color("222c35")
+   child.environment.background_color=Color(regional.trim).darkened(.46)
  if service in ["weapons","armor"]:
   for x in [-4,0,4]:
    for z in [-4,0,4]:VillageArt.piece(self,"Floor_UnevenBrick",Vector3(x,-.16,z),Vector3(4,.13,4))
  else:Art.box(self,Vector3(0,-.12,0),Vector3(12,.2,12),Color.WHITE).material_override=Art.surface(Color("a2927c"),"wood",4)
  var rug=Art.box(self,Vector3(0,-.01,.4),Vector3(2.6,.025,3.2),Color.WHITE)
- rug.material_override=Art.surface(Color("637d83") if service=="inn" else Color("8b645b"),"fabric",3)
+ rug.material_override=Art.surface(Color(regional.accent) if service=="inn" else Color(regional.roof),"fabric",3)
  for x in [-5.83,5.83]:VillageArt.piece(self,"Window_Wide_Flat1",Vector3(x,1.7,-.5),Vector3(1.3,1.3,.12),PI/2 if x<0 else -PI/2)
  for x in [-4.8,4.8]:VillageArt.piece(self,"Prop_Crate",Vector3(x,0,4),Vector3(.75,.75,.75))
  for x in [-6,6]:
-  Art.box(self,Vector3(x,1.7,0),Vector3(.22,3.4,12),Color.WHITE).material_override=Art.surface(Color("c2b49c"),"plaster",4)
+  Art.box(self,Vector3(x,1.7,0),Vector3(.22,3.4,12),Color.WHITE).material_override=Art.surface(Color(regional.wall),"plaster",4)
   CameraObstacles.box(self,Vector3(x,1.7,0),Vector3(.22,3.4,12))
  CameraObstacles.box(self,Vector3(0,1.7,-6),Vector3(12,3.4,.22))
- Art.box(self,Vector3(0,1.7,-6),Vector3(12,3.4,.22),Color.WHITE).material_override=Art.surface(Color("c2b49c"),"plaster",4)
+ Art.box(self,Vector3(0,1.7,-6),Vector3(12,3.4,.22),Color.WHITE).material_override=Art.surface(Color(regional.wall),"plaster",4)
  # Roof cutaway: perimeter framing leaves the orbit camera's sightline clear.
  for x in [-5.8,5.8]:
   for z in [-5.8,0.0,5.8]:Art.box(self,Vector3(x,1.6,z),Vector3(.18,3.2,.18),Color("64513c"))
  Art.box(self,Vector3(0,3.2,-5.8),Vector3(12,.18,.18),Color("64513c"))
- Art.box(self,Vector3(0,.75,-2.3),Vector3(4,.25,1.2),Color.WHITE).material_override=Art.surface(Color("998566"),"wood",2)
- Art.box(self,Vector3(0,.35,-1.8),Vector3(3.8,.7,.13),Color.WHITE).material_override=Art.surface(Color("7d684f"),"wood",2)
+ Art.box(self,Vector3(0,.75,-2.3),Vector3(4,.25,1.2),Color.WHITE).material_override=Art.surface(Color(regional.trim).lightened(.24),"wood",2)
+ Art.box(self,Vector3(0,.35,-1.8),Vector3(3.8,.7,.13),Color.WHITE).material_override=Art.surface(Color(regional.trim),"wood",2)
  for x in [-1.7,1.7]:
   for z in [-1.9,-2.7]:Art.box(self,Vector3(x,.35,z),Vector3(.14,.7,.14),Color("66513c"))
  var npc=HeroVisual.new({"Weapon":"None","Chest":"Traveler's Clothing","Shield":"None"},{"class":"Healer" if service in ["inn","items"] else "Warrior","sex":"Female" if town=="mirefen" else "Male"})
@@ -75,11 +76,42 @@ func build():
    Art.box(self,Vector3(side*4.3,.8,1.5),Vector3(1.6,.12,2.7),Color("6c8b92"))
    Art.box(self,Vector3(side*4.3,.92,.7),Vector3(1.3,.16,.6),Color("d0c5ac"))
   else:
-   var stock=ShopBook.stock(State.shop_id) if service!="items" else ["potion","ether","treat"]
+   var stock=ShopBook.display_stock(State.shop_id,false) if service!="items" else ["potion","ether","treat"]
    for i in mini(3,stock.size()):
     var prop=GearVisual.item(stock[i]);add_child(prop)
     prop.position=Vector3(side*4.5,.7+i*.6,-3.8)
     prop.scale=Vector3.ONE*.45
+ # Storefront hardware and room identity. Back wall displays are visible
+ # but outside player movement; class filters still use the actual stock.
+ for side in [-1,1]:
+  var frame=RegionalArt.solid(self,Vector3(side*3.7,1.8,-5.78),Vector3(1.4,1.7,.13),Color(regional.trim),"wood")
+  var banner=RegionalArt.plain(self,Vector3(side*3.7,1.8,-5.66),Vector3(1.15,1.43,.06),Color(regional.accent))
+  banner.material_override=Art.surface(Color(regional.accent),"fabric",1)
+  var medallion=RegionalArt.plain(self,Vector3(side*3.7,1.82,-5.61),Vector3(.28,.28,.06),Color(regional.roof))
+  medallion.rotation.z=PI/4
+ if service=="weapons":
+  for i in 5:
+   var stock=ShopBook.display_stock(State.shop_id,false)
+   if stock.is_empty():break
+   var index=mini(stock.size()-1,i*maxi(1,floori(stock.size()/5.0)))
+   var sample=GearVisual.item(stock[index]);add_child(sample)
+   sample.position=Vector3(-2.3+i*1.15,1.73,-5.55);sample.scale=Vector3.ONE*.43
+ elif service=="armor":
+  for side in [-1,1]:
+   var stock=ShopBook.display_stock(State.shop_id,false)
+   for item in stock:
+    if State.equipment_data[item].slot!="Chest":continue
+    var mannequin=HeroVisual.new({"Weapon":"None","Chest":item,"Shield":"None"},{"class":"Paladin","sex":"Male" if side<0 else "Female"})
+    add_child(mannequin);mannequin.position=Vector3(side*2.85,0,-4.9)
+    mannequin.rotation.y=PI;mannequin.scale=Vector3.ONE*.83
+    break
+ elif service=="items":
+  for i in 5:
+   var jar=CreatureSculpt.loft(self,[[Vector3(-2.+i,1.00,-2.35),.09,.08],[Vector3(-2.+i,1.16,-2.35),.13,.10],[Vector3(-2.+i,1.23,-2.35),.07,.065]],Color(regional.accent).lightened(.025*i),10)
+ elif service=="inn":
+  for side in [-1,1]:
+   RegionalArt.solid(self,Vector3(side*4.30,.90,2.80),Vector3(1.80,.20,.18),Color(regional.trim),"wood")
+   RegionalArt.plain(self,Vector3(side*4.30,.86,1.80),Vector3(1.61,.035,1.40),Color(regional.accent))
  for x in [-3,3]:
   var light=OmniLight3D.new();add_child(light)
   light.position=Vector3(x,2.8,-2)

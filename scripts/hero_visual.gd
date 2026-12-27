@@ -18,6 +18,8 @@ var palm_offset=Vector3(0,.075,0)
 var weapon_prop:Node3D
 var weapon_bounds:AABB
 var pose_modifier:WeaponPose
+var mounted_modifier:MountedPose
+var mounted_visual=false
 var weapon_action=false
 var voice_action=false
 var action_elapsed=0.0
@@ -68,6 +70,7 @@ func _init(equipment:Dictionary={},appearance:Dictionary={}):
  pose_modifier=WeaponPose.new()
  pose_modifier.hero=self
  skeleton.add_child(pose_modifier)
+ mounted_modifier=MountedPose.new();mounted_modifier.hero=self;skeleton.add_child(mounted_modifier)
 func configure_appearance(appearance:Dictionary,chest:String):
  var skin_colors=[Color.WHITE,Color("cfa985"),Color("906951")]
  var hair_colors=[Color("493022"),Color("bc9455"),Color("bbc3cc")]
@@ -169,9 +172,25 @@ func socket(bone:String)->BoneAttachment3D:
  return attachment
 func _ready():
  HeroWardrobeDesign.apply(self)
+ if has_meta("demon_horns"):HeroWardrobeDesign.demon_head(self)
+ if has_meta("royal_court"):HeroWardrobeDesign.crown(self,str(get_meta("royal_court")))
  motion(false)
+func set_mounted_visual(active:bool):
+ mounted_visual=active
+ mounted_modifier.riding_pose=active
+ if not active:body.position=Vector3.ZERO
+ for item_name in ["EquippedWeapon","EquippedOffhandWeapon","EquippedShield"]:
+  var prop=find_child(item_name,true,false)
+  if prop:prop.visible=not active
+ if bow_arrow:bow_arrow.hide()
+ current_motion=""
 func motion(moving:bool,sprint=false):
  if action_remaining>0 or locked_pose:return
+ if mounted_visual:
+  var sitting="Sitting_Idle" if player.has_animation("Sitting_Idle") else ("Sitting_Idle_Loop" if player.has_animation("Sitting_Idle_Loop") else "Idle")
+  if current_motion!=sitting:
+   current_motion=sitting;player.speed_scale=1.;player.play(sitting,.14)
+  return
  var clip="Sprint" if moving and sprint else ("Walk" if moving else ("Idle_Shield" if guarding else ("Sword_Idle" if battle else "Idle")))
  if not moving and battle and weapon_family=="bow":clip="Idle"
  if clip==current_motion:return

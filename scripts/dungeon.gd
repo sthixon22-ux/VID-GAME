@@ -104,20 +104,12 @@ func build_dungeon():
  RoomLayout.rect(floor_cells,-7,-4,-6,-4)
  RoomLayout.rect(floor_cells,7,11,-11,-7)
  RoomLayout.rect(floor_cells,1,7,-10,-8)
- for cell in floor_cells:
-  var point=Vector3(cell.x*2,0,cell.y*2)
-  var tile=Art.box(self,point+Vector3(0,-0.14,0),Vector3(2,0.28,2),Color("697e77"))
-  tile.material_override=Art.surface(Color("89998c"),"stone",1)
-  for edge in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
-   if floor_cells.has(cell+edge): continue
-   var wall_height=1.4 if edge==Vector2i.DOWN else 2.8
-   var wall=Art.box(self,point+Vector3(edge.x,wall_height/2,edge.y),Vector3(0.28 if edge.x else 2.1,wall_height,0.28 if edge.y else 2.1),Color("61746d"))
-   CameraObstacles.box(self,wall.position,Vector3(0.28 if edge.x else 2.1,wall_height,0.28 if edge.y else 2.1))
-   wall.material_override=Art.surface(Color("8c9e8b"),"stone",1.2)
+ RoomLayout.build(self,floor_cells,Color("89998c"))
  for x in [-8,8]:
   var seal=Node3D.new()
   add_child(seal)
   seal.position=Vector3(x,0,-13)
+  DungeonArt.altar(seal,Vector3.ZERO,"forest",0 if x<0 else 1)
   Art.shape(seal,Vector3(0,0.3,0),Vector3(1.8,0.6,1.8),Color("8c9a83"),"cylinder")
   Art.shape(seal,Vector3(0,1.2,0),Vector3(0.8,1.6,0.8),Color("95cfc1"),"cone")
   Art.sign_(seal,Vector3(0,2.5,0),"Root Seal · [E]")
@@ -138,7 +130,7 @@ func build_dungeon():
  add_child(boss)
  boss.position=Vector3(0,0,-29)
  Art.sign_(boss,Vector3(0,4.5,0),"THE HOLLOW WARDEN")
- gate=Art.box(self,Vector3(0,1.3,-23),Vector3(3.7,2.6,0.35),Color("506966"))
+ gate=Art.box(self,Vector3(0,1.3,-22),Vector3(6.1,2.6,0.35),Color("506966"))
  gate.material_override=Art.surface(Color("8ea693"),"metal",2)
  Art.sign_(gate,Vector3(0,1.9,0),"Two seals bind this door")
  Art.sign_(self,Vector3(0,2,2),"WILLOWBROOK ↑\n[E] Leave sanctuary")
@@ -151,7 +143,7 @@ func build_dungeon():
   lamp.light_energy=1.2
   lamp.omni_range=5
 func can_walk(pos: Vector3) -> bool:
- if pos.z< -22 and State.hero.journey.seals.size()<2: return false
+ if pos.z< -22 and absf(pos.x)<7.05 and State.hero.journey.seals.size()<2: return false
  return floor_cells.has(Vector2i(floori((pos.x+1)/2),floori((pos.z+1)/2)))
 func _unhandled_input(event):
  if auto_panel.active or options.active or dialogue.active: return

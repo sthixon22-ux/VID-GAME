@@ -1,5 +1,6 @@
 extends Node3D
 var follower=CompanionFollow.new()
+var mount=MountTravel.new()
 var treasures:TreasureField
 # First playable expansion, preserving the demo's combat, equipment, and character systems.
 const RELIQUARY_GATE := Vector3(3, 0, -62)
@@ -54,6 +55,7 @@ func _ready() -> void:
  camera.current = true
  hud = ExplorationHUD.new()
  add_child(hud)
+ hud.map.houses=[Vector3(-8,0,-5),Vector3(8,0,-5),Vector3(-8,0,-12),Vector3(8,0,-12)]
  for pos in [ROYAL,IONA,SELLA,JORY,SHOP_POS,ARMOR_POS,INN_POS]:hud.map.markers.append({"position":pos,"color":Color("e8cf83")})
  for pos in SURVEYS:hud.map.markers.append({"position":pos,"color":Color("7ad9d3")})
  dialogue = Dialogue.new()
@@ -117,6 +119,8 @@ func _build_marsh() -> void:
     Art.shape(self,stem,Vector3(.045,1.3,.045),Color("6f8060"),"cylinder")
     Art.shape(self,stem+Vector3(0,.6,0),Vector3(.13,.32,.13),Color("76644b"),"cylinder")
 
+ RegionalLandscape.cover(self,"mirefen",-19,19,-66,12,walkable,func(p):return absf(p.x)<3.0 or p.z> -18,450)
+
 func _input(event: InputEvent) -> void:
  if not event is InputEventKey or not event.pressed or event.echo: return
  if event.keycode == KEY_ESCAPE and menu.get_parent().get_parent().visible:
@@ -131,6 +135,7 @@ func _unhandled_input(event: InputEvent) -> void:
  if not event is InputEventKey or not event.pressed or event.echo: return
  match event.keycode:
   KEY_E: interact()
+  KEY_M: message=mount.toggle(hero,companion,walkable)
   KEY_TAB: _character("inventory")
   KEY_I: _character("equipment")
   KEY_K: _character("skills")
@@ -163,9 +168,10 @@ func _process(delta: float) -> void:
  State.remember_position(hero.position)
  Art.animate(hero, clock, direction.length() > 0)
  companion.visible = State.hero.companion.active
- var moving=follower.follow(companion,hero,walkable,delta)
- Art.animate(companion,clock,moving)
- camera.update_view(hero.position + Vector3.UP * 1.2, Vector3(sin(yaw) * cos(pitch) * 8, -sin(pitch) * 8 + 0.3, cos(yaw) * cos(pitch) * 8), delta)
+ if not mount.update(hero,companion,walkable,direction.length()>.01,Input.is_physical_key_pressed(KEY_SHIFT)):
+  var moving=follower.follow(companion,hero,walkable,delta)
+  Art.animate(companion,clock,moving)
+ camera.update_view(hero.position + Vector3.UP * (1.70 if mount.mounted else 1.2), Vector3(sin(yaw) * cos(pitch) * 8, -sin(pitch) * 8 + 0.3, cos(yaw) * cos(pitch) * 8), delta)
  for i in reeds.size():reeds[i].visible=not State.hero.campaign.reeds.has(i)
  for i in range(active_enemies.size()):
   active_enemies[i].visible = Time.get_ticks_msec() > int(State.cleared_until.get(2000 + i, 0))
@@ -181,7 +187,7 @@ func walkable(pos:Vector3)->bool:
  if not LandscapeEdge.gate_clear(pos,RETURN_GATE):return false
  if pos.z< -18 and absf(pos.x)>6 and not ((pos.x>0 and pos.x<15 and pos.z> -49 and pos.z< -23) or (pos.x<0 and pos.x> -15 and pos.z> -59 and pos.z< -30)):return false
  for house in [Vector3(-8,0,-5),Vector3(8,0,-5),Vector3(-8,0,-12),Vector3(8,0,-12)]:
-  if absf(pos.x-house.x)<2.5 and absf(pos.z-house.z)<2.4:return false
+  if absf(pos.x-house.x)<2.02 and absf(pos.z-house.z)<1.82:return false
  return true
 func _prompt() -> String:
  if hero.position.distance_to(Vector3(16,0,-16))<3:return "[E] Travel to Sahir Expanse"

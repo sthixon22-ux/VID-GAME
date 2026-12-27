@@ -25,9 +25,9 @@ static func npc(root:Node3D,pos:Vector3,label:String,class_:String,sex:String,de
  if demonic:decorate_demon(actor)
  Art.sign_(root,pos+Vector3(0,2.5,0),label+" [E]")
 static func decorate_demon(actor:Node3D):
- for side in [-1,1]:
-  var horn=Art.shape(actor,Vector3(side*.15,1.82,0),Vector3(.095,.24,.09),Color("765042"),"cone")
-  horn.rotation.z=-side*.35
+ if actor is HeroVisual:
+  actor.set_meta("demon_horns",true)
+  if actor.is_node_ready():HeroWardrobeDesign.demon_head(actor)
 static func lantern(root:Node3D,pos:Vector3,label:String=""):
  Art.box(root,pos+Vector3(0,.65,0),Vector3(.22,1.3,.22),Color("685a43"))
  var glass=Art.shape(root,pos+Vector3(0,1.5,0),Vector3(.3,.45,.3),Color("82e5d7"))

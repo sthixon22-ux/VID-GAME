@@ -21,7 +21,7 @@ static func nearby(region:String,pos:Vector3)->Array:
 static func signs(root:Node3D,region:String):
  for door in DOORS.get(region,[]):
   var label=Art.sign_(root,door[0]+Vector3(0,2.2,0),door[2]+"\n[E] Enter")
-  label.visibility_range_end=24
+  label.visibility_range_end=13
   label.pixel_size=.008
   var mat=Art.surface(Color("9b8054"),"wood",1)
   var step=Art.box(root,door[0]+Vector3(0,-.02,0),Vector3(1.7,.12,1.1),Color.WHITE)

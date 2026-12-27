@@ -214,6 +214,8 @@ func build_shop():
  var left=content_panel(Vector2(20,0),Vector2(390,565))
  UI.label(left,str(ShopBook.data.get(State.shop_id,{}).get("name","Outfitter")).to_upper()).add_theme_font_size_override("font_size",23)
  paragraph(left,"Weapon access combines all three classes. Inspect an item to preview it; purchases remain in your inventory." if not State.shop_id.ends_with("items") else "Potions, ether and companion rations. Use supplies from inventory outside battle or from the battle item command.")
+ var specialty=ShopBook.specialty(State.shop_id)
+ if not specialty.is_empty() and not State.shop_id.ends_with("items"):paragraph(left,"Local specialty: "+str(specialty.name)+". All compatible stock remains available.")
  shop_preview=WeaponPreview.new()
  left.add_child(shop_preview)
  shop_info=UI.label(left,"Hover over an item to preview it · keyboard focus also works")
@@ -223,7 +225,7 @@ func build_shop():
  UI.button(left,"Return to building" if State.hero.journey.region=="interior" else "Return to village",leave)
  var right=content_panel(Vector2(430,0),Vector2(830,565))
  UI.label(right,"BUY & EQUIP · owned items remain in your inventory")
- for name_ in ShopBook.stock(State.shop_id):
+ for name_ in ShopBook.display_stock(State.shop_id):
   var item: String=name_
   var entry: Dictionary=State.equipment_data[item]
   if entry.slot=="Any" or item=="Sunsteel Sword": continue
@@ -233,7 +235,8 @@ func build_shop():
    if State.owns(item) or State.buy(item): State.equip(entry.slot,item)
    show_page("shop"))
   button.disabled=not compatible or (not owned and not State.can_buy(item))
-  button.tooltip_text=entry.description+" · "+entry.rarity
+  if ShopBook.featured(item,State.shop_id):button.text="★ "+button.text
+  button.tooltip_text=entry.description+" · "+entry.rarity+(" · Regional specialty" if ShopBook.featured(item,State.shop_id) else "")
   if entry.slot!="Any":
    button.mouse_entered.connect(func(): preview_shop_weapon(item))
    button.focus_entered.connect(func(): preview_shop_weapon(item))
@@ -246,7 +249,7 @@ func build_shop():
   button.disabled=State.hero.gold<int(entry.price)+State.weapon_reserve()
   button.mouse_entered.connect(func(): preview_supply(supply))
   button.focus_entered.connect(func(): preview_supply(supply))
- var stock=ShopBook.stock(State.shop_id)
+ var stock=ShopBook.display_stock(State.shop_id)
  if not stock.is_empty():preview_shop_weapon(stock[0])
  else:
   var supplies:Array=ShopBook.data.get(State.shop_id,{}).get("supplies",[])
@@ -462,7 +465,13 @@ func build_journal():
   var campaign=ExpeditionRules.progress(State.hero)
   if not campaign.ending.is_empty():paragraph(left,"CAMPAIGN COMPLETE · "+("Opposed Vaelor" if campaign.ending=="human_crown" else "Opposed Aldren")+" · Postgame exploration and archive role reassignment unlocked.")
   for region in ExpeditionRules.regions:
-   if ExpeditionRules.accessible(State.hero,region):paragraph(left,region.to_upper()+": "+ExpeditionRules.goal(State.hero,region))
+   if ExpeditionRules.accessible(State.hero,region):
+    paragraph(left,region.to_upper()+": "+ExpeditionRules.goal(State.hero,region))
+    var visited=campaign.discoveries.has(region)
+    var discovered_name=""
+    for location in ExpeditionRules.regions[region].locations:
+     if not ExpeditionRules.regions[region].targets.has([location[0],location[1]]):discovered_name=location[2];break
+    if not discovered_name.is_empty():paragraph(left,("✓ Wayfarer discovery: " if visited else "○ Optional scenic landmark: ")+discovered_name)
  for id in QuestBook.data:
   var quest:Dictionary=QuestBook.data[id]
   paragraph(left,"%s · %s/%s%s\n%s" % [quest.name,QuestBook.progress(State.hero,id),quest.goal," · CLAIMED" if State.hero.side_quests.claimed.has(id) else (" · ACTIVE" if State.hero.side_quests.started.has(id) else " · speak to "+quest.giver),quest.description])

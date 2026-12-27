@@ -16,25 +16,13 @@ func _ready():
  TravelRules.breadcrumb(str(State.hero.journey.region),"battle load "+State.enemy_id)
  options=OptionsPanel.new()
  add_child(options)
- if State.enemy_id in ["goblin","bristleback"]:
-  Art.environment_(self)
-  for i in range(12):
-   var angle=i*TAU/12
-   Art.tree(self,Vector3(sin(angle)*12,0,cos(angle)*12),1.2)
-  var clearing=Art.shape(self,Vector3(0,0,0),Vector3(13,0.05,10),Color("a29465"),"cylinder")
-  clearing.material_override=Art.surface(Color("b3a480"),"dirt",5)
- else:
-  sanctuary_arena()
-  if State.enemy_id in ["mire_leech","bog_wisp","reed_stalker","drowned_sentinel","reliquary_keeper"]:
-   MarshArt.atmosphere(self,true)
-   for side in [-1,1]:
-    var channel=Art.box(self,Vector3(0,-.03,side*4.8),Vector3(14,.04,2.5),Color("416a6e"))
-    var water=ShaderMaterial.new()
-    water.shader=load("res://assets/shaders/water.gdshader")
-    water.set_shader_parameter("deep_color",Color("17404a"))
-    water.set_shader_parameter("shallow_color",Color("426e75"))
-    channel.material_override=water
-    for x in [-5,0,5]:MarshArt.lantern(self,Vector3(x,0,side*6.5))
+ var area=str(State.hero.journey.region)
+ var region=ExpeditionRules.region_for(area)
+ if region in ["dungeon","forest"]:region="forest"
+ if region in ["mirefen","reliquary"]:region="mirefen"
+ var enemy_data:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/enemies.json")).get(State.enemy_id,{})
+ var underground=ExpeditionRules.is_dungeon(area) or area in ["dungeon","reliquary"]
+ BattleStage.build(self,region,underground,bool(enemy_data.get("boss",false)))
  sim=Combat.new(State.hero,State.stats(),State.enemy_id)
  Art.sign_(self,Vector3(2,4.5 if State.enemy_id=="warden" else 3,0),str(sim.enemy.name).to_upper())
  dialogue=Dialogue.new()

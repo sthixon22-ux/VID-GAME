@@ -92,7 +92,7 @@ static func present(host: Node3D, actor: Node3D, target: Node3D, label: String) 
   var base=label.split(" · ")[0]
   if not AbilityBook.entry(base).is_empty():label=base
  var duration=0.95
- if actor.has_method("play_action") and ((actor is HeroVisual and "actors" in host and actor==host.actors.get("Goblin")) or actor is CompanionActor or actor is MarshCreature or actor is FrontierCreature or STYLES.has(label) or not AbilityBook.entry(label).is_empty() or label in ["Victory","Defeat"]): duration=actor.play_action(label)
+ if actor.has_method("play_action") and ((actor is HeroVisual and "actors" in host and actor==host.actors.get("Goblin")) or actor is CompanionActor or actor is MonsterActor or actor is MarshCreature or actor is FrontierCreature or STYLES.has(label) or not AbilityBook.entry(label).is_empty() or label in ["Victory","Defeat"]): duration=actor.play_action(label)
  elif not STYLES.has(label): duration=0.4
  var origin=actor.position
  var forward=(target.position-origin).normalized() if actor!=target else Vector3.ZERO

@@ -97,6 +97,15 @@ static func tree(root:Node3D,pos:Vector3,size_:float=1.0):
    limb(actor,Vector3.UP*(2.5+float(i%3)*.26)+tilt,p-Vector3.UP*.45,.12,.055,bark)
   multi.set_instance_transform(i,Transform3D(Basis(Vector3.UP,a).scaled(scale_),p))
   var tone=rng.randf_range(.83,1.0);multi.set_instance_color(i,Color(tone,tone,lerpf(tone,1,.35)))
+ # Merge all branches and roots of a tree into one draw call. The
+ # existing world-space bark material preserves its grain.
+ var trunk=SurfaceTool.new();trunk.begin(Mesh.PRIMITIVE_TRIANGLES)
+ for child in actor.get_children():
+  if child is MeshInstance3D and child.mesh:
+   trunk.append_from(child.mesh,0,child.transform)
+   actor.remove_child(child);child.queue_free()
+ var trunk_mesh=MeshInstance3D.new();trunk_mesh.mesh=trunk.commit()
+ trunk_mesh.material_override=bark;actor.add_child(trunk_mesh)
  clusters.multimesh=multi;clusters.material_override=paint()
  actor.add_child(clusters)
  return actor

@@ -4,41 +4,73 @@ var hero_position=Vector3.ZERO
 var dungeon=false
 var markers:Array=[]
 var floor_cells:Dictionary={}
+var routes:Array=[]
+var houses:Array=[]
 func point(pos:Vector3)->Vector2:
- if ExpeditionRules.is_region(State.hero.journey.region):return Vector2(105+pos.x*2,45+(pos.z+65)*1.4)
- if ExpeditionRules.is_dungeon(State.hero.journey.region):return Vector2(105+pos.x*3.7,170+pos.z*3.4)
- if State.hero.journey.region=="reliquary":return Vector2(105+pos.x*3.4,172+pos.z*2.9)
- if State.hero.journey.region=="mirefen":return Vector2(105+pos.x*4,32+(pos.z+67)/80.0*142)
- if dungeon: return Vector2(105+pos.x*4,170+pos.z*4.2)
- return Vector2(12+(pos.x+28)/108.0*186,12+(pos.z+82)/100.0*166)
+ var region=str(State.hero.journey.region)
+ if ExpeditionRules.is_region(region):return Vector2(105+pos.x*2.04,26+(pos.z+65)/90.0*150)
+ if ExpeditionRules.is_dungeon(region):return Vector2(105+pos.x*3.7,166+pos.z*3.25)
+ if region=="reliquary":return Vector2(105+pos.x*3.4,166+pos.z*2.85)
+ if region=="mirefen":return Vector2(105+pos.x*4.35,26+(pos.z+67)/80.0*150)
+ if dungeon:return Vector2(105+pos.x*3.8,164+pos.z*4.0)
+ return Vector2(13+(pos.x+27)/105.0*184,26+(pos.z+81)/98.0*150)
+func polygon(points:Array,color_:Color):
+ var mapped=PackedVector2Array()
+ for p in points:mapped.append(point(Vector3(p[0],0,p[1])))
+ draw_colored_polygon(mapped,color_)
+ mapped.append(mapped[0]);draw_polyline(mapped,color_.lightened(.28),1.0,true)
+func patch(x0:float,x1:float,z0:float,z1:float,color_:Color):
+ polygon([[x0,z0],[x1,z0],[x1,z1],[x0,z1]],color_)
+func trail(points:Array,width_:float=2.0):
+ if points.size()<2:return
+ var mapped=PackedVector2Array()
+ for p in points:mapped.append(point(p))
+ draw_polyline(mapped,Color("c8b586"),width_,true)
 func _draw():
  draw_style_box(frame(),Rect2(Vector2.ZERO,size))
- if ExpeditionRules.is_region(State.hero.journey.region):
-  draw_rect(Rect2(12,23,186,151),Color(ExpeditionRules.regions[State.hero.journey.region].color).darkened(.25))
-  draw_line(point(Vector3(0,0,13)),point(Vector3(0,0,-49)),Color("c7b88a"),3)
- elif State.hero.journey.region=="mirefen":
-  draw_rect(Rect2(24,23,162,151),Color("365c60"))
-  draw_line(point(Vector3(0,0,8)),point(Vector3(0,0,-62)),Color("b7ad8b"),7)
-  for z in [-5,-12]:
-   for x in [-8,8]:draw_rect(Rect2(point(Vector3(x,0,z))-Vector2(7,5),Vector2(14,10)),Color("a28a64"))
+ var region=str(State.hero.journey.region)
+ if ExpeditionRules.is_region(region):
+  var fill=Color(ExpeditionRules.regions[region].color).darkened(.40)
+  patch(-43,43,-65,25,fill)
+  for line in routes:trail(line,2.)
+  for house in houses:draw_rect(Rect2(point(house)-Vector2(4,3),Vector2(8,6)),Color("a48a6a"))
+  for location in ExpeditionRules.regions[region].locations:
+   var p=Vector3(location[0],0,location[1])
+   draw_arc(point(p),3.5,0,TAU,12,Color("d5c49a"),1.0,true)
+ elif region=="mirefen":
+  patch(-20,20,-67,13,Color("365d67"))
+  patch(-20,20,-18,13,Color("747954"))
+  patch(-6,6,-67,-18,Color("777958"))
+  patch(6,15,-49,-23,Color("777958"))
+  patch(-15,-6,-59,-30,Color("777958"))
+  trail([Vector3(0,0,8),Vector3(0,0,-62)],4)
+  for house in houses:draw_rect(Rect2(point(house)-Vector2(6,4),Vector2(12,8)),Color("a28a64"))
  elif dungeon:
   for cell in floor_cells:
-   draw_rect(Rect2(point(Vector3(cell.x*2,0,cell.y*2))-Vector2(4,4),Vector2(8,8)),Color("627678"))
+   var center=point(Vector3(cell.x*2,0,cell.y*2))
+   var extent=(point(Vector3(cell.x*2+1,0,cell.y*2+1))-center).abs()
+   draw_rect(Rect2(center-extent,extent*2),Color("627678"))
  else:
-  draw_rect(Rect2(12,125,81,50),Color("665e4b"))
-  draw_rect(Rect2(12,12,81,113),Color("344d42"))
-  draw_rect(Rect2(93,12,105,113),Color("777648"))
-  var route=PackedVector2Array()
-  for pos in Forest.ROUTE: route.append(point(pos))
-  draw_polyline(route,Color("c7b88a"),2,true)
+  polygon([[-27,17],[-27,-81],[78,-81],[78,-31],[18,-31],[18,17]],Color("46654d"))
+  patch(-27,16.2,-16,17,Color("7f7659"))
+  patch(19.8,78,-81,-31,Color("74814f"))
+  patch(16.2,19.8,-81,17,Color("6296a3"))
+  # The invalid south-eastern notch has no land; draw only the river lip.
+  trail(Forest.ROUTE,2.3)
+  for house in houses:draw_rect(Rect2(point(house)-Vector2(3.7,3.2),Vector2(7.4,6.4)),Color("a3936e"))
  for marker in markers:
   draw_circle(point(marker.position),3,marker.color)
- draw_circle(point(hero_position),5,Color("fff0bd"))
- draw_arc(point(hero_position),7,0,TAU,20,Color("182b33"),2,true)
- draw_string(ThemeDB.fallback_font,Vector2(13,18),State.hero.journey.region.to_upper() if ExpeditionRules.is_area(State.hero.journey.region) else "SUNKEN RELIQUARY" if State.hero.journey.region=="reliquary" else ("N · MIREFEN CAUSEWAY" if State.hero.journey.region=="mirefen" else ("SANCTUARY" if dungeon else "N · WILLOWBROOK TRAIL")),HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("f4e9d2"))
+ draw_circle(point(hero_position),4.7,Color("fff0bd"))
+ draw_arc(point(hero_position),6.4,0,TAU,20,Color("182b33"),1.8,true)
+ var title=region.to_upper().replace("_"," ")
+ if ExpeditionRules.is_region(region):title=String(ExpeditionRules.regions[region].name).to_upper()
+ elif region=="reliquary":title="SUNKEN RELIQUARY"
+ elif region=="mirefen":title="N · MIREFEN CAUSEWAY"
+ elif not ExpeditionRules.is_dungeon(region):title="SANCTUARY" if dungeon else "N · WILLOWBROOK TRAIL"
+ draw_string(ThemeDB.fallback_font,Vector2(13,18),title,HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("f4e9d2"))
 func frame()->StyleBoxFlat:
  var style=StyleBoxFlat.new()
- style.bg_color=Color(0.04,0.07,0.09,0.88)
+ style.bg_color=Color(0.04,0.07,0.09,0.92)
  style.border_color=Color("aa9873")
  style.set_border_width_all(1)
  style.set_corner_radius_all(12)

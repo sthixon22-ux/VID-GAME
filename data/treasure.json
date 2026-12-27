@@ -86,14 +86,15 @@
   "sahir_wild_0": {
     "region": "sahir",
     "position": [
-      -32,
+      -36,
       0,
-      -20
+      -25
     ],
     "gold": 80,
     "potions": 2,
     "ether": 1,
-    "equipment": ""
+    "equipment": "",
+    "label": "Lost caravan satchel"
   },
   "sahir_wild_1": {
     "region": "sahir",
@@ -105,19 +106,21 @@
     "gold": 80,
     "potions": 2,
     "ether": 1,
-    "equipment": "Prismheart Pendant"
+    "equipment": "Prismheart Pendant",
+    "label": "Merchant’s broken wagon"
   },
   "sahir_wild_2": {
     "region": "sahir",
     "position": [
-      32,
+      35,
       0,
-      10
+      14
     ],
     "gold": 80,
     "potions": 2,
     "ether": 1,
-    "equipment": ""
+    "equipment": "",
+    "label": "Oasis trade cache"
   },
   "emberglass_vault_0": {
     "region": "emberglass",
@@ -158,38 +161,41 @@
   "kharholt_wild_0": {
     "region": "kharholt",
     "position": [
-      -32,
+      -34,
       0,
-      -20
+      -9
     ],
     "gold": 150,
     "potions": 2,
     "ether": 1,
-    "equipment": ""
+    "equipment": "",
+    "label": "Splitpine lookout cache"
   },
   "kharholt_wild_1": {
     "region": "kharholt",
     "position": [
-      30,
+      34,
       0,
-      -34
+      -41
     ],
     "gold": 150,
     "potions": 2,
     "ether": 1,
-    "equipment": ""
+    "equipment": "Ironroot Signet",
+    "label": "Abandoned miner’s hoard"
   },
   "kharholt_wild_2": {
     "region": "kharholt",
     "position": [
-      32,
+      -36,
       0,
-      10
+      17
     ],
     "gold": 150,
     "potions": 2,
     "ether": 1,
-    "equipment": ""
+    "equipment": "",
+    "label": "Mountain supply post"
   },
   "ironroot_vault_0": {
     "region": "ironroot",
@@ -266,38 +272,41 @@
   "canopy_wild_0": {
     "region": "canopy",
     "position": [
-      -32,
+      -38,
       0,
-      -20
+      -29
     ],
     "gold": 160,
     "potions": 2,
     "ether": 1,
-    "equipment": ""
+    "equipment": "",
+    "label": "Nursery seedkeeper’s chest"
   },
   "canopy_wild_1": {
     "region": "canopy",
     "position": [
-      30,
+      31,
       0,
-      -34
+      -49
     ],
     "gold": 160,
     "potions": 2,
     "ether": 1,
-    "equipment": ""
+    "equipment": "Rootheart Amulet",
+    "label": "Overgrown embassy cache"
   },
   "canopy_wild_2": {
     "region": "canopy",
     "position": [
-      32,
+      35,
       0,
-      10
+      17
     ],
     "gold": 160,
     "potions": 2,
     "ether": 1,
-    "equipment": ""
+    "equipment": "",
+    "label": "Hidden orchid glade"
   },
   "frostbound_vault_0": {
     "region": "frostbound",
@@ -338,38 +347,41 @@
   "nivehold_wild_0": {
     "region": "nivehold",
     "position": [
-      -32,
+      -38,
       0,
-      -20
+      -17
     ],
     "gold": 190,
     "potions": 2,
     "ether": 1,
-    "equipment": ""
+    "equipment": "",
+    "label": "Avalanche shelter cache"
   },
   "nivehold_wild_1": {
     "region": "nivehold",
     "position": [
-      30,
+      34,
       0,
-      -34
+      -50
     ],
     "gold": 190,
     "potions": 2,
     "ether": 1,
-    "equipment": ""
+    "equipment": "Pilgrim Ring",
+    "label": "Glacier survey chest"
   },
   "nivehold_wild_2": {
     "region": "nivehold",
     "position": [
-      32,
+      -31,
       0,
-      10
+      15
     ],
     "gold": 190,
     "potions": 2,
     "ether": 1,
-    "equipment": ""
+    "equipment": "",
+    "label": "Snowbound traveler’s pouch"
   },
   "stormwatch_vault_0": {
     "region": "stormwatch",
@@ -410,38 +422,41 @@
   "galecrest_wild_0": {
     "region": "galecrest",
     "position": [
-      -32,
+      -37,
       0,
-      -20
+      -21
     ],
     "gold": 215,
     "potions": 2,
     "ether": 1,
-    "equipment": ""
+    "equipment": "",
+    "label": "Breakwater salvage"
   },
   "galecrest_wild_1": {
     "region": "galecrest",
     "position": [
-      30,
+      37,
       0,
       -34
     ],
     "gold": 215,
     "potions": 2,
     "ether": 1,
-    "equipment": ""
+    "equipment": "Tempest Seal",
+    "label": "Dawnsail’s lost cargo"
   },
   "galecrest_wild_2": {
     "region": "galecrest",
     "position": [
-      32,
+      25,
       0,
-      10
+      17
     ],
     "gold": 215,
     "potions": 2,
     "ether": 1,
-    "equipment": ""
+    "equipment": "",
+    "label": "Harbor lookout reserve"
   },
   "hollow_crown_vault_0": {
     "region": "hollow_crown",
@@ -482,38 +497,41 @@
   "underdeep_wild_0": {
     "region": "underdeep",
     "position": [
-      -32,
+      -34,
       0,
-      -20
+      -29
     ],
     "gold": 245,
     "potions": 2,
     "ether": 1,
-    "equipment": ""
+    "equipment": "",
+    "label": "Discarded archive coffer"
   },
   "underdeep_wild_1": {
     "region": "underdeep",
     "position": [
-      30,
+      34,
       0,
-      -34
+      -49
     ],
     "gold": 245,
     "potions": 2,
     "ether": 1,
-    "equipment": ""
+    "equipment": "Covenant Sigil",
+    "label": "Wardkeeper’s secret ledger"
   },
   "underdeep_wild_2": {
     "region": "underdeep",
     "position": [
-      32,
+      -34,
       0,
-      10
+      15
     ],
     "gold": 245,
     "potions": 2,
     "ether": 1,
-    "equipment": ""
+    "equipment": "",
+    "label": "Sealed reading nook"
   },
   "ashen_crucible_vault_0": {
     "region": "ashen_crucible",
@@ -554,38 +572,41 @@
   "cinderfall_wild_0": {
     "region": "cinderfall",
     "position": [
-      -32,
+      -35,
       0,
-      -20
+      -22
     ],
     "gold": 290,
     "potions": 2,
     "ether": 2,
-    "equipment": ""
+    "equipment": "",
+    "label": "Refugee relief reserve"
   },
   "cinderfall_wild_1": {
     "region": "cinderfall",
     "position": [
-      30,
+      34,
       0,
-      -34
+      -52
     ],
     "gold": 290,
     "potions": 2,
     "ether": 2,
-    "equipment": ""
+    "equipment": "Emberglass Locket",
+    "label": "Cooling station cache"
   },
   "cinderfall_wild_2": {
     "region": "cinderfall",
     "position": [
-      32,
+      36,
       0,
-      10
+      13
     ],
     "gold": 290,
     "potions": 2,
     "ether": 2,
-    "equipment": ""
+    "equipment": "",
+    "label": "Abandoned campsite supplies"
   },
   "broken_oaths_vault_0": {
     "region": "broken_oaths",
@@ -626,38 +647,41 @@
   "mournglen_wild_0": {
     "region": "mournglen",
     "position": [
-      -32,
+      -36,
       0,
-      -20
+      -24
     ],
     "gold": 340,
     "potions": 2,
     "ether": 2,
-    "equipment": ""
+    "equipment": "",
+    "label": "Memorial offerings"
   },
   "mournglen_wild_1": {
     "region": "mournglen",
     "position": [
-      30,
+      32,
       0,
-      -34
+      -51
     ],
     "gold": 340,
     "potions": 2,
     "ether": 2,
-    "equipment": ""
+    "equipment": "Serens Ward",
+    "label": "Keeper’s forgotten chest"
   },
   "mournglen_wild_2": {
     "region": "mournglen",
     "position": [
-      32,
+      -36,
       0,
-      10
+      15
     ],
     "gold": 340,
     "potions": 2,
     "ether": 2,
-    "equipment": ""
+    "equipment": "",
+    "label": "Refuge route cache"
   },
   "obsidian_gate_vault_0": {
     "region": "obsidian_gate",
@@ -698,38 +722,41 @@
   "black_march_wild_0": {
     "region": "black_march",
     "position": [
-      -32,
+      -35,
       0,
-      -20
+      -24
     ],
     "gold": 395,
     "potions": 3,
     "ether": 2,
-    "equipment": ""
+    "equipment": "",
+    "label": "Border pilgrim’s cache"
   },
   "black_march_wild_1": {
     "region": "black_march",
     "position": [
-      30,
+      36,
       0,
-      -34
+      -54
     ],
     "gold": 395,
     "potions": 3,
     "ether": 2,
-    "equipment": ""
+    "equipment": "",
+    "label": "Old crossing reserve"
   },
   "black_march_wild_2": {
     "region": "black_march",
     "position": [
-      32,
+      31,
       0,
-      10
+      16
     ],
     "gold": 395,
     "potions": 3,
     "ether": 2,
-    "equipment": ""
+    "equipment": "",
+    "label": "Unused toll chest"
   },
   "vaelor_keep_vault_0": {
     "region": "vaelor_keep",
@@ -773,38 +800,41 @@
   "demon_citadel_wild_0": {
     "region": "demon_citadel",
     "position": [
-      -32,
+      -35,
       0,
-      -20
+      -27
     ],
     "gold": 450,
     "potions": 3,
     "ether": 3,
-    "equipment": ""
+    "equipment": "",
+    "label": "Refuge terrace reserve"
   },
   "demon_citadel_wild_1": {
     "region": "demon_citadel",
     "position": [
-      30,
+      33,
       0,
-      -34
+      -54
     ],
     "gold": 450,
     "potions": 3,
     "ether": 3,
-    "equipment": ""
+    "equipment": "",
+    "label": "Tether workshop salvage"
   },
   "demon_citadel_wild_2": {
     "region": "demon_citadel",
     "position": [
-      32,
+      -32,
       0,
-      10
+      16
     ],
     "gold": 450,
     "potions": 3,
     "ether": 3,
-    "equipment": ""
+    "equipment": "",
+    "label": "Open gate provisions"
   },
   "aurel_royal_keep_vault_0": {
     "region": "aurel_royal_keep",
@@ -848,38 +878,41 @@
   "aurel_wild_0": {
     "region": "aurel",
     "position": [
-      -32,
+      -35,
       0,
-      -20
+      -22
     ],
     "gold": 450,
     "potions": 3,
     "ether": 3,
-    "equipment": ""
+    "equipment": "",
+    "label": "Civil relief reserve"
   },
   "aurel_wild_1": {
     "region": "aurel",
     "position": [
-      30,
+      35,
       0,
-      -34
+      -51
     ],
     "gold": 450,
     "potions": 3,
     "ether": 3,
-    "equipment": ""
+    "equipment": "",
+    "label": "Closed trade hall cache"
   },
   "aurel_wild_2": {
     "region": "aurel",
     "position": [
-      32,
+      31,
       0,
-      10
+      16
     ],
     "gold": 450,
     "potions": 3,
     "ether": 3,
-    "equipment": ""
+    "equipment": "",
+    "label": "Petition quarter supplies"
   },
   "willowbrook_old_mill": {
     "region": "forest",
