@@ -446,7 +446,7 @@
     "rock": "536b79",
     "quest_npc": "Lighthouse Keeper Maren",
     "npc_class": "Ranger",
-    "next": "",
+    "next": "underdeep",
     "prior": "nivehold",
     "dungeon": "stormwatch",
     "boss": "tempest_sentinel",
@@ -538,7 +538,7 @@
     "inscription": "Storm beacon",
     "back_label": "Snowmere",
     "onward_label": "Underdeep route",
-    "goal_cleared": "Sea-gate warning received · rest at Galecrest",
+    "goal_cleared": "Sea-gate warning received · the Vesper Archive road is open",
     "dungeon_color": "4e7484",
     "mechanic": "wind",
     "dungeon_mobs": [
@@ -593,6 +593,174 @@
       "Align the first bridge to the east beacon.",
       "Align the second bridge toward the southern sea.",
       "Align the final bridge toward the northern lighthouse."
+    ]
+  },
+  "underdeep": {
+    "name": "Underdeep",
+    "town": "Vesper Archive",
+    "color": "5a5669",
+    "rock": "4b5366",
+    "quest_npc": "Archivist Sable",
+    "npc_class": "Sorcerer",
+    "next": "",
+    "prior": "galecrest",
+    "dungeon": "hollow_crown",
+    "boss": "memory_keeper",
+    "boss_id": 8300,
+    "title": "Hollow Crown Vault",
+    "objective": "Recover three fragments of the sealed registry; consult Sable.",
+    "locations": [
+      [
+        -24,
+        -14,
+        "Treaty gallery"
+      ],
+      [
+        28,
+        -20,
+        "Crown of roots"
+      ],
+      [
+        -27,
+        -39,
+        "Wardkeeper’s crypt"
+      ],
+      [
+        25,
+        -43,
+        "Forgotten passage"
+      ]
+    ],
+    "targets": [
+      [
+        -24,
+        -14
+      ],
+      [
+        28,
+        -20
+      ],
+      [
+        -27,
+        -39
+      ]
+    ],
+    "mobs": [
+      [
+        -18,
+        -6,
+        "memory_echo"
+      ],
+      [
+        22,
+        -12,
+        "vault_sentinel"
+      ],
+      [
+        -19,
+        -29,
+        "glyph_wisp"
+      ],
+      [
+        24,
+        -34,
+        "memory_echo"
+      ],
+      [
+        0,
+        -38,
+        "vault_sentinel"
+      ],
+      [
+        30,
+        7,
+        "memory_echo"
+      ]
+    ],
+    "reward_gold": 770,
+    "reward_xp": 1350,
+    "number": 8,
+    "boss_model": "MemoryKeeper",
+    "boss_speaker": "The Memory Keeper",
+    "boss_title": "THE MEMORY KEEPER · WITNESS OF THE CROWNS",
+    "boss_reward": "Covenant Sigil",
+    "npc_sex": "Female",
+    "side_npc": "Scribe Nerin",
+    "side_sex": "Male",
+    "side_species": "memory_echo",
+    "side_count": 3,
+    "side_gold": 500,
+    "side_xp": 850,
+    "inscription": "Registry fragment",
+    "back_label": "Galecrest",
+    "onward_label": "Cinderfall road",
+    "goal_cleared": "The sealed name is known · rest at Vesper Archive",
+    "dungeon_color": "625b7a",
+    "mechanic": "ancestral",
+    "dungeon_mobs": [
+      "memory_echo",
+      "vault_sentinel",
+      "glyph_wisp",
+      "memory_echo",
+      "vault_sentinel"
+    ],
+    "mechanisms": [
+      [
+        -18,
+        0
+      ],
+      [
+        18,
+        -18
+      ],
+      [
+        18,
+        -36
+      ]
+    ],
+    "room_homes": [
+      [
+        -12,
+        0
+      ],
+      [
+        12,
+        -18
+      ],
+      [
+        18,
+        -30
+      ],
+      [
+        0,
+        -16
+      ],
+      [
+        22,
+        -40
+      ]
+    ],
+    "seal_sequences": [
+      [
+        "Root",
+        "Lantern",
+        "Bell"
+      ],
+      [
+        "Crown",
+        "Root",
+        "Bell"
+      ],
+      [
+        "Lantern",
+        "Bell",
+        "Crown"
+      ]
+    ],
+    "seal_clues": [
+      "First the root shelters, then the lantern guides, then the bell calls.",
+      "The crown signs, the root binds, the bell welcomes.",
+      "The lantern bears witness, the bell speaks, the crown listens."
     ]
   }
 }

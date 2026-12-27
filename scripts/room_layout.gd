@@ -35,6 +35,22 @@ static func storm_spire()->Dictionary:
  rect(cells,-1,1,-16,-10)
  rect(cells,-4,4,-22,-15)
  return cells
+static func crown_vault()->Dictionary:
+ var cells={}
+ # An enclosed archive: western reading room, eastern upper gallery,
+ # eastern crypt below it, and the central witness chamber.
+ rect(cells,-3,3,-3,3)
+ rect(cells,-12,-6,-3,3)
+ rect(cells,-9,-1,-1,1)
+ rect(cells,-2,2,-10,-2)
+ rect(cells,-3,3,-12,-6)
+ rect(cells,1,9,-10,-8)
+ rect(cells,6,12,-12,-6)
+ rect(cells,8,10,-19,-10)
+ rect(cells,6,12,-21,-15)
+ rect(cells,-1,1,-16,-10)
+ rect(cells,-4,4,-22,-15)
+ return cells
 static func contains(cells:Dictionary,p:Vector3)->bool:
  return cells.has(Vector2i(floori((p.x+1)/2),floori((p.z+1)/2)))
 static func build(root:Node3D,cells:Dictionary,color_:Color,gaps:Array=[]):

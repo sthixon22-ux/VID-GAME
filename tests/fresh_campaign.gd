@@ -145,7 +145,11 @@ func fight()->bool:
  var victory_dialogue={"warden":"boss_win","reliquary_keeper":"marsh_boss_after"}
  for region in ExpeditionRules.regions:victory_dialogue[ExpeditionRules.regions[region].boss]=region+"_boss_after"
  if victory_dialogue.has(species):
-  battle.dialogue.show_id(victory_dialogue[species],battle.return_to_adventure);dismiss(battle)
+  var speak:Button
+  for child in battle.commands.get_children():
+   if child is Button and child.text.begins_with("Speak"):speak=child;break
+  if not verify(is_instance_valid(speak),"Actual guardian dialogue button"):return false
+  speak.pressed.emit();dismiss(battle)
  else:battle.return_to_adventure()
  await settle()
  return true
@@ -369,6 +373,13 @@ func run_frontier(region:String)->bool:
  elif region=="galecrest":
   if not verify(State.equip("Accessory","Emberglass Locket"),"Equip earned warm locket"):return false
   if build!="caster" and not await buy_at(region,"armor",["Stormcloak"]):return false
+ elif region=="underdeep":
+  if not verify(State.equip("Accessory","Tempest Seal"),"Equip earned storm seal"):return false
+  if build=="caster":
+   if not await buy_at(region,"weapons",["Archivist Staff"]):return false
+   if not await buy_at(region,"armor",["Witness Robe"]):return false
+  elif build=="dagger":
+   if not await buy_at(region,"weapons",["Archivist Daggers"]):return false
  else:
   # Keep the last sword and armor; change the accessory only to an earned item.
   if not verify(State.equip("Accessory","Prismheart Pendant"),"Equip reward earned from Sahir"):return false
@@ -402,7 +413,19 @@ func finish_frontier_dungeon(region:String)->bool:
  var node=area()
  if not verify(node.dungeon and node.region_id==region,"Entered story dungeon from actual door"):return false
  if not verify(not ExpeditionRules.can_open(State.hero,region),"Guardian locked before puzzles"):return false
- if region=="galecrest":
+ if region=="underdeep":
+  if not verify(not ExpeditionRules.progress(State.hero).ancestry_revealed,"Ancestry not revealed before the guardian"):return false
+  for i in 3:
+   var gate=area().seal_gates[i]
+   var cell=gate.cells[0]
+   var pos=Vector3(cell.x*2,0,cell.y*2)
+   if not verify(not area().walkable(pos),"Witness seal blocks passage"):return false
+   if not await frontier_encounter(i):return false
+   for glyph in area().info.seal_sequences[i]:
+    if not await activate_mechanism(i,1,"Glyph: "+glyph):return false
+   if not verify(area().walkable(pos) and ExpeditionRules.progress(State.hero).memory_seals.has(region+str(i)),"Witness phrase opens passage"):return false
+   if not await open_vault(i):return false
+ elif region=="galecrest":
   for i in 3:
    var bridge=area().wind_bridges[i]
    var pos=Vector3(bridge.cells[0].x*2,0,bridge.cells[0].y*2)
@@ -452,6 +475,7 @@ func finish_frontier_dungeon(region:String)->bool:
  if not await meet(node,node.BOSS,2.0):return false
  if not await fight():return false
  if not verify(ExpeditionRules.progress(State.hero).cleared.has(region),"Defeated and restored "+region+" guardian"):return false
+ if region=="underdeep" and not verify(ExpeditionRules.progress(State.hero).ancestry_revealed,"Witnessed the actual parentage revelation dialogue"):return false
  node=area()
  if not await meet(node,Vector3(0,0,3)):return false
  node=area()
@@ -532,16 +556,20 @@ func run():
  print("Fresh campaign through Sahir: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," traced distance ",roundi(distance)," level ",State.hero.level," gold ",State.hero.gold)
  if success:success=await run_frontier("kharholt")
  print("Fresh campaign through Kharholt: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," traced distance ",roundi(distance)," level ",State.hero.level," gold ",State.hero.gold)
- if success and ("--through-canopy" in OS.get_cmdline_user_args() or "--through-nivehold" in OS.get_cmdline_user_args() or "--through-galecrest" in OS.get_cmdline_user_args()):
+ if success and ("--through-canopy" in OS.get_cmdline_user_args() or "--through-nivehold" in OS.get_cmdline_user_args() or "--through-galecrest" in OS.get_cmdline_user_args() or "--through-underdeep" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("canopy")
   print("Fresh campaign through Canopy: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
- if success and ("--through-nivehold" in OS.get_cmdline_user_args() or "--through-galecrest" in OS.get_cmdline_user_args()):
+ if success and ("--through-nivehold" in OS.get_cmdline_user_args() or "--through-galecrest" in OS.get_cmdline_user_args() or "--through-underdeep" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("nivehold")
   print("Fresh campaign through Nivehold: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
- if success and "--through-galecrest" in OS.get_cmdline_user_args():
+ if success and ("--through-galecrest" in OS.get_cmdline_user_args() or "--through-underdeep" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("galecrest")
   print("Fresh campaign through Galecrest: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
+ if success and "--through-underdeep" in OS.get_cmdline_user_args():
+  success=await meet(area(),area().ONWARD)
+  if success:success=await run_frontier("underdeep")
+  print("Fresh campaign through Underdeep: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
  get_tree().quit(0 if success and failures==0 else 1)

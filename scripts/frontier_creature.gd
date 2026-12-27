@@ -10,10 +10,10 @@ var clock=0.0
 var orrery:Node3D
 func _init(value:String="SandDrake"):kind=value
 func _ready():
- var base={"SandDrake":"dragon","GlassSovereign":"dragon","Scarab":"bristleback","GlassWisp":"spirit_fox","CragHound":"dire_wolf","StormRoc":"griffin","ForgeSentinel":"golem","IronrootColossus":"golem","Thorncat":"dire_wolf","VenomIdol":"golem","CanopyWisp":"spirit_fox","FangKeeper":"dragon","Frostling":"spirit_fox","RimeHound":"dire_wolf","IceSentinel":"golem","FrostWarden":"golem","StormHarpy":"griffin","TideCrawler":"bristleback","LightningWisp":"spirit_fox","StormWarden":"griffin"}.get(kind,"golem")
+ var base={"SandDrake":"dragon","GlassSovereign":"dragon","Scarab":"bristleback","GlassWisp":"spirit_fox","CragHound":"dire_wolf","StormRoc":"griffin","ForgeSentinel":"golem","IronrootColossus":"golem","Thorncat":"dire_wolf","VenomIdol":"golem","CanopyWisp":"spirit_fox","FangKeeper":"dragon","Frostling":"spirit_fox","RimeHound":"dire_wolf","IceSentinel":"golem","FrostWarden":"golem","StormHarpy":"griffin","TideCrawler":"bristleback","LightningWisp":"spirit_fox","StormWarden":"griffin","MemoryEcho":"spirit_fox","VaultSentinel":"golem","GlyphWisp":"spirit_fox","MemoryKeeper":"golem"}.get(kind,"golem")
  native=CompanionActor.new("drake") if kind=="SandDrake" else CompanionVisual.build(base)
  add_child(native)
- var big=kind in ["GlassSovereign","IronrootColossus","FangKeeper","FrostWarden","StormWarden"]
+ var big=kind in ["GlassSovereign","IronrootColossus","FangKeeper","FrostWarden","StormWarden","MemoryKeeper"]
  native.scale=Vector3.ONE*(2.0 if big else 1.0)
  ornaments=Node3D.new();add_child(ornaments)
  if kind=="GlassSovereign":
@@ -71,6 +71,17 @@ func _ready():
    var core=Art.shape(ornaments,Vector3(0,2.3 if big else 1.3,-.65),Vector3(.45,.65,.35)*factor,Color("b4e6fa"))
    core.material_override=BattleMotion.effect_material(Color("a7ddff"))
    var light=OmniLight3D.new();ornaments.add_child(light);light.position=core.position;light.light_color=Color("89caff");light.omni_range=5
+ elif kind in ["MemoryEcho","VaultSentinel","GlyphWisp","MemoryKeeper"]:
+  var factor=1.75 if big else .8
+  for i in 6:
+   var rune=Art.box(ornaments,Vector3(sin(i*TAU/6)*.65,1.45+cos(i*1.5)*.28,cos(i*TAU/6)*.65)*factor,Vector3(.14,.46,.38)*factor,Color("cfbcec"))
+   rune.rotation.y=i*TAU/6
+   rune.material_override=BattleMotion.effect_material(Color("c4aceb"))
+  if big:
+   orrery=Node3D.new();ornaments.add_child(orrery);orrery.position=Vector3(0,3.8,0)
+   for i in 3:
+    var ring=MeshInstance3D.new();var torus=TorusMesh.new();torus.inner_radius=.6+i*.2;torus.outer_radius=.64+i*.2;ring.mesh=torus
+    ring.material_override=Art.surface(Color("cbb8dc"),"metal",1);ring.rotation_degrees=Vector3(60,i*60,0);orrery.add_child(ring)
  elif kind=="StormRoc":native.scale=Vector3.ONE*1.3
 func motion(moving:bool,sprint:bool=false):
  if native and native.has_method("motion"):native.motion(moving,sprint)

@@ -2,7 +2,7 @@ class_name ExpeditionRules
 extends RefCounted
 static var regions:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/frontier_regions.json"))
 static func defaults()->Dictionary:
- return {"chests":[],"inscriptions":[],"briefed":[],"cleared":[],"side_claimed":[],"mirrors":[0,0,0],"lifts":[],"rooms":[],"boss_intro":[],"vines":[],"warmth":[],"ice_switches":[],"wind_angles":{},"wind_rods":[]}
+ return {"chests":[],"inscriptions":[],"briefed":[],"cleared":[],"side_claimed":[],"mirrors":[0,0,0],"lifts":[],"rooms":[],"boss_intro":[],"vines":[],"warmth":[],"ice_switches":[],"wind_angles":{},"wind_rods":[],"seal_inputs":{},"memory_seals":[],"ancestry_revealed":false}
 static func progress(hero:Dictionary)->Dictionary:
  var c=MirefenRules.campaign(hero)
  if not c.get("expedition") is Dictionary:c.expedition={}
@@ -31,7 +31,7 @@ static func accessible(hero:Dictionary,area:String)->bool:
  var region=region_for(area)
  if not regions.has(region):return false
  if region=="sahir":return hero.campaign.get("reported",false)
- return p.cleared.has(regions[region].prior)
+ return p.cleared.has(regions[region].prior) and (not regions[region].get("requires_ancestry",false) or p.ancestry_revealed)
 static func count(hero:Dictionary,region:String)->int:
  var p=progress(hero)
  var n=0
@@ -41,7 +41,9 @@ static func count(hero:Dictionary,region:String)->int:
 static func goal(hero:Dictionary,region:String)->String:
  var p=progress(hero)
  var d:Dictionary=regions[region]
- if p.cleared.has(region):return d.goal_cleared
+ if p.cleared.has(region):
+  if revelation_pending(hero,region):return "Speak with the Memory Keeper to learn the sealed history"
+  return d.goal_cleared
  if p.briefed.has(region):return d.title+" · Solve its chamber mechanisms and confront its guardian"
  return d.objective+" (%s/3)" % count(hero,region)
 static func boss_win(species:String):
@@ -52,6 +54,13 @@ static func boss_win(species:String):
   p.cleared.append(region)
   State.grant_item(regions[region].boss_reward)
   State.notice="Guardian restored. Return to "+regions[region].quest_npc+"."
+static func revelation_pending(hero:Dictionary,region:String)->bool:
+ return region=="underdeep" and progress(hero).cleared.has(region) and not progress(hero).ancestry_revealed
+static func complete_guardian_dialogue(region:String):
+ if revelation_pending(State.hero,region):
+  progress(State.hero).ancestry_revealed=true
+  State.notice="The sealed name is known. Your choices remain your own."
+  State.save_game()
 static func can_open(hero:Dictionary,region:String)->bool:
  var p=progress(hero)
  match regions[region].mechanic:
@@ -60,4 +69,5 @@ static func can_open(hero:Dictionary,region:String)->bool:
   "vines":return p.vines.has(region+"0") and p.vines.has(region+"1") and p.vines.has(region+"2")
   "heat":return p.ice_switches.has(region+"0") and p.ice_switches.has(region+"1") and p.ice_switches.has(region+"2")
   "wind":return p.wind_rods.has(region+"0") and p.wind_rods.has(region+"1") and p.wind_rods.has(region+"2")
+  "ancestral":return p.memory_seals.has(region+"0") and p.memory_seals.has(region+"1") and p.memory_seals.has(region+"2")
  return false

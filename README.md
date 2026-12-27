@@ -1,8 +1,8 @@
 # Verdant Oath — The Bell Beneath the Woods
 
-**Seven-region campaign alpha · Godot 4.6+ · GDScript · Original art and credited CC0 assets**
+**Eight-region campaign alpha · Godot 4.6+ · GDScript · Original art and credited CC0 assets**
 
-A fully turn-based 3D RPG with seven playable regions: Willowbrook, Mirefen, Sahir, Kharholt, Canopy Reach, Nivehold and Galecrest. Create a three-class hero, prepare in town, explore branching wilderness paths, recover hidden treasure, solve dungeon mechanisms and confront the guardians behind an altered covenant. The original 15–20 minute opening is now part of a larger alpha; the expanded campaign has not been timed in a human playtest.
+A fully turn-based 3D RPG with eight playable regions: Willowbrook, Mirefen, Sahir, Kharholt, Canopy Reach, Nivehold, Galecrest and Underdeep. Create a three-class hero, prepare in town, explore branching wilderness paths, recover hidden treasure, solve dungeon mechanisms and confront the guardians behind an altered covenant. The original 15–20 minute opening is now part of a larger alpha; the expanded campaign has not been timed in a human playtest.
 
 ![Updated exploration HUD and Willowbrook](docs/screenshots/0_9_town.png)
 
@@ -18,7 +18,7 @@ Dialogue uses rendered portraits of the actual speaker and your chosen hero. Tru
 
 [Changes, previews, balance and crash investigation](docs/THEMATIC_UPDATE.md)
 
-## Seven playable regions and distinct skill effects
+## Eight playable regions and distinct skill effects
 
 Continue your existing adventure. After restoring the Reliquary, report to Iona, then use **E at the Sahir caravan-road sign east of Reedcross’s square**. In Qasira, meet Safiya and investigate the three marked sites. Restoring the Emberglass guardian opens the northeastern Kharholt Pass. Both new towns have enterable shops and paid inns.
 
@@ -44,7 +44,11 @@ From Leafhaven take the northern road toward Snowmere. Read the frozen expeditio
 
 Follow the coastal route from Snowmere and inspect Galecrest's three signal beacons. Stormwatch Spire has an asymmetric tower route, with three physical wind bridges and grounding rods. Align each bridge according to the recorded signals, then ground it to make the deck safe. Defending Thalor's charged strike exposes his armor. The sea-gate warning leads toward the Vesper Archive in Underdeep.
 
-Chapters 1–7 are playable. Campaign records for regions 8–12 remain planning content. See [completion QA](docs/COMPLETION_QA.md) for test evidence and limitations.
+## Chapter 8 — Underdeep
+
+Travel through the Vesper Archive and investigate the three registry fragments with Archivist Sable. Decode the witness phrases in the Hollow Crown Vault. Each phrase must be entered after its protector is defeated; a wrong glyph resets only its local phrase. The three witness screens open actual chamber routes. Speak to the Memory Keeper after the battle; the story revelation is stored only after witnessing the dialogue.
+
+Chapters 1–8 are playable. Campaign records for regions 9–12 remain planning content. See [completion QA](docs/COMPLETION_QA.md) for test evidence and limitations.
 
 ## Equipment, materials and enterable towns
 

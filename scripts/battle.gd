@@ -233,7 +233,9 @@ func finish():
   UI.button(commands,"Speak to the guardian",func(): dialogue.show_id("boss_win",return_to_adventure))
  elif sim.outcome=="Victory" and (sim.species=="reliquary_keeper" or not ExpeditionRules.boss_region(sim.species).is_empty()):
   var key="marsh_boss_after" if sim.species=="reliquary_keeper" else ExpeditionRules.boss_region(sim.species)+"_boss_after"
-  UI.button(commands,"Speak with the guardian",func():dialogue.show_id(key,return_to_adventure))
+  UI.button(commands,"Speak with the guardian",func():dialogue.show_id(key,func():
+   ExpeditionRules.complete_guardian_dialogue(ExpeditionRules.boss_region(sim.species))
+   return_to_adventure()))
  else: UI.button(commands,"Continue adventure",return_to_adventure)
 func return_to_adventure():
  get_tree().change_scene_to_file(State.travel_scene())

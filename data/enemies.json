@@ -680,5 +680,103 @@
     "charge_name": "Thunderbreak",
     "charge_interval": 4,
     "grounded_defense": 8
+  },
+  "memory_echo": {
+    "name": "Covenant Echo",
+    "model": "MemoryEcho",
+    "hp": 512,
+    "attack": 65,
+    "defense": 24,
+    "speed": 23,
+    "agility": 23,
+    "dexterity": 4,
+    "xp": 575,
+    "gold": 200,
+    "tags": [
+      "spirit",
+      "flying"
+    ],
+    "affinities": {
+      "holy": 1.25,
+      "shadow": 0.65
+    },
+    "behavior": "mana",
+    "boss": false,
+    "drop_chance": 3,
+    "attack_name": "Glyph strike"
+  },
+  "vault_sentinel": {
+    "name": "Registry Sentinel",
+    "model": "VaultSentinel",
+    "hp": 560,
+    "attack": 66,
+    "defense": 32,
+    "speed": 13,
+    "agility": 13,
+    "dexterity": 4,
+    "xp": 620,
+    "gold": 215,
+    "tags": [
+      "construct",
+      "armored"
+    ],
+    "affinities": {
+      "arcane": 1.25
+    },
+    "behavior": "guard",
+    "boss": false,
+    "drop_chance": 3,
+    "attack_name": "Glyph strike"
+  },
+  "glyph_wisp": {
+    "name": "Runic Glyph Wisp",
+    "model": "GlyphWisp",
+    "hp": 465,
+    "attack": 67,
+    "defense": 22,
+    "speed": 23,
+    "agility": 23,
+    "dexterity": 4,
+    "xp": 580,
+    "gold": 205,
+    "tags": [
+      "spirit",
+      "flying"
+    ],
+    "affinities": {
+      "shadow": 1.25,
+      "arcane": 0.55
+    },
+    "behavior": "ambush",
+    "boss": false,
+    "drop_chance": 3,
+    "attack_name": "Glyph strike"
+  },
+  "memory_keeper": {
+    "name": "The Memory Keeper",
+    "model": "MemoryKeeper",
+    "hp": 1090,
+    "attack": 62,
+    "defense": 29,
+    "speed": 12,
+    "agility": 12,
+    "dexterity": 4,
+    "xp": 2850,
+    "gold": 1300,
+    "tags": [
+      "construct",
+      "guardian"
+    ],
+    "affinities": {
+      "holy": 1.1,
+      "shadow": 1.1
+    },
+    "behavior": "memory",
+    "boss": true,
+    "drop_chance": 3,
+    "attack_name": "Memory strike",
+    "charge_warning": "The witness seal glows! Crownfall next turn — DEFEND!",
+    "charge_name": "Crownfall",
+    "charge_interval": 4
   }
 }

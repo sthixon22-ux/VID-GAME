@@ -94,12 +94,12 @@
       "id": "underdeep",
       "name": "Underdeep",
       "biome": "underground",
-      "minimum_level": 55,
-      "maximum_level": 63,
+      "minimum_level": 29,
+      "maximum_level": 35,
       "main_dungeon": "dungeon_8",
       "unlocked_after": "dungeon_7",
       "starting_town": "vesper_archive",
-      "implementation": "planning"
+      "implementation": "playable_alpha"
     },
     {
       "id": "cinderfall",
@@ -262,12 +262,12 @@
       "name": "Hollow Crown Vault",
       "region_id": "underdeep",
       "number": 8,
-      "level_min": 55,
-      "level_max": 63,
+      "level_min": 29,
+      "level_max": 35,
       "central_mechanic": "ancestral_seals",
       "boss_id": "memory_keeper",
-      "playable": false,
-      "existing_scene": null,
+      "playable": true,
+      "existing_scene": "res://scenes/hollow_crown.tscn",
       "requires": [
         "dungeon_7"
       ],
@@ -525,7 +525,7 @@
         "weapon_families": [
           "wand",
           "staff",
-          "tome"
+          "dagger"
         ],
         "armor_categories": [
           "robes",
@@ -533,7 +533,7 @@
         ]
       },
       "notes": "Ancient research town; magic scrolls",
-      "playable": false
+      "playable": true
     },
     {
       "id": "cinderfall_camp",

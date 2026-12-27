@@ -29,6 +29,7 @@ var mechanism_models:Array=[]
 var vine_bridges:Array=[]
 var ice_gates:Array=[]
 var wind_bridges:Array=[]
+var seal_gates:Array=[]
 const HEAT_SHELTERS=[Vector3(-18,0,4),Vector3(18,0,-14),Vector3(-18,0,-40)]
 var yaw=0.0
 var pitch=-.5
@@ -58,6 +59,8 @@ func _ready():
    elif region_id=="sahir":child.environment.fog_light_color=Color("d1b68b");child.environment.ambient_light_color=Color("e2cfae")
    elif info.mechanic=="heat":child.environment.fog_light_color=Color("d9e5ed");child.environment.ambient_light_color=Color("c4dae6")
    elif info.mechanic=="wind":child.environment.fog_light_color=Color("9cbdcb");child.environment.ambient_light_color=Color("91aabc")
+   elif info.mechanic=="ancestral":
+    child.environment.background_mode=Environment.BG_COLOR;child.environment.background_color=Color("191827");child.environment.fog_light_color=Color("635a80");child.environment.ambient_light_color=Color("9b8daf")
  if dungeon:build_dungeon()
  else:build_region()
  hero=Art.actor("Hero",State.hero.equipment);add_child(hero)
@@ -176,6 +179,16 @@ func build_landmarks():
    var plank=Art.box(self,Vector3(29+i*.3,.4+i*.12,-30),Vector3(2,.16,.25),Color.WHITE)
    plank.rotation.z=.4;plank.material_override=Art.surface(Color("b0926d"),"wood",1)
   VillageArt.piece(self,"Prop_Crate",Vector3(30,0,-32),Vector3(1.2,1.1,1.2))
+ elif info.mechanic=="ancestral":
+  for i in 11:
+   var x=-50 if i%2==0 else 50
+   Art.shape(self,Vector3(x,9,-62+i*9),Vector3(19,25+sin(i)*5,19),Color("42445e"))
+  for point in targets():
+   for side in [-1,1]:
+    var pillar=Art.shape(self,point+Vector3(side*2,2.4,0),Vector3(.45,4.8,.45),Color("8d82a9"),"cylinder")
+    pillar.material_override=Art.surface(Color("8d82a9"),"stone",1)
+   var rune=Art.shape(self,point+Vector3(0,3.1,-.3),Vector3(.9,.9,.28),Color("c4b1e8"))
+   rune.material_override=BattleMotion.effect_material(Color("b9a0ef"))
  elif info.mechanic=="wind":
   var sea=Art.box(self,Vector3(-57,-.04,-17),Vector3(29,.08,105),Color("43708c"))
   var water=ShaderMaterial.new();water.shader=load("res://assets/shaders/water.gdshader")
@@ -215,7 +228,7 @@ func build_landmarks():
    VillageArt.piece(self,"Prop_Crate",point,Vector3(1.1,.9,1.1))
    Art.box(self,point+Vector3(0,.9,0),Vector3(2,.1,1.3),Color("8e8b75"))
 func build_dungeon():
- cells=RoomLayout.storm_spire() if info.mechanic=="wind" else RoomLayout.expedition()
+ cells=RoomLayout.storm_spire() if info.mechanic=="wind" else (RoomLayout.crown_vault() if info.mechanic=="ancestral" else RoomLayout.expedition())
  if info.mechanic=="wind":
   var gaps:Array=[[],[],[]]
   for x in [-6,-5,-4]:
@@ -258,6 +271,20 @@ func build_dungeon():
    vine_bridges.append({"model":bridge,"cells":gaps[index]})
   refresh_vines()
  else:RoomLayout.build(self,cells,Color(info.dungeon_color))
+ if info.mechanic=="ancestral":
+  var gates:Array=[[],[],[]]
+  for x in [-2,-1,0,1,2]:gates[0].append(Vector2i(x,-4))
+  for x in [8,9,10]:gates[1].append(Vector2i(x,-13))
+  for x in [-1,0,1]:gates[2].append(Vector2i(x,-13))
+  for i in 3:
+   var screen=Node3D.new();add_child(screen)
+   for cell in gates[i]:
+    var pos=Vector3(cell.x*2,1.35,cell.y*2)
+    var glow=Art.box(screen,pos,Vector3(1.98,2.7,.22),Color("917ab8"))
+    glow.material_override=BattleMotion.effect_material(Color("aa92db"),.55)
+    Art.shape(screen,pos+Vector3(0,1.5,0),Vector3(.55,.65,.55),Color("cdbcf3"))
+   seal_gates.append({"model":screen,"cells":gates[i]})
+  refresh_seals()
  if info.mechanic=="heat":
   # Frozen portcullises seal the east, west, and final passage. Unlike
   # the jungle's floor gaps, these are solid ice on existing floor.
@@ -293,6 +320,12 @@ func build_dungeon():
    var beam=Art.box(beam_root,Vector3(0,0,-2),Vector3(.045,.045,4),Color("f3d995"))
    beam.material_override=BattleMotion.effect_material(Color("f3d995"),.75)
    mechanism_models.append({"mirror":mirror,"beam":beam_root})
+  elif info.mechanic=="ancestral":
+   var seal=Node3D.new();add_child(seal);seal.position=p+Vector3(0,1.4,0)
+   for j in 4:
+    var rune=Art.box(seal,Vector3(cos(j*PI/2)*.65,.25,sin(j*PI/2)*.65),Vector3(.25,.8,.4),Color("c9b4e3"))
+    rune.material_override=BattleMotion.effect_material(Color("b39cea"))
+   mechanism_models.append({"mirror":seal})
   elif info.mechanic=="wind":
    var compass=Node3D.new();add_child(compass);compass.position=p+Vector3(0,1.65,0)
    Art.box(compass,Vector3(0,0,-.55),Vector3(.22,.15,1.75),Color("7ed0ea"))
@@ -312,9 +345,9 @@ func build_dungeon():
   else:
    var wheel=Art.shape(self,p+Vector3(0,1.6,0),Vector3(1.8,.25,1.8),Color("b78f60"),"cylinder")
    mechanism_models.append({"mirror":wheel})
-  Art.sign_(self,p+Vector3(0,3,0),("Sun mirror" if region_id=="sahir" else ("Living root altar" if info.mechanic=="vines" else ("Ice switch" if info.mechanic=="heat" else ("Wind bridge & rod" if info.mechanic=="wind" else "Steam lift"))))+" %s [E]" % (i+1))
+  Art.sign_(self,p+Vector3(0,3,0),("Sun mirror" if region_id=="sahir" else ("Living root altar" if info.mechanic=="vines" else ("Ice switch" if info.mechanic=="heat" else ("Wind bridge & rod" if info.mechanic=="wind" else ("Witness seal" if info.mechanic=="ancestral" else "Steam lift")))))+" %s [E]" % (i+1))
  Art.sign_(self,Vector3(0,2.4,3),"[E] Return to "+info.name)
- Art.sign_(self,Vector3(0,2.4,-18),"DAWN faces EAST · DUSK faces WEST · MOON faces SOUTH" if region_id=="sahir" else ("Water first · Light next · Join the roots" if info.mechanic=="vines" else ("Warm at a shelter before touching the frozen switches." if info.mechanic=="heat" else ("Face east · south · north; ground each lightning rod." if info.mechanic=="wind" else "Cool the west anvil, then vent the east. Watchers carry the valve keys."))))
+ Art.sign_(self,Vector3(0,2.4,-18),"DAWN faces EAST · DUSK faces WEST · MOON faces SOUTH" if region_id=="sahir" else ("Water first · Light next · Join the roots" if info.mechanic=="vines" else ("Warm at a shelter before touching the frozen switches." if info.mechanic=="heat" else ("Face east · south · north; ground each lightning rod." if info.mechanic=="wind" else ("Read the three witness phrases in sequence." if info.mechanic=="ancestral" else "Cool the west anvil, then vent the east. Watchers carry the valve keys.")))))
  gate=Art.box(self,Vector3(0,1.5,-28),Vector3(5.5,3,.5),Color("a38d67"));gate.material_override=Art.surface(Color("a38d67"),"metal",2)
  boss=Art.actor(info.boss_model)
  add_child(boss);boss.position=BOSS
@@ -326,6 +359,10 @@ func build_dungeon():
   homes=[]
   for xy in info.room_homes:homes.append(Vector3(xy[0],0,xy[1]))
  for i in foes.size():spawn(homes[i],foes[i],int(info.number)*1000+100+i)
+func refresh_seals():
+ for i in seal_gates.size():
+  seal_gates[i].model.visible=not progress().memory_seals.has(region_id+str(i))
+ if is_instance_valid(hud):hud.map.queue_redraw()
 func refresh_wind():
  for i in wind_bridges.size():
   var bridge=wind_bridges[i]
@@ -360,6 +397,10 @@ func spawn(point:Vector3,species:String,id:int):
 func modal()->bool:return transitioning or dialogue.active or options.active or auto_panel.active or menu.get_parent().get_parent().visible or puzzle.get_parent().get_parent().visible
 func walkable(p:Vector3)->bool:
  if dungeon:
+  if info.mechanic=="ancestral":
+   var cell=Vector2i(floori((p.x+1)/2),floori((p.z+1)/2))
+   for i in seal_gates.size():
+    if not progress().memory_seals.has(region_id+str(i)) and seal_gates[i].cells.has(cell):return false
   if info.mechanic=="heat":
    var cell=Vector2i(floori((p.x+1)/2),floori((p.z+1)/2))
    for i in ice_gates.size():
@@ -395,6 +436,8 @@ func _process(delta):
    if region_id=="sahir":
     mechanism_models[i].mirror.rotation.y=int(progress().mirrors[i])*PI/2
     mechanism_models[i].beam.rotation.y=int(progress().mirrors[i])*PI/2
+   elif info.mechanic=="ancestral":
+    mechanism_models[i].mirror.rotation.y=clock*.3 if progress().memory_seals.has(region_id+str(i)) else 0
    elif info.mechanic=="wind":
     mechanism_models[i].mirror.rotation.y=-int(progress().wind_angles.get(region_id+str(i),0))*PI/2
    elif info.mechanic=="heat":
@@ -443,6 +486,9 @@ func interact():
  var door=TownServices.nearby(region_id,hero.position)
  if not door.is_empty():TownServices.enter(get_tree(),region_id,door);return
  if hero.position.distance_to(GUIDE)<2.5:
+  if ExpeditionRules.revelation_pending(State.hero,region_id):
+   message="The Memory Keeper has a final record to show you. Return to the witness chamber."
+   return
   var ready=ExpeditionRules.count(State.hero,region_id)==3
   dialogue.show_id(region_id+("_after" if progress().cleared.has(region_id) else ("_key" if ready else "_intro")),func():
    if ready and not progress().briefed.has(region_id):
@@ -460,7 +506,7 @@ func interact():
   else:message="Find the three inscriptions and speak with "+info.quest_npc+"."
  elif hero.position.distance_to(BACK)<3:travel(info.prior,Vector3(0,0,-16) if region_id=="sahir" else ONWARD+Vector3(0,0,3))
  elif not str(info.next).is_empty() and hero.position.distance_to(ONWARD)<3:
-  if progress().cleared.has(region_id):travel(info.next,Vector3(0,0,10))
+  if progress().cleared.has(region_id) and ExpeditionRules.accessible(State.hero,info.next):travel(info.next,Vector3(0,0,10))
   else:message="The trail is closed until the guardian is restored."
 func mechanism(index:int):
  if index<0 or index>=MECHANISMS.size():return
@@ -473,6 +519,28 @@ func mechanism(index:int):
   UI.label(puzzle,"Facing: "+["North","East","South","West"][progress().mirrors[index]])
   UI.button(puzzle,"Rotate mirror clockwise",func():progress().mirrors[index]=(int(progress().mirrors[index])+1)%4;State.save_game();mechanism(index))
   UI.label(puzzle,"All three beams align. The guardian chamber is open." if ExpeditionRules.can_open(State.hero,region_id) else "A beam waits for the other chambers.")
+ elif info.mechanic=="ancestral":
+  var key=region_id+str(index)
+  var target:Array=info.seal_sequences[index]
+  var entered:Array=progress().seal_inputs.get(key,[])
+  var solved=progress().memory_seals.has(key)
+  var previous=index==0 or progress().memory_seals.has(region_id+str(index-1))
+  var guarded=not progress().rooms.has(str(int(info.number)*1000+100+index))
+  UI.label(puzzle,"WITNESS SEAL "+str(index+1))
+  UI.label(puzzle,str(info.seal_clues[index]))
+  UI.label(puzzle,"Phrase: "+(" · ".join(entered) if not entered.is_empty() else "Empty"))
+  if solved:UI.label(puzzle,"The witness seal has opened.")
+  elif guarded:UI.label(puzzle,"Defeat the chamber protector first.")
+  elif not previous:UI.label(puzzle,"Open the previous witness seal first.")
+  for glyph in ["Root","Lantern","Bell","Crown"]:
+   var symbol:String=glyph
+   UI.button(puzzle,"Glyph: "+symbol,func():
+    var attempt:Array=progress().seal_inputs.get(key,[]).duplicate()
+    if symbol==target[attempt.size()]:
+     attempt.append(symbol)
+     if attempt==target:progress().memory_seals.append(key);refresh_seals()
+    else:attempt=[]
+    progress().seal_inputs[key]=attempt;State.save_game();mechanism(index)).disabled=solved or guarded or not previous
  elif info.mechanic=="wind":
   var key=region_id+str(index)
   var angle=int(progress().wind_angles.get(key,0))
@@ -543,7 +611,9 @@ func start_battle(index:int,force=false):
   transitioning=true
   get_tree().change_scene_to_file.call_deferred("res://scenes/battle.tscn")
 func boss_intro():
- if progress().cleared.has(region_id):dialogue.show_id(region_id+"_boss_after");return
+ if progress().cleared.has(region_id):
+  dialogue.show_id(region_id+"_boss_after",func():ExpeditionRules.complete_guardian_dialogue(region_id))
+  return
  if not ExpeditionRules.can_open(State.hero,region_id):message="The guardian chamber is still sealed.";return
  dialogue.show_id(region_id+"_boss_before",func():
   transitioning=true

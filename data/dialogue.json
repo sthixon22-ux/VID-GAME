@@ -826,5 +826,109 @@
       "Lighthouse Keeper Maren",
       "The archive road descends from Windward Cliffs. Do not let either court convince you that only their records are true."
     ]
+  ],
+  "underdeep_intro": [
+    [
+      "Archivist Sable",
+      "The cities above us disagree about what happened. Below, both archives fit on the same shelf."
+    ],
+    [
+      "Hero",
+      "Thalor sent me for the central registry."
+    ],
+    [
+      "Archivist Sable",
+      "Someone tried to erase it. Recover the three fragments from the treaty gallery, crown of roots and wardkeeper’s crypt."
+    ]
+  ],
+  "underdeep_tablet_0": [
+    [
+      "Hero",
+      "The registry records generations of human and demon travelers as equal bearers of the old covenant. A shared crest is chipped in half."
+    ]
+  ],
+  "underdeep_tablet_1": [
+    [
+      "Hero",
+      "A sealed record lists the authority to open the Rootgates as a duty, not a hereditary command. It has been amended in two different inks."
+    ]
+  ],
+  "underdeep_tablet_2": [
+    [
+      "Hero",
+      "Seren petitioned the archive to protect one traveler’s name. The name itself is missing. Three witness seals surround the entry."
+    ]
+  ],
+  "underdeep_key": [
+    [
+      "Archivist Sable",
+      "The keeper responds to the witness phrases. Enter the glyphs in the order engraved in each chamber. A wrong note clears the current phrase, not the whole record."
+    ],
+    [
+      "Hero",
+      "And if the missing name is there?"
+    ],
+    [
+      "Archivist Sable",
+      "Read it. The truth cannot choose for you."
+    ]
+  ],
+  "underdeep_boss_before": [
+    [
+      "The Memory Keeper",
+      "The registry recognizes you. It will open only to a witness who refuses to treat memory as a weapon."
+    ],
+    [
+      "Hero",
+      "I came to learn why the gates are failing."
+    ],
+    [
+      "The Memory Keeper",
+      "Then bear the weight of the witness seal."
+    ]
+  ],
+  "underdeep_boss_after": [
+    [
+      "The Memory Keeper",
+      "The registry remembers that King Vaelor and Seren, an emissary and wardkeeper, had a child."
+    ],
+    [
+      "Hero",
+      "A child? Why is that entry sealed?"
+    ],
+    [
+      "The Memory Keeper",
+      "Vaelor intended to use the child’s inherited Emberblood as a living key to the Rootgates. Seren refused. She fled the court, hid the child under ancient wards and erased the name to protect their freedom."
+    ],
+    [
+      "Hero",
+      "Who was the child?"
+    ],
+    [
+      "The Memory Keeper",
+      "You. Vaelor is your father. Seren is your mother. The bell, the wards and the gateways have been answering your bloodline, not your chosen class."
+    ],
+    [
+      "Hero",
+      "So everyone who sent me across these lands was looking for a key."
+    ],
+    [
+      "The Memory Keeper",
+      "Some were. Others were trying to save their homes. You are not a key, and neither crown owns you. The sealed registry shows your father’s crossing plans in Cinderfall. Read them before you decide whom to trust."
+    ]
+  ],
+  "underdeep_after": [
+    [
+      "Archivist Sable",
+      "The registry can no longer hide its witness."
+    ],
+    [
+      "Hero",
+      "I know who my father is. I do not know what I owe either king."
+    ],
+    [
+      "Archivist Sable",
+      "You owe neither blind obedience. Follow the old forge route to Cinderfall and see the cost of the plan with your own eyes."
+    ]
   ]
 }

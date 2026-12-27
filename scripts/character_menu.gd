@@ -460,7 +460,7 @@ func build_journal():
  UI.label(left,"Recorded exploration time: %s minutes" % (int(State.hero.demo.elapsed)/60))
  var right=content_panel(Vector2(630,0),Vector2(630,565))
  UI.label(right,"FIELD GUIDE & INVENTORY").add_theme_font_size_override("font_size",24)
- for species in ["goblin","bristleback","mossling","mire_leech","bog_wisp","reed_stalker","drowned_sentinel","sand_drake","dune_scarab","glass_wisp","crag_hound","forge_sentinel","storm_roc","thorncat","venom_idol","canopy_wisp","frostling","rime_hound","ice_sentinel","storm_harpy","tide_crawler","lightning_wisp"]:
+ for species in ["goblin","bristleback","mossling","mire_leech","bog_wisp","reed_stalker","drowned_sentinel","sand_drake","dune_scarab","glass_wisp","crag_hound","forge_sentinel","storm_roc","thorncat","venom_idol","canopy_wisp","frostling","rime_hound","ice_sentinel","storm_harpy","tide_crawler","lightning_wisp","memory_echo","vault_sentinel","glyph_wisp"]:
   var wins=int(State.hero.monsters.get(species,0))
   if species=="goblin": wins=maxi(wins,int(State.hero.mastery))
   paragraph(right,"%s · %s / 10 normal victories
