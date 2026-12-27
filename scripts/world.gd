@@ -1,4 +1,5 @@
 extends Node3D
+var follower=CompanionFollow.new()
 var treasures:TreasureField
 var dialogue: Dialogue
 var completion: VBoxContainer
@@ -156,10 +157,8 @@ func _process(delta):
  State.remember_position(hero.position)
  animate_actor(hero,direction.length()>0)
  wolf.visible=State.hero.companion.active
- var follow=hero.position+Vector3(1,0,1.4)
- var moving=wolf.position.distance_to(follow)>0.3
- wolf.position=wolf.position.lerp(follow,minf(1,delta*4))
- if moving: wolf.rotation.y=lerp_angle(wolf.rotation.y,atan2(wolf.position.x-follow.x,wolf.position.z-follow.z),minf(1,delta*6))
+ var moving=follower.follow(wolf,hero,forest.can_walk,delta)
+ wolf.position.y=.28 if absf(wolf.position.x-18)<2.5 and absf(wolf.position.z+54)<1.6 else 0.0
  animate_actor(wolf,moving)
  for i in range(goblins.size()):
   var gob=goblins[i]

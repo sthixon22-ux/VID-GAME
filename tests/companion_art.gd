@@ -30,7 +30,19 @@ func run():
   check(pet.player.get_animation_list().size()>=6,"Authored native or retargeted motion library: "+id)
   var bounds=GearVisual.bounds(pet)
   check(bounds.size.y>=1 and bounds.size.y<=2.2 and bounds.size.x>.25,"World proportions fit hero scale: "+id)
-  check(absf(bounds.get_center().x)<.01 and absf(bounds.get_center().z)<.01 and absf(bounds.position.y)<.01,"Root centered and grounded: "+id)
+  check(absf(pet.bind_bounds.get_center().x)<.01 and absf(pet.bind_bounds.get_center().z)<.01 and absf(pet.bind_bounds.position.y)<.01,"Base rig centered and grounded: "+id)
+  if id!="intro_wolf":
+   check(pet.has_meta("bonded_design"),"Unique bonded silhouette: "+id)
+   var attachments=pet.find_children("Bond_*","BoneAttachment3D",true,false)
+   check(attachments.size()>=2,"Unique silhouette follows actual animated bones: "+id)
+   for attachment in attachments:
+    check(pet.skeleton.find_bone(attachment.bone_name)>=0 and attachment.get_child_count()>0,"Bonded art anchored to valid skeleton bone")
+   var ordinary=CompanionVisual.build(id,false)
+   add_child(ordinary)
+   await settle()
+   check(not ordinary.has_meta("bonded_design") and ordinary.find_children("Bond_*","BoneAttachment3D",true,false).is_empty(),"Normal enemies do not wear bonded creature design: "+id)
+   ordinary.queue_free()
+
   var textured=false
   for mesh in pet.model.find_children("*","MeshInstance3D",true,false):
    for surface in range(mesh.mesh.get_surface_count()):

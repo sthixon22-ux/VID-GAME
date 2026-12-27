@@ -24,12 +24,15 @@ var model:Node3D
 var skeleton:Skeleton3D
 var player:AnimationPlayer
 var battle=false
+var bonded=true
 var guarding=false
 var locked_pose=false
 var last_action=""
 var current_motion=""
+var bind_bounds:AABB
 var action_remaining=0.0
-func _init(id:String="intro_wolf"):
+func _init(id:String="intro_wolf",bonded_:bool=true):
+ bonded=bonded_
  companion_id=id if PROFILES.has(id) else "intro_wolf"
  profile=PROFILES[companion_id].duplicate(true)
  body=Node3D.new()
@@ -94,7 +97,10 @@ func resolve_clip(requested:String)->String:
  for available in player.get_animation_list():
   if String(available).ends_with("|"+requested) or String(available).ends_with("_"+requested):return String(available)
  return requested
-func _ready():motion(false)
+func _ready():
+ bind_bounds=GearVisual.bounds(self)
+ if bonded and companion_id not in ["intro_wolf","drake"]:CompanionDesign.apply(self)
+ motion(false)
 func motion(moving:bool,sprint=false):
  if locked_pose or action_remaining>0:return
  var clip:String=profile.run if moving and sprint else (profile.walk if moving else (profile.guard if guarding else profile.idle))

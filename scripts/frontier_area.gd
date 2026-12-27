@@ -1,4 +1,5 @@
 extends Node3D
+var follower=CompanionFollow.new()
 @export var region_id="sahir"
 @export var dungeon=false
 var MECHANISMS=[Vector3(-18,0,0),Vector3(18,0,-18),Vector3(-18,0,-36)]
@@ -132,11 +133,27 @@ func reserved_terrain_points()->Array:
   if entry.region==region_id:reserved.append(Vector3(entry.position[0],0,entry.position[2]))
  for waypoint in TravelRules.waypoints(State.hero):reserved.append(waypoint[1])
  return reserved
+func region_trails()->Array:
+ var locations:Array=[]
+ for location in info.locations:locations.append(Vector3(location[0],0,location[1]))
+ var trails:Array=[
+  [BACK,Vector3(0,0,5),GUIDE,Vector3(-1,0,-24),Vector3(1,0,-39),TOMB],
+  [GUIDE,Vector3(-13,0,-10),locations[0],Vector3(-30,0,-26),locations[2],Vector3(-14,0,-44),TOMB],
+  [Vector3(0,0,-12),Vector3(13,0,-16),locations[1],locations[3],TOMB]]
+ if not str(info.next).is_empty() or region_id=="black_march":trails.append([locations[3],Vector3(31,0,-46),ONWARD])
+ return trails
+
+func near_trail(p:Vector3)->bool:
+ for trail in region_trails():
+  for i in range(trail.size()-1):
+   if p.distance_to(Geometry3D.get_closest_point_to_segment(p,trail[i],trail[i+1]))<3.2:return true
+ return false
+
 func build_region():
  Art.box(self,Vector3(0,-.18,-19),Vector3(240,.3,240),Color.WHITE).material_override=terrain(Color(info.color))
- # A central road branches east and west into explorable loops rather than a narrow causeway.
- for pair in [[Vector3(0,-.005,-17),Vector3(4,.04,70)],[Vector3(-15,.015,-14),Vector3(30,.04,3)],[Vector3(14,.015,-31),Vector3(32,.04,3)],[Vector3(-27,.015,-26),Vector3(3,.04,28)]]:
-  Art.box(self,pair[0],pair[1],Color(info.color).lightened(.13)).material_override=terrain(Color(info.color).lightened(.13))
+ # Roads terminate at actual towns, monuments, dungeon approaches and exits.
+ for trail in region_trails():
+  LandscapeEdge.trail(self,trail,3.25 if trail.size()>4 else 2.35,terrain(Color(info.color).lightened(.20)))
  for pos in [Vector3(-8,0,5),Vector3(8,0,5),Vector3(-8,0,-3),Vector3(8,0,-3)]:VillageArt.cottage(self,pos)
  TownServices.signs(self,region_id)
  MarshArt.npc(self,GUIDE,info.quest_npc,info.npc_class,info.npc_sex,info.get("npc_demonic",false))
@@ -147,7 +164,7 @@ func build_region():
  for i in 52:
   var rng=RandomNumberGenerator.new();rng.seed=1330+i*31+(int(info.number)-3)*500
   var p=Vector3(rng.randf_range(-43,43),0,rng.randf_range(-62,22))
-  if absf(p.x)<13 or reserved.any(func(t):return t.distance_to(p)<5):continue
+  if absf(p.x)<13 or near_trail(p) or reserved.any(func(t):return t.distance_to(p)<5):continue
   var size_=Vector3(rng.randf_range(2,5),rng.randf_range(2,6),rng.randf_range(2,5))
   var rock=Art.shape(self,p+Vector3(0,size_.y*.4,0),size_,Color(info.rock))
   rock.material_override=Art.surface(Color(info.rock),"stone",3)
@@ -172,6 +189,7 @@ func build_region():
    post.material_override=Art.surface(Color(info.rock).lightened(.1),"stone",2)
   Art.box(self,point+Vector3(0,3.6,0),Vector3(4.5,.5,.8),Color(info.rock))
  build_landmarks()
+ LandscapeEdge.frontier(self,info)
  for i in 3:
   var p=targets()[i]
   var tablet=Art.shape(self,p+Vector3(0,.7,0),Vector3(1.3,1.4,1.3),Color("bfb59a"),"cylinder")
@@ -625,6 +643,8 @@ func walkable(p:Vector3)->bool:
   if p.z< -28 and absf(p.x)<9 and not ExpeditionRules.can_open(State.hero,region_id):return false
   return RoomLayout.contains(cells,p)
  if absf(p.x)>43 or p.z< -65 or p.z>25:return false
+ if not LandscapeEdge.gate_clear(p,BACK):return false
+ if (not str(info.next).is_empty() or region_id=="black_march") and not LandscapeEdge.gate_clear(p,ONWARD):return false
  for h in [Vector3(-8,0,5),Vector3(8,0,5),Vector3(-8,0,-3),Vector3(8,0,-3)]:
   if absf(p.x-h.x)<2.5 and absf(p.z-h.z)<2.4:return false
  for footprint in rock_footprints:
@@ -641,8 +661,8 @@ func _process(delta):
   if direction.length()>0:hero.rotation.y=lerp_angle(hero.rotation.y,atan2(-direction.x,-direction.z),minf(1,delta*12))
  State.remember_position(hero.position);Art.animate(hero,clock,direction.length()>0)
  companion.visible=State.hero.companion.active
- var target=hero.position+Vector3(1,0,1.5);var moving=companion.position.distance_to(target)>.4
- companion.position=companion.position.lerp(target,minf(1,delta*4));Art.animate(companion,clock,moving)
+ var moving=follower.follow(companion,hero,walkable,delta)
+ Art.animate(companion,clock,moving)
  camera.update_view(hero.position+Vector3.UP*1.2,Vector3(sin(yaw)*cos(pitch)*8,-sin(pitch)*8+.3,cos(yaw)*cos(pitch)*8),delta)
  for i in mobs.size():
   var mob=mobs[i];mob.model.visible=not progress().rooms.has(str(mob.id)) if dungeon else Time.get_ticks_msec()>int(State.cleared_until.get(mob.id,0))

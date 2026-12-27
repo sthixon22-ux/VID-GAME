@@ -1,4 +1,5 @@
 extends Node3D
+var follower=CompanionFollow.new()
 var treasures:TreasureField
 # First playable expansion, preserving the demo's combat, equipment, and character systems.
 const RELIQUARY_GATE := Vector3(3, 0, -62)
@@ -95,13 +96,7 @@ func _build_marsh() -> void:
    for side in [-2.2,2.2]:Art.box(self,Vector3(center+side,.55,z),Vector3(.14,1.1,.14),Color("685d49"))
  for entry in [[Vector3(10,.17,-36),Vector3(8,.18,26)],[Vector3(-10,.17,-44),Vector3(8,.18,28)]]:
   Art.box(self,entry[0],entry[1],Color.WHITE).material_override=Art.surface(Color("9c8b69"),"wood",7)
- for x in [-16.0, 16.0]:
-  var water = Art.box(self, Vector3(x, -0.05, -34), Vector3(15, 0.09, 68), Color("4b777a"))
-  var surface = ShaderMaterial.new()
-  surface.shader = load("res://assets/shaders/water.gdshader")
-  surface.set_shader_parameter("deep_color",Color("173e3e"))
-  surface.set_shader_parameter("shallow_color",Color("50766a"))
-  water.material_override = surface
+ LandscapeEdge.mirefen(self)
  for i in range(65):
   var rng = RandomNumberGenerator.new()
   rng.seed = 4107 + i * 37
@@ -168,10 +163,8 @@ func _process(delta: float) -> void:
  State.remember_position(hero.position)
  Art.animate(hero, clock, direction.length() > 0)
  companion.visible = State.hero.companion.active
- var follow = hero.position + Vector3(1, 0, 1.4)
- var moving = companion.position.distance_to(follow) > 0.3
- companion.position = companion.position.lerp(follow, minf(1, delta * 4))
- Art.animate(companion, clock, moving)
+ var moving=follower.follow(companion,hero,walkable,delta)
+ Art.animate(companion,clock,moving)
  camera.update_view(hero.position + Vector3.UP * 1.2, Vector3(sin(yaw) * cos(pitch) * 8, -sin(pitch) * 8 + 0.3, cos(yaw) * cos(pitch) * 8), delta)
  for i in reeds.size():reeds[i].visible=not State.hero.campaign.reeds.has(i)
  for i in range(active_enemies.size()):
@@ -185,6 +178,7 @@ func _process(delta: float) -> void:
 
 func walkable(pos:Vector3)->bool:
  if absf(pos.x)>20 or pos.z< -67 or pos.z>13:return false
+ if not LandscapeEdge.gate_clear(pos,RETURN_GATE):return false
  if pos.z< -18 and absf(pos.x)>6 and not ((pos.x>0 and pos.x<15 and pos.z> -49 and pos.z< -23) or (pos.x<0 and pos.x> -15 and pos.z> -59 and pos.z< -30)):return false
  for house in [Vector3(-8,0,-5),Vector3(8,0,-5),Vector3(-8,0,-12),Vector3(8,0,-12)]:
   if absf(pos.x-house.x)<2.5 and absf(pos.z-house.z)<2.4:return false

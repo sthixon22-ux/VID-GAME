@@ -1,4 +1,5 @@
 extends Node3D
+var follower=CompanionFollow.new()
 const EXIT_POSITION=Vector3(0,0,2)
 const EXIT_RADIUS=3.25
 var treasures:TreasureField
@@ -189,9 +190,8 @@ func _process(delta):
   if direction.length()>0: hero.rotation.y=lerp_angle(hero.rotation.y,atan2(-direction.x,-direction.z),minf(1,delta*10))
  State.remember_position(hero.position)
  Art.animate(hero,clock,direction.length()>0)
- wolf.position=wolf.position.lerp(hero.position+Vector3(0.7,0,1),minf(1,delta*4))
  wolf.visible=State.hero.companion.active
- Art.animate(wolf,clock,direction.length()>0)
+ Art.animate(wolf,clock,follower.follow(wolf,hero,can_walk,delta))
  for i in range(enemies.size()):
   enemies[i].visible=not State.hero.journey.guards.has(i)
   Art.animate(enemies[i],clock,false)

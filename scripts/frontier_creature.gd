@@ -11,7 +11,7 @@ var orrery:Node3D
 func _init(value:String="SandDrake"):kind=value
 func _ready():
  var base={"SandDrake":"dragon","GlassSovereign":"dragon","Scarab":"bristleback","GlassWisp":"spirit_fox","CragHound":"dire_wolf","StormRoc":"griffin","ForgeSentinel":"golem","IronrootColossus":"golem","Thorncat":"dire_wolf","VenomIdol":"golem","CanopyWisp":"spirit_fox","FangKeeper":"dragon","Frostling":"spirit_fox","RimeHound":"dire_wolf","IceSentinel":"golem","FrostWarden":"golem","StormHarpy":"griffin","TideCrawler":"bristleback","LightningWisp":"spirit_fox","StormWarden":"griffin","MemoryEcho":"spirit_fox","VaultSentinel":"golem","GlyphWisp":"spirit_fox","MemoryKeeper":"golem","AshFiend":"spirit_fox","EmberHound":"dire_wolf","SlagConstruct":"golem","AshboundGeneral":"golem","OathEcho":"spirit_fox","MournHound":"dire_wolf","VowSentinel":"golem","OathboundSpecter":"spirit_fox","GateRaider":"spirit_fox","ObsidianHound":"dire_wolf","VoidWatcher":"golem","GateChampion":"golem","TetherGuard":"dire_wolf","GateEngine":"golem","AshHerald":"spirit_fox","SiegeSentinel":"golem"}.get(kind,"golem")
- native=CompanionActor.new("drake") if kind=="SandDrake" else CompanionVisual.build(base)
+ native=CompanionActor.new("drake",false) if kind=="SandDrake" else CompanionVisual.build(base,false)
  add_child(native)
  var big=kind in ["GlassSovereign","IronrootColossus","FangKeeper","FrostWarden","StormWarden","MemoryKeeper","AshboundGeneral","OathboundSpecter","GateChampion"]
  native.scale=Vector3.ONE*(2.0 if big else 1.0)

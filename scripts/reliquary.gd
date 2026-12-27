@@ -1,4 +1,5 @@
 extends Node3D
+var follower=CompanionFollow.new()
 var treasures:TreasureField
 # Dungeon 2: a small complete exploration loop with two water locks and a boss.
 const EXIT := Vector3(0, 0, 5)
@@ -152,10 +153,8 @@ func _process(delta: float) -> void:
  State.remember_position(hero.position)
  Art.animate(hero, elapsed, direction.length() > 0)
  companion.visible = State.hero.companion.active
- var follow = hero.position + Vector3(1, 0, 1.5)
- var moving = companion.position.distance_to(follow) > 0.4
- companion.position = companion.position.lerp(follow, minf(1, delta * 4))
- Art.animate(companion, elapsed, moving)
+ var moving=follower.follow(companion,hero,walkable,delta)
+ Art.animate(companion,elapsed,moving)
  camera.update_view(hero.position + Vector3.UP * 1.2, Vector3(sin(yaw) * cos(pitch) * 8, -sin(pitch) * 8 + 0.3, cos(yaw) * cos(pitch) * 8), delta)
  keeper.visible=not _campaign().reliquary_cleared
  Art.animate(keeper,elapsed,false)

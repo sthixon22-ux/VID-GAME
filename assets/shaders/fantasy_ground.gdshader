@@ -5,6 +5,7 @@ uniform sampler2D detail_normal : hint_normal, filter_linear_mipmap_anisotropic,
 uniform sampler2D stone_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 tint : source_color = vec4(0.43,0.53,0.31,1.0);
 uniform bool path = false;
+uniform bool ribbon = false;
 varying vec3 world_pos;
 varying vec3 local_pos;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -32,7 +33,7 @@ void fragment(){
   vec3 stones=texture(stone_color,world_pos.xz*.72).rgb;
   float gravel=smoothstep(.69,.87,noise(world_pos.xz*2.8));
   ground=mix(ground,stones*.78,gravel*.28);
-  ALPHA=smoothstep(.50,.39,length(local_pos.xz));
+  ALPHA=ribbon ? 1.0-smoothstep(.38,.5,abs(UV.x-.5)) : 1.0-smoothstep(.39,.50,length(local_pos.xz));
  }
  ALBEDO=ground;
  NORMAL_MAP=texture(detail_normal,uv).rgb;

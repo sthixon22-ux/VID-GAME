@@ -70,35 +70,7 @@ static func actor(kind: String, gear: Dictionary={}) -> Node3D:
  if kind=="Mossling": return mossling()
  return Node3D.new()
 static func tree(root:Node3D,pos:Vector3,size_:float=1.0):
- var tree_=Node3D.new()
- root.add_child(tree_)
- tree_.position=pos
- tree_.scale=Vector3.ONE*size_
- CameraObstacles.box(tree_,Vector3(0,2.5,0),Vector3(0.7,5,0.7))
- var trunk=shape(tree_,Vector3(0,2.3,0),Vector3(0.55,4.6,0.55),Color("685b48"),"cylinder")
- trunk.mesh.top_radius=0.32
- trunk.material_override=surface(Color("8e816a"),"wood",3)
- for i in range(5):
-  var angle=i*2.4
-  var branch=shape(tree_,Vector3(sin(angle)*0.5,3.4+i*.22,cos(angle)*0.5),Vector3(0.2,2.5,0.2),Color("625843"),"cylinder")
-  branch.rotation=Vector3(cos(angle)*.55,0,sin(angle)*.55)
-  branch.material_override=surface(Color("968970"),"wood",2)
- var cards=MultiMeshInstance3D.new()
- var multi=MultiMesh.new()
- multi.transform_format=MultiMesh.TRANSFORM_3D
- var quad=QuadMesh.new()
- quad.size=Vector2(2.6,2.1)
- multi.mesh=quad
- multi.instance_count=40
- var rng=RandomNumberGenerator.new()
- rng.seed=int(absf(pos.x*137+pos.z*331))+55
- for i in range(40):
-  var point=Vector3(rng.randf_range(-2,2),rng.randf_range(3.5,6.5),rng.randf_range(-2,2))
-  var angles=Vector3(rng.randf_range(-.9,.9),rng.randf_range(0,TAU),rng.randf_range(-.7,.7))
-  multi.set_instance_transform(i,Transform3D(Basis.from_euler(angles),point))
- cards.multimesh=multi
- cards.material_override=foliage()
- tree_.add_child(cards)
+ LandscapeFlora.tree(root,pos,size_)
 static func sign_(root: Node3D, pos: Vector3, text_: String) -> Label3D:
  var label=Label3D.new()
  root.add_child(label)
@@ -114,8 +86,8 @@ static func sign_(root: Node3D, pos: Vector3, text_: String) -> Label3D:
 static func environment_(root: Node3D):
  var light=DirectionalLight3D.new()
  light.rotation_degrees=Vector3(-48,-28,0)
- light.light_color=Color("fff0d4")
- light.light_energy=1.05
+ light.light_color=Color("fff4df")
+ light.light_energy=.92
  light.shadow_enabled=true
  root.add_child(light)
  var env=WorldEnvironment.new()
@@ -123,21 +95,21 @@ static func environment_(root: Node3D):
  env.environment.background_mode=Environment.BG_SKY
  var sky=Sky.new()
  var sky_material=ProceduralSkyMaterial.new()
- sky_material.sky_top_color=Color("649fb8")
- sky_material.sky_horizon_color=Color("d6e4c5")
+ sky_material.sky_top_color=Color("427ca9")
+ sky_material.sky_horizon_color=Color("d0e4e1")
  sky_material.ground_horizon_color=Color("d6e4c5")
  sky.sky_material=sky_material
  env.environment.sky=sky
  env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
  env.environment.ambient_light_color=Color("c3d5db")
- env.environment.ambient_light_energy=0.6
+ env.environment.ambient_light_energy=0.48
  env.environment.fog_enabled=true
  env.environment.fog_density=.0025
- env.environment.fog_light_color=Color("a2b9aa")
+ env.environment.fog_light_color=Color("97b6ad")
  env.environment.tonemap_mode=Environment.TONE_MAPPER_FILMIC
  env.environment.tonemap_exposure=1.0
  env.environment.adjustment_enabled=true
- env.environment.adjustment_saturation=0.85
+ env.environment.adjustment_saturation=1.07
  root.add_child(env)
  box(root,Vector3(0,-0.25,0),Vector3(240,0.4,240),Color("537a43")).material_override=surface(Color("d4d5b6"),"grass",95)
 
@@ -151,7 +123,7 @@ static func surface(color: Color, texture_: String, tiles: float=1.0) -> Materia
   ground.set_shader_parameter("detail_color",load("res://assets/textures/rpg/%s_albedo.png" % texture_))
   ground.set_shader_parameter("detail_normal",load("res://assets/textures/rpg/%s_normal.png" % texture_))
   ground.set_shader_parameter("stone_color",load("res://assets/vendor/quaternius_village/T_UnevenBrick_BaseColor.png"))
-  ground.set_shader_parameter("tint",Color("667e44")*color if texture_=="grass" else Color("a38d65")*color)
+  ground.set_shader_parameter("tint",Color("557640")*color if texture_=="grass" else Color("a38d65")*color)
   ground.set_shader_parameter("path",texture_=="dirt")
   materials[key]=ground
   return ground

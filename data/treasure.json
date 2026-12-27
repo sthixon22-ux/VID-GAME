@@ -880,5 +880,41 @@
     "potions": 3,
     "ether": 3,
     "equipment": ""
+  },
+  "willowbrook_old_mill": {
+    "region": "forest",
+    "position": [
+      -20,
+      0,
+      -7
+    ],
+    "gold": 25,
+    "potions": 1,
+    "ether": 0,
+    "equipment": ""
+  },
+  "sunmeadow_watch": {
+    "region": "forest",
+    "position": [
+      70,
+      0,
+      -73
+    ],
+    "gold": 40,
+    "potions": 1,
+    "ether": 1,
+    "equipment": ""
+  },
+  "reedcross_ferry_cache": {
+    "region": "mirefen",
+    "position": [
+      12,
+      0,
+      -37
+    ],
+    "gold": 50,
+    "potions": 1,
+    "ether": 1,
+    "equipment": ""
   }
 }

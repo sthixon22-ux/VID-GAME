@@ -1,4 +1,5 @@
 extends Node3D
+var follower=CompanionFollow.new()
 var hero:HeroVisual
 var companion:Node3D
 var camera:ExplorationCamera
@@ -103,9 +104,7 @@ func _process(delta:float):
  State.remember_position(hero.position)
  Art.animate(hero,elapsed,moving)
  companion.visible=State.hero.companion.active
- var follow=hero.position+Vector3(1,0,1)
- Art.animate(companion,elapsed,companion.position.distance_to(follow)>.3)
- companion.position=companion.position.lerp(follow,minf(1,delta*4))
+ Art.animate(companion,elapsed,follower.follow(companion,hero,walkable,delta))
  camera.update_view(hero.position+Vector3.UP*1.2,Vector3(sin(yaw)*7.5,-sin(pitch)*7.5+.3,cos(yaw)*cos(pitch)*7.5),delta)
  var prompt="[E] Leave" if hero.position.distance_to(Vector3(0,0,5))<2 else ("[E] Speak to innkeeper" if service=="inn" else "[E] Browse stock") if hero.position.distance_to(Vector3(0,0,-1))<2 else "Walk to the counter · [Tab] Inventory"
  hud.update_view(hero.position,title,prompt,message,delta)

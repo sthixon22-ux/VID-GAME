@@ -13,12 +13,12 @@ func _ready():
  add_child(body)
  match species:
   "ReedStalker":
-   native=CompanionVisual.build("dire_wolf")
+   native=CompanionVisual.build("dire_wolf",false)
    body.add_child(native)
    native.scale=Vector3(1.05,1.1,1.15)
    Art.shape(body,Vector3(0,1.1,0.2),Vector3(.25,.9,.25),Color("9da774"),"cone")
   "DrownedSentinel","ReliquaryKeeper":
-   native=CompanionVisual.build("golem")
+   native=CompanionVisual.build("golem",false)
    body.add_child(native)
    if species=="ReliquaryKeeper":native.scale=Vector3.ONE*1.6
    for x in [-.8,.8]:

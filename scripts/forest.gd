@@ -20,15 +20,8 @@ func build(root:Node3D):
  # Broad meadow and woodland floors, with winding dirt rather than bright disc paths.
  var plains=Art.box(root,Vector3(48,-0.12,-54),Vector3(62,0.2,53),Color("84905e"))
  plains.material_override=Art.surface(Color("aaa77c"),"grass",24)
- for index in range(ROUTE.size()-1):
-  var a:Vector3=ROUTE[index]
-  var b:Vector3=ROUTE[index+1]
-  for i in range(ceil(a.distance_to(b)*1.4)+1):
-   var point=a.lerp(b,float(i)/maxf(1,ceil(a.distance_to(b)*1.4)))
-   var path=Art.shape(root,point+Vector3(0,0.016,0),Vector3(3.1,0.025,3.1),Color("867855"),"cylinder")
-   path.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-   path.material_override=Art.surface(Color("b3a480"),"dirt",1.5)
- var water=Art.box(root,Vector3(18,0.04,-49),Vector3(3.0,0.06,62),Color("446b76"))
+ LandscapeEdge.trail(root,ROUTE,3.1,Art.surface(Color("b3a480"),"dirt",1.5))
+ var water=Art.box(root,Vector3(18,0.04,-32),Vector3(3.6,0.06,98),Color("446b76"))
  var water_material=ShaderMaterial.new()
  water_material.shader=load("res://assets/shaders/water.gdshader")
  water.material_override=water_material
@@ -104,7 +97,11 @@ func build(root:Node3D):
   if near_route(pos,4) or absf(pos.x-18)<3: continue
   if pos.distance_to(SHRINE)<8: continue
   var safe=true
-  for plant in herb_positions+CRYSTALS:
+  var reserved=herb_positions+CRYSTALS
+  for id in TreasureField.table:
+   var entry:Dictionary=TreasureField.table[id]
+   if entry.region=="forest":reserved.append(Vector3(entry.position[0],0,entry.position[2]))
+  for plant in reserved:
    if pos.distance_to(plant)<3.2: safe=false
   if not safe: continue
   Art.tree(root,pos,rng.randf_range(0.8,1.65))
@@ -142,8 +139,19 @@ func build(root:Node3D):
   material.roughness=1
   ridge.material_override=material
   root.add_child(ridge)
+ # Optional ruins clearly communicate exploration destinations.
+ for site in [[Vector3(-20,0,-7),Color("a69a80")],[Vector3(70,0,-73),Color("929c88")]]:
+  var p:Vector3=site[0]
+  for side in [-1,1]:
+   var marker=p+Vector3(side*1.7,0,-1.9)
+   Art.box(root,marker+Vector3(0,.7,0),Vector3(.65,1.4,.65),site[1])
+   obstacles.append(Vector3(marker.x,.48,marker.z))
+  Art.box(root,p+Vector3(0,.32,-2.2),Vector3(4,.64,.55),site[1])
+  for x in [-1.5,-.5,.5,1.5]:obstacles.append(Vector3(p.x+x,.33,p.z-2.2))
+ LandscapeEdge.woodland(root)
 func can_walk(pos:Vector3)->bool:
  if pos.x< -27 or pos.x>78 or pos.z< -81 or pos.z>17: return false
+ if not LandscapeEdge.gate_clear(pos,Vector3(0,0,13)):return false
  if pos.z> -31 and pos.x>18: return false
  if absf(pos.x-18)<1.8 and absf(pos.z+54)>1.4: return false
  for obstacle in obstacles:
