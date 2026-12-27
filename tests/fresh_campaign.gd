@@ -117,8 +117,9 @@ func fight()->bool:
  if not verify(battle.sim.outcome=="Victory","Earned battle victory: "+species):return false
  spend_earned_points()
  # Actual victory handler has already awarded progress and resources.
- if species=="warden":
-  battle.dialogue.show_id("boss_win",battle.return_to_adventure);dismiss(battle)
+ var victory_dialogue={"warden":"boss_win","reliquary_keeper":"marsh_boss_after","glass_sentinel":"sahir_boss_after","ironroot_colossus":"kharholt_boss_after"}
+ if victory_dialogue.has(species):
+  battle.dialogue.show_id(victory_dialogue[species],battle.return_to_adventure);dismiss(battle)
  else:battle.return_to_adventure()
  await settle()
  return true
@@ -180,10 +181,87 @@ func run_opening()->bool:
  area().leave();await settle()
  if not await meet(area(),Vector3(0,0,13)):return false
  return verify(area().scene_file_path=="res://scenes/mirefen.tscn","Opening flows into Reedcross")
+func rest_at(region:String)->bool:
+ var node=area()
+ var door=TownServices.DOORS[region][3]
+ if not await meet(node,door[0]):return false
+ var inside=area()
+ if not verify(inside.scene_file_path=="res://scenes/town_interior.tscn","Entered "+region+" inn"):return false
+ if not move_to(inside,Vector3(0,0,-1)):return false
+ inside.interact()
+ var before=int(State.hero.gold)
+ if not verify(before>=TownServices.inn_price(region),"Can afford regional rest"):return false
+ inside.rest()
+ if not verify(State.hero.hp==State.stats().max_hp and State.hero.mp==State.stats().max_mp and State.hero.gold==before-TownServices.inn_price(region),"Paid inn rest restores resources"):return false
+ inside.leave();await settle()
+ return true
+func run_mirefen()->bool:
+ var node=area()
+ if not verify(node.scene_file_path=="res://scenes/mirefen.tscn","Reedcross starts from opening save"):return false
+ if not await meet(node,node.ROYAL):return false
+ if not verify(State.hero.campaign.audience,"Met Aldren through his authored conversation"):return false
+ if not await buy_at("mirefen","armor",["Knight’s Harness","Sentinel Shield","Sunstone Pendant","Steel Helm","Steel Gauntlets"]):return false
+ if not await rest_at("mirefen"):return false
+ node=area()
+ if not await meet(node,node.IONA):return false
+ if not await meet(node,node.SELLA):return false
+ if not await meet(node,node.JORY):return false
+ # Visit each unique survey/medicine site and fight each of the five
+ # individual causeway encounters once (no repeat farming).
+ for point in node.SURVEYS:
+  if not await meet(node,point):return false
+ for point in node.REEDS:
+  if not await meet(node,point):return false
+ if not verify(State.hero.campaign.readings.size()==3 and State.hero.side_quests.silverreed==4,"Survey and medicine sites reached on foot"):return false
+ if not await meet(node,node.IONA):return false
+ if not verify(State.hero.campaign.sluice_key,"Iona gives legitimate sluice key"):return false
+ if not await meet(node,node.SELLA):return false
+ if not verify(State.hero.side_quests.claimed.has("silverreed"),"Medicine side quest paid"):return false
+ for i in 5:
+  node=area()
+  if not move_to(node,node.ENCOUNTER_POS[i]):return false
+  node._battle(i);await settle()
+  if not await fight():return false
+  # Use actual supplies, not artificial restoration.
+  if State.hero.hp<State.stats().max_hp*.6 and State.hero.potions>0:State.use_item("potion")
+  if State.hero.mp<10 and State.item_count("ether")>0:State.use_item("ether")
+ node=area()
+ if not await meet(node,node.JORY):return false
+ if not verify(State.hero.side_quests.claimed.has("causeway"),"Unique patrol enemies complete Jory's side quest without repeats"):return false
+ if not await rest_at("mirefen"):return false
+ node=area()
+ if not await meet(node,node.RELIQUARY_GATE):return false
+ node=area()
+ if not verify(node.scene_file_path=="res://scenes/reliquary.tscn","Entered Reliquary from Reedcross"):return false
+ if not await meet(node,node.WEST):return false
+ if not verify(State.hero.campaign.reliquary_west,"Drained west side through mechanism"):return false
+ if not await meet(node,node.CACHE):return false
+ if not await meet(node,node.EAST):return false
+ if not verify(State.hero.campaign.reliquary_east,"Diverted east through mechanism"):return false
+ # Normal sentinel battle on the way to the guardian.
+ if not move_to(node,node.SENTINEL):return false
+ node._sentinel_battle();await settle()
+ if not await fight():return false
+ node=area()
+ if not await meet(node,node.BOSS_GATE):return false
+ if not await fight():return false
+ if not verify(State.hero.campaign.reliquary_cleared,"Reliquary keeper genuinely defeated"):return false
+ node=area()
+ if not await meet(node,node.EXIT):return false
+ node=area()
+ if not await meet(node,node.IONA):return false
+ if not verify(State.hero.campaign.reported,"Reported the second chapter and earned reward"):return false
+ if not verify(State.save_game(),"Save after Mirefen completion"):return false
+ State.reset();State.load_game()
+ if not verify(State.hero.campaign.reported and State.hero.campaign.reliquary_cleared,"Reload retains all Mirefen progress"):return false
+ if not await meet(area(),Vector3(16,0,-16)):return false
+ return verify(area().scene_file_path=="res://scenes/sahir.tscn","Mirefen flows into Sahir")
 func run():
  Engine.time_scale=8
  UserSettings.set_option("minimal_animations",true)
  UserSettings.set_option("muted",true)
  var success=await run_opening()
  print("Fresh campaign opening: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," traced distance ",roundi(distance)," level ",State.hero.level," gold ",State.hero.gold)
+ if success:success=await run_mirefen()
+ print("Fresh campaign through Mirefen: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," traced distance ",roundi(distance)," level ",State.hero.level," gold ",State.hero.gold)
  get_tree().quit(0 if success and failures==0 else 1)
