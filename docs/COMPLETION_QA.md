@@ -1,0 +1,37 @@
+# Campaign completion & QA checkpoint
+
+Started 2026-12-26 (Arizona). Baseline is the Dec. 20 download, commit `2d2af737d8a527a89b1175968e94d606976cf388`, branch `feature/thematic-gear-and-companion-fields`. Work occurs only in `work/completion-and-qa`; keep main and the original download intact.
+
+## User directive and ground truth
+
+- Stabilize the current playable campaign before extending it. Real progression, balanced challenge without repetitive grinding, no reliance on the user to discover regressions.
+- Read and preserve the [Master Design Document](design/PROJECT_MYTHIC_V1.md), [Campaign Bible](design/CAMPAIGN_BIBLE.md), and [Full Game Implementation Plan](design/FULL_GAME_IMPLEMENTATION.md). Existing newer direct design decisions supersede old prototype proposals (12 class choices, two secondaries, primary-only mythics, shared points, 10 normal victories per species, companion rules, earlier story intact, visible gear).
+- Chapters 1–4 exist (Willowbrook, Mirefen, Sahir, Kharholt). Chapters 5–12 are not playable yet. Follow the distinct regional mechanics, story reveal in 8, encounter and political arc in 9–11, explicit allegiance and two full final destinations/bosses in 12. Do not conflate planning data with content.
+
+## Baseline verification (Linux Godot 4.8)
+
+Fresh import from the existing GitHub checkout succeeded. 19 existing suites exited 0:
+`run presentation reliability demo progression layout shop_flow adventure8 progression9 hero_quaternius class_skins companion_art campaign_expansion mirefen_chapter equipment_towns frontier frontier_balance theme_update ironroot_combat_stress` (2,736 total reported assertions from the suite summaries). Headless renderer emitted inherited null-material diagnostics; no failing baseline assertions. These tests include fixtures with boosted levels, equipment and even edited boss outcomes, so they are **not** an earned campaign playthrough. No visual/native Windows performance claim.
+
+## Pass 1 — Willowbrook
+
+Fixed a real multiclass equipment bug: the Hollow Warden automatically replaced the equipped weapon with Sunsteel Sword, even for incompatible three-caster heroes and dagger-focused builds, or on replay after choosing stronger gear. Every hero still receives the unique reward, but only a compatible sword wielder whose current sword is no stronger gets the automatic upgrade; other builds keep their chosen equipment. A 15-assertion regression suite includes a non-sword caster, dagger specialist, normal sword upgrade, later gear and save/load. Original run and demo suites also pass (67 and 160 assertions).
+
+New `tests/fresh_campaign.tscn` runs from the actual title/new-adventure screen through creation, town merchants, Mira, three guarded Moonleaf sites, sanctuary seals/puzzles, real normal battle against the Warden, first permanent bond, and the Reedcross exit. Collision paths are traced using the area's actual walkability and movement substeps. This is not a keyboard-timed visual playthrough: exploration is stepped programmatically and incidental contact encounters are suppressed while following the mandatory route; puzzle solutions are submitted through the existing state methods. No inflated levels, money, gear, or victory flags. 87 checks passed, six unique required encounters, 37 real battle rounds (~591 traced world units), reached Reedcross at level 3 with 473 gold; Warden took 20 rounds, four potion uses (one dropped), ended at 71 HP and 0 MP. This suggests the opening is feasible without grinding for the tested Paladin/Ranger/Druid build, but the boss length and class variety need further pacing checks.
+
+## Next, in this order
+
+1. Expand `fresh_campaign.gd` with natural-earned, connected Mirefen to Sahir to Kharholt playthroughs. Carry the actual hero, gear, gold, XP, consumables and companion forward. Include actual merchant spending and rest, puzzle gating, optional meaningful sidequests and normal boss fights; report per-region level, rounds, resources, and optional vs mandatory encounters. Do not use artificial levels, forced outcomes, or grant unavailable items to make the test pass.
+2. Add a caster and dagger-focused fresh route and test resource scarcity, all four regions, defeat/recovery, saved continuation and legal traversal. Address real failures; implement pacing changes only on evidence. The Warden taking 20 rounds is a candidate to test rather than blindly nerf.
+3. Render and visually inspect when a display-enabled runtime is available, and verify Windows export on appropriate hardware. Current environment has headless Godot 4.8 but no active display or Windows executable verification. Keep null-material diagnostics distinct from a gameplay crash.
+4. Once existing four regions pass the earned route and meaningful QA, implement Chapter 5 (Canopy Reach / Leafhaven / Temple of Verdant Fangs, living-vine paths) as the next full region, then subsequent chapters in sequence. Generalize current region code/data rather than cloning fragile hardcoded logic. Each region must have actual town, services, local quests, distinct encounters and dungeon, boss, save and onward travel before calling it playable.
+
+## Run
+
+```sh
+godot --headless --editor --path . --import --quit
+XDG_DATA_HOME=/tmp/verdant-fresh godot --headless --path . res://tests/fresh_campaign.tscn
+XDG_DATA_HOME=/tmp/verdant-warden godot --headless --path . res://tests/warden_reward.tscn
+```
+
+Use a fresh, separate test data directory for each invocation; tests create game saves. Godot 4.8 reimports tracked metadata; do not commit unrelated imported-file churn. The game's existing target is Godot 4.6+.

@@ -306,6 +306,16 @@ func compatible(item: String) -> bool:
  return true
 func owns(item: String) -> bool:
  return not hero.profile.economy or hero.inventory.has(equipment_data.get(item,{}).get("id",""))
+func award_warden_reward():
+ # The guardian's reward belongs to every build, but a staff, bow or
+ # dagger specialist must not lose the equipment they chose to fight with.
+ hero.journey.boss=true
+ grant_item("Sunsteel Sword")
+ if weapon_type()=="sword" and compatible("Sunsteel Sword"):
+  var current=equipment_data.get(hero.equipment.Weapon,{})
+  if int(current.get("attack",0))<=int(equipment_data["Sunsteel Sword"].attack):
+   equip("Weapon","Sunsteel Sword")
+
 func grant_item(item: String):
  var id: String=equipment_data.get(item,{}).get("id","")
  if not id.is_empty() and not hero.inventory.has(id): hero.inventory.append(id)

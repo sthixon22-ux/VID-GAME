@@ -209,9 +209,7 @@ func finish():
    State.hero.campaign.reliquary_cleared=true
    State.notice="The Sunken Reliquary is restored. An ancient treaty fragment points toward the desert."
   if sim.species=="warden":
-   State.hero.journey.boss=true
-   State.grant_item("Sunsteel Sword")
-   State.hero.equipment.Weapon="Sunsteel Sword"
+   State.award_warden_reward()
    Sound.theme_("woodland")
   Sound.cue("victory")
   var fall=UserSettings.tween(self)
