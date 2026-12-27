@@ -10,10 +10,10 @@ var clock=0.0
 var orrery:Node3D
 func _init(value:String="SandDrake"):kind=value
 func _ready():
- var base={"SandDrake":"dragon","GlassSovereign":"dragon","Scarab":"bristleback","GlassWisp":"spirit_fox","CragHound":"dire_wolf","StormRoc":"griffin","ForgeSentinel":"golem","IronrootColossus":"golem","Thorncat":"dire_wolf","VenomIdol":"golem","CanopyWisp":"spirit_fox","FangKeeper":"dragon","Frostling":"spirit_fox","RimeHound":"dire_wolf","IceSentinel":"golem","FrostWarden":"golem"}.get(kind,"golem")
+ var base={"SandDrake":"dragon","GlassSovereign":"dragon","Scarab":"bristleback","GlassWisp":"spirit_fox","CragHound":"dire_wolf","StormRoc":"griffin","ForgeSentinel":"golem","IronrootColossus":"golem","Thorncat":"dire_wolf","VenomIdol":"golem","CanopyWisp":"spirit_fox","FangKeeper":"dragon","Frostling":"spirit_fox","RimeHound":"dire_wolf","IceSentinel":"golem","FrostWarden":"golem","StormHarpy":"griffin","TideCrawler":"bristleback","LightningWisp":"spirit_fox","StormWarden":"griffin"}.get(kind,"golem")
  native=CompanionActor.new("drake") if kind=="SandDrake" else CompanionVisual.build(base)
  add_child(native)
- var big=kind in ["GlassSovereign","IronrootColossus","FangKeeper","FrostWarden"]
+ var big=kind in ["GlassSovereign","IronrootColossus","FangKeeper","FrostWarden","StormWarden"]
  native.scale=Vector3.ONE*(2.0 if big else 1.0)
  ornaments=Node3D.new();add_child(ornaments)
  if kind=="GlassSovereign":
@@ -61,6 +61,16 @@ func _ready():
     Art.shape(ornaments,Vector3(side*1.5,2.7,0),Vector3(.9,1.2,.8),Color("c8e4ec"),"cone")
    var core=Art.shape(ornaments,Vector3(0,2.7,-.9),Vector3(.75,.75,.3),Color("d6f6ff"))
    core.material_override=BattleMotion.effect_material(Color("bbebff"))
+ elif kind in ["StormHarpy","TideCrawler","LightningWisp","StormWarden"]:
+  var factor=1.8 if big else .8
+  for i in 6:
+   var blade=Art.shape(ornaments,Vector3(sin(i*1.7)*.65,1.2+i*.12,cos(i*1.7)*.65)*factor,Vector3(.22,.68,.22)*factor,Color("86b7cc"),"cone")
+   blade.rotation.z=sin(i)*.8
+   blade.material_override=Art.surface(Color("82b9cf"),"metal",1)
+  if big or kind=="LightningWisp":
+   var core=Art.shape(ornaments,Vector3(0,2.3 if big else 1.3,-.65),Vector3(.45,.65,.35)*factor,Color("b4e6fa"))
+   core.material_override=BattleMotion.effect_material(Color("a7ddff"))
+   var light=OmniLight3D.new();ornaments.add_child(light);light.position=core.position;light.light_color=Color("89caff");light.omni_range=5
  elif kind=="StormRoc":native.scale=Vector3.ONE*1.3
 func motion(moving:bool,sprint:bool=false):
  if native and native.has_method("motion"):native.motion(moving,sprint)

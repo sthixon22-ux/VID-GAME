@@ -1,7 +1,7 @@
 class_name CampaignCatalog
 extends RefCounted
 
-# Campaign registry: six playable regions; later records remain planning.
+# Campaign registry: seven playable regions; later records remain planning.
 const PATH := "res://data/campaign.json"
 const CLASSES := ["Warrior", "Barbarian", "Paladin", "Wizard", "Sorcerer", "Healer", "Ranger", "Rogue", "Assassin", "Monk", "Druid", "Necromancer"]
 
@@ -80,6 +80,34 @@ static func validate(data: Dictionary) -> Array[String]:
    errors.append("Unknown region starting town: " + region.id)
   if not dungeons.has(region.get("main_dungeon", "")):
    errors.append("Unknown region dungeon: " + region.id)
+ # Playable entries must name real, loaded content, not just plans.
+ var enemies:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/enemies.json"))
+ var dialogue:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue.json"))
+ var equipment:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/equipment.json"))
+ var shops:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/shops.json"))
+ for region in ExpeditionRules.regions:
+  var record:Dictionary=ExpeditionRules.regions[region]
+  if not regions.has(region):
+   errors.append("Authored region absent from campaign catalog: "+region);continue
+  var chapter:Dictionary=dungeons.get(regions[region].main_dungeon,{})
+  if not chapter.get("playable",false):errors.append("Authored region not marked playable: "+region)
+  if chapter.get("boss_id","")!=record.boss:errors.append("Guardian ID mismatch: "+region)
+  if not ResourceLoader.exists(ExpeditionRules.scene(region)) or not ResourceLoader.exists(ExpeditionRules.scene(record.dungeon)):errors.append("Missing region scene: "+region)
+  if not enemies.get(record.boss,{}).get("boss",false):errors.append("Missing real guardian: "+region)
+  if not equipment.has(record.boss_reward):errors.append("Missing guardian gear: "+region)
+  for encounter in record.mobs:
+   if not enemies.has(encounter[2]):errors.append("Missing wilderness enemy: "+str(encounter[2]))
+  for foe in record.dungeon_mobs:
+   if not enemies.has(foe):errors.append("Missing dungeon enemy: "+str(foe))
+  for suffix in ["_intro","_key","_after","_tablet_0","_tablet_1","_tablet_2","_boss_before","_boss_after"]:
+   if not dialogue.has(region+suffix):errors.append("Missing regional dialogue: "+region+suffix)
+  for service in ["weapons","armor","items"]:
+   var shop:Dictionary=shops.get(region+"_"+service,{})
+   if shop.is_empty():errors.append("Missing regional service: "+region+" "+service)
+   for item in shop.get("equipment",[]):
+    if not equipment.has(item):errors.append("Unknown shop equipment: "+str(item))
+  if not TownServices.DOORS.has(region):errors.append("Missing town entrances: "+region)
+  if not str(record.next).is_empty() and not ExpeditionRules.regions.has(record.next):errors.append("Route points to unauthored region: "+region)
  return errors
 
 static func dungeon(id: String) -> Dictionary:

@@ -83,12 +83,12 @@
       "id": "galecrest",
       "name": "Galecrest Coast",
       "biome": "coastal_cliffs",
-      "minimum_level": 47,
-      "maximum_level": 55,
+      "minimum_level": 25,
+      "maximum_level": 31,
       "main_dungeon": "dungeon_7",
       "unlocked_after": "dungeon_6",
       "starting_town": "galecrest_port",
-      "implementation": "planning"
+      "implementation": "playable_alpha"
     },
     {
       "id": "underdeep",
@@ -246,12 +246,12 @@
       "name": "Stormwatch Spire",
       "region_id": "galecrest",
       "number": 7,
-      "level_min": 47,
-      "level_max": 55,
+      "level_min": 25,
+      "level_max": 31,
       "central_mechanic": "wind_bridges",
       "boss_id": "tempest_sentinel",
-      "playable": false,
-      "existing_scene": null,
+      "playable": true,
+      "existing_scene": "res://scenes/stormwatch.tscn",
       "requires": [
         "dungeon_6"
       ],
@@ -510,7 +510,7 @@
         ]
       },
       "notes": "Sailmakers and storm warders",
-      "playable": false
+      "playable": true
     },
     {
       "id": "vesper_archive",

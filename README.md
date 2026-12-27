@@ -1,8 +1,8 @@
 # Verdant Oath — The Bell Beneath the Woods
 
-**Six-region campaign alpha · Godot 4.6+ · GDScript · Original art and credited CC0 assets**
+**Seven-region campaign alpha · Godot 4.6+ · GDScript · Original art and credited CC0 assets**
 
-A fully turn-based 3D RPG with six playable regions: Willowbrook, Mirefen, Sahir, Kharholt, Canopy Reach and Nivehold. Create a three-class hero, prepare in town, explore branching wilderness paths, recover hidden treasure, solve dungeon mechanisms and confront the guardians behind an altered covenant. The original 15–20 minute opening is now part of a larger alpha; the expanded campaign has not been timed in a human playtest.
+A fully turn-based 3D RPG with seven playable regions: Willowbrook, Mirefen, Sahir, Kharholt, Canopy Reach, Nivehold and Galecrest. Create a three-class hero, prepare in town, explore branching wilderness paths, recover hidden treasure, solve dungeon mechanisms and confront the guardians behind an altered covenant. The original 15–20 minute opening is now part of a larger alpha; the expanded campaign has not been timed in a human playtest.
 
 ![Updated exploration HUD and Willowbrook](docs/screenshots/0_9_town.png)
 
@@ -18,7 +18,7 @@ Dialogue uses rendered portraits of the actual speaker and your chosen hero. Tru
 
 [Changes, previews, balance and crash investigation](docs/THEMATIC_UPDATE.md)
 
-## Six playable regions and distinct skill effects
+## Seven playable regions and distinct skill effects
 
 Continue your existing adventure. After restoring the Reliquary, report to Iona, then use **E at the Sahir caravan-road sign east of Reedcross’s square**. In Qasira, meet Safiya and investigate the three marked sites. Restoring the Emberglass guardian opens the northeastern Kharholt Pass. Both new towns have enterable shops and paid inns.
 
@@ -40,7 +40,11 @@ After restoring Vorr in Ironroot Bastion, follow the east trail to Leafhaven. Sp
 
 From Leafhaven take the northern road toward Snowmere. Read the frozen expedition records and consult Archivist Eydis. In the Frostbound Citadel, warm your hands at shelter braziers, defeat chamber protectors and spend that warmth to thaw each switch. The three ice portcullises physically block passage until thawed. Skadi's preserved journal points to Galecrest and the sealed history of the crossings.
 
-Chapters 1–6 are playable. Campaign records for regions 7–12 remain planning content. See [completion QA](docs/COMPLETION_QA.md) for test evidence and limitations.
+## Chapter 7 — Galecrest Coast
+
+Follow the coastal route from Snowmere and inspect Galecrest's three signal beacons. Stormwatch Spire has an asymmetric tower route, with three physical wind bridges and grounding rods. Align each bridge according to the recorded signals, then ground it to make the deck safe. Defending Thalor's charged strike exposes his armor. The sea-gate warning leads toward the Vesper Archive in Underdeep.
+
+Chapters 1–7 are playable. Campaign records for regions 8–12 remain planning content. See [completion QA](docs/COMPLETION_QA.md) for test evidence and limitations.
 
 ## Equipment, materials and enterable towns
 

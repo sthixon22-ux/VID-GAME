@@ -336,7 +336,7 @@
     "rock": "687e89",
     "quest_npc": "Archivist Eydis",
     "npc_class": "Wizard",
-    "next": "",
+    "next": "galecrest",
     "prior": "canopy",
     "dungeon": "frostbound",
     "boss": "frost_warden",
@@ -426,7 +426,7 @@
     "inscription": "Frozen expedition record",
     "back_label": "Leafhaven",
     "onward_label": "Galecrest road",
-    "goal_cleared": "Frozen records recovered · rest in Snowmere",
+    "goal_cleared": "Frozen records recovered · the coastal road is open",
     "dungeon_color": "8aa1b1",
     "mechanic": "heat",
     "dungeon_mobs": [
@@ -438,5 +438,161 @@
     ],
     "boss_speaker": "Skadi",
     "side_sex": "Male"
+  },
+  "galecrest": {
+    "name": "Galecrest Coast",
+    "town": "Galecrest Port",
+    "color": "678994",
+    "rock": "536b79",
+    "quest_npc": "Lighthouse Keeper Maren",
+    "npc_class": "Ranger",
+    "next": "",
+    "prior": "nivehold",
+    "dungeon": "stormwatch",
+    "boss": "tempest_sentinel",
+    "boss_id": 7300,
+    "title": "Stormwatch Spire",
+    "objective": "Inspect three storm beacons and return to Maren.",
+    "locations": [
+      [
+        -30,
+        -10,
+        "North breakwater"
+      ],
+      [
+        29,
+        -24,
+        "Wreck of the Dawnsail"
+      ],
+      [
+        -22,
+        -39,
+        "Old signal tower"
+      ],
+      [
+        23,
+        -43,
+        "Windward cliffs"
+      ]
+    ],
+    "targets": [
+      [
+        -30,
+        -10
+      ],
+      [
+        29,
+        -24
+      ],
+      [
+        -22,
+        -39
+      ]
+    ],
+    "mobs": [
+      [
+        20,
+        2,
+        "storm_harpy"
+      ],
+      [
+        -26,
+        -6,
+        "tide_crawler"
+      ],
+      [
+        18,
+        -24,
+        "lightning_wisp"
+      ],
+      [
+        -13,
+        -31,
+        "storm_harpy"
+      ],
+      [
+        4,
+        -40,
+        "tide_crawler"
+      ],
+      [
+        33,
+        6,
+        "storm_harpy"
+      ]
+    ],
+    "reward_gold": 640,
+    "reward_xp": 1080,
+    "number": 7,
+    "boss_model": "StormWarden",
+    "boss_speaker": "Thalor",
+    "boss_title": "THALOR · THE LIGHTNING SENTINEL",
+    "boss_reward": "Tempest Seal",
+    "npc_sex": "Female",
+    "side_npc": "Harbormaster Finn",
+    "side_sex": "Male",
+    "side_species": "storm_harpy",
+    "side_count": 3,
+    "side_gold": 430,
+    "side_xp": 690,
+    "inscription": "Storm beacon",
+    "back_label": "Snowmere",
+    "onward_label": "Underdeep route",
+    "goal_cleared": "Sea-gate warning received · rest at Galecrest",
+    "dungeon_color": "4e7484",
+    "mechanic": "wind",
+    "dungeon_mobs": [
+      "storm_harpy",
+      "tide_crawler",
+      "lightning_wisp",
+      "storm_harpy",
+      "tide_crawler"
+    ],
+    "mechanisms": [
+      [
+        18,
+        0
+      ],
+      [
+        -18,
+        -18
+      ],
+      [
+        18,
+        -36
+      ]
+    ],
+    "room_homes": [
+      [
+        12,
+        0
+      ],
+      [
+        -12,
+        -18
+      ],
+      [
+        18,
+        -30
+      ],
+      [
+        0,
+        -16
+      ],
+      [
+        22,
+        -40
+      ]
+    ],
+    "wind_targets": [
+      1,
+      2,
+      0
+    ],
+    "wind_clues": [
+      "Align the first bridge to the east beacon.",
+      "Align the second bridge toward the southern sea.",
+      "Align the final bridge toward the northern lighthouse."
+    ]
   }
 }

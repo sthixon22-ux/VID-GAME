@@ -366,6 +366,9 @@ func run_frontier(region:String)->bool:
   var weapon={"sword":"Snowfire Saber","dagger":"Frostline Daggers","caster":"Winterglass Staff"}[build]
   if not await buy_at(region,"weapons",[weapon]):return false
   if build!="caster" and not await buy_at(region,"armor",["Hearthwoven Coat"]):return false
+ elif region=="galecrest":
+  if not verify(State.equip("Accessory","Emberglass Locket"),"Equip earned warm locket"):return false
+  if build!="caster" and not await buy_at(region,"armor",["Stormcloak"]):return false
  else:
   # Keep the last sword and armor; change the accessory only to an earned item.
   if not verify(State.equip("Accessory","Prismheart Pendant"),"Equip reward earned from Sahir"):return false
@@ -399,7 +402,18 @@ func finish_frontier_dungeon(region:String)->bool:
  var node=area()
  if not verify(node.dungeon and node.region_id==region,"Entered story dungeon from actual door"):return false
  if not verify(not ExpeditionRules.can_open(State.hero,region),"Guardian locked before puzzles"):return false
- if region=="nivehold":
+ if region=="galecrest":
+  for i in 3:
+   var bridge=area().wind_bridges[i]
+   var pos=Vector3(bridge.cells[0].x*2,0,bridge.cells[0].y*2)
+   if not verify(not area().walkable(pos),"Ungrounded storm bridge blocks route"):return false
+   if not await frontier_encounter(i):return false
+   if int(area().info.wind_targets[i])>0:
+    if not await activate_mechanism(i,int(area().info.wind_targets[i]),"Rotate wind bridge"):return false
+   if not await activate_mechanism(i,1,"Ground lightning rod"):return false
+   if not verify(area().walkable(pos) and ExpeditionRules.progress(State.hero).wind_rods.has(region+str(i)),"Grounded bridge becomes traversable"):return false
+   if not await open_vault(i):return false
+ elif region=="nivehold":
   for i in 3:
    var gate=area().ice_gates[i]
    var pos=Vector3(gate.cells[0].x*2,0,gate.cells[0].y*2)
@@ -518,12 +532,16 @@ func run():
  print("Fresh campaign through Sahir: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," traced distance ",roundi(distance)," level ",State.hero.level," gold ",State.hero.gold)
  if success:success=await run_frontier("kharholt")
  print("Fresh campaign through Kharholt: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," traced distance ",roundi(distance)," level ",State.hero.level," gold ",State.hero.gold)
- if success and ("--through-canopy" in OS.get_cmdline_user_args() or "--through-nivehold" in OS.get_cmdline_user_args()):
+ if success and ("--through-canopy" in OS.get_cmdline_user_args() or "--through-nivehold" in OS.get_cmdline_user_args() or "--through-galecrest" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("canopy")
   print("Fresh campaign through Canopy: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
- if success and "--through-nivehold" in OS.get_cmdline_user_args():
+ if success and ("--through-nivehold" in OS.get_cmdline_user_args() or "--through-galecrest" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("nivehold")
   print("Fresh campaign through Nivehold: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
+ if success and "--through-galecrest" in OS.get_cmdline_user_args():
+  success=await meet(area(),area().ONWARD)
+  if success:success=await run_frontier("galecrest")
+  print("Fresh campaign through Galecrest: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
  get_tree().quit(0 if success and failures==0 else 1)

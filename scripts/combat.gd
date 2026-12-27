@@ -202,6 +202,10 @@ func enemy_turn():
   var restored=mini(6,int(enemy.hp)-enemy_hp)
   enemy_hp+=restored
   emit("Goblin","Goblin",-restored,"Siphoned vitality")
+ if heavy and guarding and enemy.has("grounded_defense"):
+  sunder=int(enemy.grounded_defense)
+  sunder_rounds=3
+  emit("Goblin","Goblin",0,"Grounded charge · armor exposed")
  if enemy.has("cold_drain") and not guarding and turns%2==0:
   var drained=mini(int(h.mp),int(enemy.cold_drain))
   if drained>0:

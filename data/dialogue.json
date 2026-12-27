@@ -730,5 +730,101 @@
       "Archivist Eydis",
       "Take the coastal road once it clears. Let neither crown tell you what those pages must mean."
     ]
+  ],
+  "galecrest_intro": [
+    [
+      "Lighthouse Keeper Maren",
+      "Our ships are anchored. The lightning keeps striking the old beacons, not the masts."
+    ],
+    [
+      "Hero",
+      "Skadi sent me. Seren’s journal mentions a warning carried to the coast."
+    ],
+    [
+      "Lighthouse Keeper Maren",
+      "Check the breakwater beacon, the wreck and the signal tower. If the old warning is still there, the spire will tell us what it means."
+    ]
+  ],
+  "galecrest_tablet_0": [
+    [
+      "Hero",
+      "A beacon plate has two names for the same crossing: a human harbor and a demonic sanctuary. A red mark warns of rising pressure."
+    ]
+  ],
+  "galecrest_tablet_1": [
+    [
+      "Hero",
+      "The captain’s log records that the royal fleet ordered all civilian voyages suspended. A rescue ship from the other coast was turned away."
+    ]
+  ],
+  "galecrest_tablet_2": [
+    [
+      "Hero",
+      "The signal tower clicks three instructions: east beacon, southern sea, northern lighthouse. Beyond them a buried gate hums."
+    ]
+  ],
+  "galecrest_key": [
+    [
+      "Lighthouse Keeper Maren",
+      "Turn each wind bridge to face the correct signal, then ground the lightning rod. An ungrounded bridge cannot carry you safely."
+    ],
+    [
+      "Hero",
+      "And the guardians?"
+    ],
+    [
+      "Lighthouse Keeper Maren",
+      "They will defend the mechanisms even from us. Calm them, align the bridges, and read the warning in the central tower."
+    ]
+  ],
+  "galecrest_boss_before": [
+    [
+      "Thalor",
+      "A storm that never leaves is not weather. The old crossings are waking underneath us."
+    ],
+    [
+      "Hero",
+      "Then show me what the beacons are warning about."
+    ],
+    [
+      "Thalor",
+      "Ground the storm. Do not command it. I will see whether you know the difference."
+    ]
+  ],
+  "galecrest_boss_after": [
+    [
+      "Thalor",
+      "The sea-gate sounds the same note as the Bell of Willowbrook. Someone has begun reopening the network."
+    ],
+    [
+      "Hero",
+      "Can we stop it?"
+    ],
+    [
+      "Thalor",
+      "Not by closing every crossing again. The central registry is beneath the Vesper Archive in Underdeep. Find the witness seal before the remaining gates awaken."
+    ],
+    [
+      "Hero",
+      "What will it show me?"
+    ],
+    [
+      "Thalor",
+      "What the crowns tried to forget."
+    ]
+  ],
+  "galecrest_after": [
+    [
+      "Lighthouse Keeper Maren",
+      "The beacons are finally steady. We can send the rescue boats."
+    ],
+    [
+      "Hero",
+      "The gate registry lies under the Vesper Archive."
+    ],
+    [
+      "Lighthouse Keeper Maren",
+      "The archive road descends from Windward Cliffs. Do not let either court convince you that only their records are true."
+    ]
   ]
 }
