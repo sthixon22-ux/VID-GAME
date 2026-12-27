@@ -122,9 +122,9 @@
   "emberglass_vault_0": {
     "region": "emberglass",
     "position": [
-      -18,
+      -21,
       0,
-      0
+      -4
     ],
     "gold": 100,
     "potions": 2,
@@ -134,9 +134,9 @@
   "emberglass_vault_1": {
     "region": "emberglass",
     "position": [
-      18,
+      21,
       0,
-      -18
+      -22
     ],
     "gold": 100,
     "potions": 2,
@@ -146,9 +146,9 @@
   "emberglass_vault_2": {
     "region": "emberglass",
     "position": [
-      -18,
+      -21,
       0,
-      -36
+      -40
     ],
     "gold": 100,
     "potions": 2,
@@ -194,9 +194,9 @@
   "ironroot_vault_0": {
     "region": "ironroot",
     "position": [
-      -18,
+      -21,
       0,
-      0
+      -4
     ],
     "gold": 180,
     "potions": 2,
@@ -206,9 +206,9 @@
   "ironroot_vault_1": {
     "region": "ironroot",
     "position": [
-      18,
+      21,
       0,
-      -18
+      -22
     ],
     "gold": 180,
     "potions": 2,
@@ -218,9 +218,9 @@
   "ironroot_vault_2": {
     "region": "ironroot",
     "position": [
-      -18,
+      -21,
       0,
-      -36
+      -40
     ],
     "gold": 180,
     "potions": 2,

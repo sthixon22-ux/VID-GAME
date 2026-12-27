@@ -22,6 +22,7 @@ var treasures:TreasureField
 var mobs:Array=[]
 var points:Array=[]
 var cells:Dictionary={}
+var rock_footprints:Array=[]
 var boss:Node3D
 var gate:Node3D
 var mechanism_models:Array=[]
@@ -89,6 +90,18 @@ func terrain(color_:Color)->ShaderMaterial:
  material.set_shader_parameter("normal_detail",load("res://assets/textures/rpg/"+type_+"_normal.png"))
  material.set_shader_parameter("tint",color_)
  return material
+func reserved_terrain_points()->Array:
+ # Keep procedural scenery out of all authored interactions and arrivals.
+ # Stable seed and keep-out checks make a saved route reproducible.
+ var reserved:Array=[GUIDE,BACK,TOMB,ONWARD,ONWARD+Vector3(0,0,3)]
+ reserved.append_array(targets())
+ for location in info.locations:reserved.append(Vector3(location[0],0,location[1]))
+ for encounter in info.mobs:reserved.append(Vector3(encounter[0],0,encounter[1]))
+ for id in TreasureField.table:
+  var entry:Dictionary=TreasureField.table[id]
+  if entry.region==region_id:reserved.append(Vector3(entry.position[0],0,entry.position[2]))
+ for waypoint in TravelRules.waypoints(State.hero):reserved.append(waypoint[1])
+ return reserved
 func build_region():
  Art.box(self,Vector3(0,-.18,-19),Vector3(240,.3,240),Color.WHITE).material_override=terrain(Color(info.color))
  # A central road branches east and west into explorable loops rather than a narrow causeway.
@@ -98,13 +111,16 @@ func build_region():
  TownServices.signs(self,region_id)
  MarshArt.npc(self,GUIDE,info.quest_npc,info.npc_class,"Female" if region_id=="sahir" else "Male")
  MarshArt.npc(self,Vector3(4,0,-8),"Scout Laleh" if region_id=="sahir" else "Miner Tova","Ranger","Female")
+ var reserved=reserved_terrain_points()
  for i in 52:
   var rng=RandomNumberGenerator.new();rng.seed=1330+i*31+(500 if region_id=="kharholt" else 0)
   var p=Vector3(rng.randf_range(-43,43),0,rng.randf_range(-62,22))
-  if absf(p.x)<13 or targets().any(func(t):return t.distance_to(p)<5):continue
+  if absf(p.x)<13 or reserved.any(func(t):return t.distance_to(p)<5):continue
   var size_=Vector3(rng.randf_range(2,5),rng.randf_range(2,6),rng.randf_range(2,5))
   var rock=Art.shape(self,p+Vector3(0,size_.y*.4,0),size_,Color(info.rock))
   rock.material_override=Art.surface(Color(info.rock),"stone",3)
+  rock_footprints.append({"center":p,"radius":Vector2(size_.x*.5+.35,size_.z*.5+.35)})
+  CameraObstacles.box(self,rock.position,size_*.8)
   if region_id=="kharholt" and i%3==0:Art.tree(self,p,1.0)
  for location in info.locations:
   var point=Vector3(location[0],0,location[1])
@@ -191,6 +207,9 @@ func walkable(p:Vector3)->bool:
  if absf(p.x)>43 or p.z< -65 or p.z>25:return false
  for h in [Vector3(-8,0,5),Vector3(8,0,5),Vector3(-8,0,-3),Vector3(8,0,-3)]:
   if absf(p.x-h.x)<2.5 and absf(p.z-h.z)<2.4:return false
+ for footprint in rock_footprints:
+  var offset=Vector2(p.x-footprint.center.x,p.z-footprint.center.z)/footprint.radius
+  if offset.length_squared()<1.0:return false
  return true
 func _process(delta):
  clock+=delta;grace=maxf(0,grace-delta)

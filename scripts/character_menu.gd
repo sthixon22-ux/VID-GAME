@@ -343,8 +343,8 @@ func build_companions():
    show_page("companions"))
   UI.button(left,"Cancel choice",func(): pending_companion=""; show_page("companions"))
  if not State.hero.companion.owned.is_empty() and State.hero.journey.finished:
-  paragraph(left,"THE BELL BENEATH THE WOODS\nAdventure complete. Your permanent companion is ready for the next road.")
-  UI.button(left,"Explore the postgame",leave)
+  paragraph(left,"THE BELL BENEATH THE WOODS\nWillowbrook quest complete. Your permanent companion is ready for the road to Reedcross.")
+  UI.button(left,"Continue adventure",leave)
   UI.button(left,"Save & return to title",func():
    State.save_game()
    get_tree().change_scene_to_file("res://scenes/title.tscn"))
@@ -363,7 +363,7 @@ func build_companions():
  companion_preview(right,preview_id)
  var record=State.companion_record()
  if not record.is_empty():
-  UI.label(right,"%s · Level %s · XP %s/%s · HP %s/%s · %s bond points" % [State.companion_name(),record.level,record.xp,int(record.level)*60,record.hp,State.companion_max_hp(),record.points])
+  UI.label(right,"%s · Level %s · XP %s/%s · HP %s/%s · %s bond points" % [State.companion_name(),record.level,record.xp,CompanionRules.threshold(int(record.level)),record.hp,State.companion_max_hp(),record.points])
   UI.button(right,"Open companion skill tree · %s bond points" % record.points,func():
    companion_tree_id=State.hero.companion.current
    show_page("companion_tree"))

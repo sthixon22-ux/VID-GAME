@@ -77,7 +77,7 @@ func _ready():
  menu.get_parent().get_parent().visible=false
  completion=UI.panel(self,Vector2(340,200),Vector2(600,340))
  UI.label(completion,"THE BELL BENEATH THE WOODS
-Adventure complete
+Willowbrook quest complete
 
 You restored the guardian and brought light to Willowbrook.
 

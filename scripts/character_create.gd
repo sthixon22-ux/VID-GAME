@@ -28,7 +28,7 @@ func _ready():
  camera.current=true
  var menu=UI.panel(self,Vector2(36,25),Vector2(660,595))
  UI.label(menu,"CREATE YOUR HERO").add_theme_font_size_override("font_size",30)
- UI.label(menu,"The Bell Beneath the Woods · a complete short adventure")
+ UI.label(menu,"The Bell Beneath the Woods · begin your journey")
  UI.label(menu,"Name")
  name_field=LineEdit.new()
  name_field.max_length=20
