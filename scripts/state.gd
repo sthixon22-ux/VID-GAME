@@ -304,7 +304,7 @@ func can_change_class() -> bool:
  # Keep the chosen build fixed throughout the narrative. In postgame,
  # Vesper's archive inn is the designated safe place for reassignment.
  var visit:Dictionary=hero.get("town_visit",{})
- return ExpeditionRules.progress(hero).postgame and hero.journey.region=="interior" and visit.get("region","")=="underdeep" and visit.get("service","")=="inn"
+ return hero.journey.region=="interior" and visit.get("region","")=="underdeep" and visit.get("service","")=="inn" and bool(hero.get("campaign",{}).get("expedition",{}).get("postgame",false))
 func compatible(item: String) -> bool:
  var entry: Dictionary=equipment_data.get(item,{})
  if entry.is_empty(): return false

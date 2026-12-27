@@ -22,8 +22,8 @@ func _process_modification():
   var leg=rig.find_bone(side+"UpperLeg")
   var root=rig.get_bone_global_pose(leg).origin
   var winged=mount_type in ["griffin","dragon"]
-  var knee=root+Vector3(sign_*(.30 if winged else .26),-.17,-.12 if winged else .24)
-  var ankle=root+Vector3(sign_*.34,-.45,-.16 if winged else .09)
+  var knee=root+Vector3(sign_*(.20 if winged else .26),-.25 if winged else -.17,-.10 if winged else .24)
+  var ankle=root+Vector3(sign_*(.27 if winged else .34),-.61 if winged else -.45,-.06 if winged else .09)
   leg_pose(rig,side,knee,ankle)
   # Hands rest on the front saddle roll, with elbows bent naturally.
   var shoulder=rig.get_bone_global_pose(rig.find_bone(side+"UpperArm")).origin
