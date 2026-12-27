@@ -7,6 +7,7 @@ var hero:HeroVisual
 var riding_pose=false
 var seat=Vector3.ZERO
 var hip_error=0.
+var mount_type=""
 func _process_modification():
  if not riding_pose or not is_instance_valid(hero):return
  var rig=get_skeleton()
@@ -20,12 +21,13 @@ func _process_modification():
   var sign_=1. if side=="Left" else -1.
   var leg=rig.find_bone(side+"UpperLeg")
   var root=rig.get_bone_global_pose(leg).origin
-  var knee=root+Vector3(sign_*.26,-.17,.24)
-  var ankle=root+Vector3(sign_*.32,-.45,.09)
+  var winged=mount_type in ["griffin","dragon"]
+  var knee=root+Vector3(sign_*(.30 if winged else .26),-.17,-.12 if winged else .24)
+  var ankle=root+Vector3(sign_*.34,-.45,-.16 if winged else .09)
   leg_pose(rig,side,knee,ankle)
   # Hands rest on the front saddle roll, with elbows bent naturally.
   var shoulder=rig.get_bone_global_pose(rig.find_bone(side+"UpperArm")).origin
-  var hand=shoulder+Vector3(sign_*.04,-.30,.33)
+  var hand=shoulder+Vector3(sign_*.04,-.30,.20 if winged else .33)
   hero.pose_modifier.arm(rig,side,hand,Basis(Vector3.RIGHT,-.50)*Basis(Vector3.FORWARD,sign_*.18))
 func leg_pose(rig:Skeleton3D,side:String,knee_hint:Vector3,target:Vector3):
  var a=rig.find_bone(side+"UpperLeg");var b=rig.find_bone(side+"LowerLeg");var c=rig.find_bone(side+"Foot")

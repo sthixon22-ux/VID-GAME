@@ -181,7 +181,7 @@
     "gold": 150,
     "potions": 2,
     "ether": 1,
-    "equipment": "Ironroot Signet",
+    "equipment": "Orebound Brooch",
     "label": "Abandoned miner’s hoard"
   },
   "kharholt_wild_2": {
@@ -292,7 +292,7 @@
     "gold": 160,
     "potions": 2,
     "ether": 1,
-    "equipment": "Rootheart Amulet",
+    "equipment": "Orchid Lens",
     "label": "Overgrown embassy cache"
   },
   "canopy_wild_2": {
@@ -367,7 +367,7 @@
     "gold": 190,
     "potions": 2,
     "ether": 1,
-    "equipment": "Pilgrim Ring",
+    "equipment": "Snowglass Pin",
     "label": "Glacier survey chest"
   },
   "nivehold_wild_2": {
@@ -442,7 +442,7 @@
     "gold": 215,
     "potions": 2,
     "ether": 1,
-    "equipment": "Tempest Seal",
+    "equipment": "Dawnsail Token",
     "label": "Dawnsail’s lost cargo"
   },
   "galecrest_wild_2": {
@@ -517,7 +517,7 @@
     "gold": 245,
     "potions": 2,
     "ether": 1,
-    "equipment": "Covenant Sigil",
+    "equipment": "Scribe’s Keepsake",
     "label": "Wardkeeper’s secret ledger"
   },
   "underdeep_wild_2": {
@@ -592,7 +592,7 @@
     "gold": 290,
     "potions": 2,
     "ether": 2,
-    "equipment": "Emberglass Locket",
+    "equipment": "Cinder Lantern Charm",
     "label": "Cooling station cache"
   },
   "cinderfall_wild_2": {
@@ -667,7 +667,7 @@
     "gold": 340,
     "potions": 2,
     "ether": 2,
-    "equipment": "Serens Ward",
+    "equipment": "Refuge Bell",
     "label": "Keeper’s forgotten chest"
   },
   "mournglen_wild_2": {

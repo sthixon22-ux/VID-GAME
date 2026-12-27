@@ -34,7 +34,7 @@ static func palette(e:Dictionary)->Dictionary:
   "tiger":main=Color("ad7644");edge=Color("f3dfb2");accent=Color("473b36")
  if id.begins_with("oathforged"):
   main=main.darkened(.18);edge=edge.lightened(.12);accent=Color("f2ce83");tier=4
- return {"id":id,"family":str(e.weapon_type),"theme":theme,"tier":tier,"variant":abs(hash(id))%5,"main":main,"edge":edge,"accent":accent,"grip":grip,
+ return {"id":id,"family":str(e.get("weapon_type","accessory")),"theme":theme,"tier":tier,"variant":abs(hash(id))%5,"main":main,"edge":edge,"accent":accent,"grip":grip,
  "metal":paint(main,.68,.36),"bright":paint(edge,.67,.26),"trim":paint(accent,.56,.40),
  "dark":paint(grip.darkened(.15),.08,.78),"leather":paint(grip,.04,.84),"crystal":paint(accent,.35,.24,.22 if not theme.is_empty() else 0.0)}
 
@@ -237,6 +237,17 @@ static func shield(root:Node3D,e:Dictionary,p:Dictionary):
  plate(root,emblem,.046,p.trim,p.bright,.18,-.098)
  crystal(root,p,Vector3(0,.0,-.15),.081,.095,.044)
 
+static func accessory(root:Node3D,e:Dictionary,p:Dictionary):
+ var style=str(e.get("style","gem"))
+ var shape=[[-.125,.04],[-.07,.15],[.07,.15],[.125,.04],[.08,-.13],[0,-.20],[-.08,-.13]]
+ if p.theme=="nature":shape=[[0,.20],[-.13,.09],[-.11,-.08],[0,-.23],[.11,-.08],[.13,.09]]
+ elif p.theme in ["storm","rune","star"]:shape=[[0,.21],[-.145,.07],[-.125,-.11],[0,-.20],[.125,-.11],[.145,.07]]
+ elif p.theme in ["moon","shadow"]:shape=[[-.12,.15],[.09,.14],[.03,.03],[.13,-.12],[0,-.20],[-.13,-.10],[-.06,.02]]
+ plate(root,shape,.075,p.metal,p.trim,.15)
+ crystal(root,p,Vector3(0,-.02,-.058),.073,.091,.045)
+ var loop=MeshInstance3D.new();var torus=TorusMesh.new()
+ torus.inner_radius=.034;torus.outer_radius=.052;loop.mesh=torus;loop.rotation.x=PI/2;loop.position.y=.20;loop.material_override=p.trim;root.add_child(loop)
+
 static func build(e:Dictionary)->Node3D:
  var root=Node3D.new()
  root.name="Forged_"+str(e.id)
@@ -255,4 +266,5 @@ static func build(e:Dictionary)->Node3D:
   "scythe":scythe(root,p)
   "claws":claws(root,p)
   "shield":shield(root,e,p)
+  "accessory":accessory(root,e,p)
  return root

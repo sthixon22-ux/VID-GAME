@@ -99,8 +99,8 @@ static func apply(actor:Node3D):
   var bone="Torso" if id=="dragon" else "Torso2"
   var point=actor.to_local(actor.skeleton.to_global(actor.skeleton.get_bone_global_rest(actor.skeleton.find_bone(bone)).origin))
   var saddle=mount(actor,bone,point)
-  var raise=.25 if id=="dragon" else .12 if id=="griffin" else .08
-  var shift=.30 if id=="dragon" else .20 if id=="griffin" else .14
+  var raise=.28 if id=="dragon" else .17 if id=="griffin" else .08
+  var shift=.46 if id=="dragon" else .42 if id=="griffin" else .14
   var pad=CreatureSculpt.form(saddle,Vector3(0,raise,shift),Vector3(.39,.12,.43),Color("5a493e"),12,.03)
   pad.material_override=material(Color("624c40"))
   for side in [-1,1]:

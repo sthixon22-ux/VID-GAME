@@ -75,18 +75,23 @@ func two_hand_pose(rig:Skeleton3D):
  var spacing=rest_spacing
  if hero.weapon_action:
   var stroke=smoothstep(.25,.65,t)
-  var attack_orientation=Basis(Vector3.RIGHT,lerpf(-.9,1.1,stroke))
-  var attack_grip=shoulders+Vector3(-.04,lerpf(.16,-.12,stroke),lerpf(.10,.23,stroke))
+  var attack_direction=Vector3(lerpf(.56,.91,stroke),lerpf(.82,-.43,stroke),.15).normalized()
+  var attack_orientation=weapon_basis(attack_direction)
+  var attack_grip=shoulders+Vector3(-.13,lerpf(.06,-.22,stroke),lerpf(.29,.31,stroke))
   var attack_spacing=.22
   if family in ["spear","scythe"]:
-   attack_orientation=Basis(Vector3.RIGHT,PI/2)
-   if family=="scythe":attack_orientation=Basis(Vector3.UP,lerpf(-.8,.8,stroke))*attack_orientation
-   attack_grip=shoulders+Vector3(-.04,-.12,.06+.08*sin(stroke*PI))
-   attack_spacing=.29
+   # Thrust slightly across the body from the right flank, keeping the
+   # rear of the shaft outside the torso instead of through the spine.
+   attack_orientation=weapon_basis(Vector3(.51,.06,.86))
+   if family=="scythe":attack_orientation=weapon_basis(Vector3(lerpf(.88,.57,stroke),.12,lerpf(.23,.81,stroke)))
+   attack_grip=shoulders+Vector3(-.12,-.18,.27+.045*sin(stroke*PI))
+   attack_spacing=.25
   var blend=smoothstep(0,.18,t)*(1-smoothstep(.78,1,t))
   orientation=Basis(rest_orientation.get_rotation_quaternion().slerp(attack_orientation.get_rotation_quaternion(),blend))
   grip=rest_grip.lerp(attack_grip,blend)
   spacing=lerpf(rest_spacing,attack_spacing,blend)
+ var safe=choose_dual_pose(rig,grip,orientation,spacing)
+ grip=safe.grip;orientation=safe.orientation;spacing=safe.spacing
  var hand_rotation=orientation*hero.grip_basis.inverse()
  right_target=grip-hand_rotation*hero.palm_offset
  arm(rig,"Right",right_target,hand_rotation)
@@ -101,7 +106,7 @@ func bow_carry(rig:Skeleton3D):
  var shoulder=rig.get_bone_global_pose(rig.find_bone("LeftUpperArm")).origin
  var orientation=Basis(Vector3.UP,-PI/2)*Basis(Vector3.FORWARD,.12)
  var left_rotation=orientation*Basis(Vector3.UP,PI)*hero.grip_basis.inverse()
- var grip=shoulder+Vector3(.03,-.38,.04)
+ var grip=shoulder+Vector3(.17,-.38,.15)
  left_target=grip-left_rotation*hero.palm_offset
  arm(rig,"Left",left_target,left_rotation)
  left_error=rig.get_bone_global_pose(rig.find_bone("LeftHand")).origin.distance_to(left_target)
@@ -195,3 +200,49 @@ func safe_single_hand(rig:Skeleton3D,side:String,prop:Node3D):
  if not best.is_equal_approx(hand):
   arm(rig,side,best.origin,best.basis)
  single_hand_clearance[side]=single_clearance(rig,rig.get_bone_global_pose(index),prop)
+
+## Full forged weapon shaft and head clearance for a two-hand pose.
+func dual_clearance(rig:Skeleton3D,grip:Vector3,orientation:Basis)->float:
+ var scale_=hero.weapon_scale
+ var box=hero.weapon_bounds
+ var origin=grip-orientation*Vector3(0,hero.weapon_grip_y,0)*scale_
+ var a=origin+orientation*Vector3(0,box.position.y+.015,0)*scale_
+ var b=origin+orientation*Vector3(0,box.end.y-.015,0)*scale_
+ var margin=.05 if hero.weapon_family=="greatsword" else .035
+ var result=body_clearance(rig,a,b,margin)
+ if hero.weapon_family in ["axe","hammer","scythe"]:
+  var y=(box.end.y+maxf(box.position.y+.25,.45))*.5
+  var c=origin+orientation*Vector3(box.position.x,y,0)*scale_
+  var d=origin+orientation*Vector3(box.end.x,y,0)*scale_
+  result=minf(result,body_clearance(rig,c,d,.065))
+ return result
+
+func arm_reach(rig:Skeleton3D,side:String,target:Vector3)->float:
+ var shoulder=rig.get_bone_global_pose(rig.find_bone(side+"UpperArm")).origin
+ var elbow=rig.get_bone_global_pose(rig.find_bone(side+"LowerArm")).origin
+ var wrist=rig.get_bone_global_pose(rig.find_bone(side+"Hand")).origin
+ return shoulder.distance_to(elbow)+elbow.distance_to(wrist)-.004-shoulder.distance_to(target)
+func choose_dual_pose(rig:Skeleton3D,grip:Vector3,orientation:Basis,spacing:float)->Dictionary:
+ var result={"grip":grip,"orientation":orientation,"spacing":spacing}
+ var r=orientation*hero.grip_basis.inverse()
+ var l=orientation*Basis(Vector3.UP,PI)*hero.grip_basis.inverse()
+ var target=grip+orientation*Vector3(0,spacing*hero.weapon_scale,0)
+ var first_space=dual_clearance(rig,grip,orientation)
+ if first_space>=.005 and arm_reach(rig,"Right",grip-r*hero.palm_offset)>=0 and arm_reach(rig,"Left",target-l*hero.palm_offset)>=0:return result
+ var best=-1000.
+ var axis=orientation.y
+ for off in [Vector3.ZERO,Vector3(0,0,.055),Vector3(-.055,0,.05),Vector3(.055,0,.05),Vector3(0,-.06,.085),Vector3(0,.045,.07),Vector3(-.10,-.05,.06),Vector3(.06,-.06,.10),Vector3(0,0,.12),Vector3(-.07,0,-.025)]:
+  var g=grip+off
+  for direction in [axis,axis.lerp(Vector3(.91,.37,.12),.35),axis.lerp(Vector3(.91,.37,.12),.7),Vector3(.91,.37,.12),Vector3(.82,-.37,.24),Vector3(.56,.15,.82),Vector3(.78,.05,.62)]:
+   var o=weapon_basis(direction.normalized())
+   var rr=o*hero.grip_basis.inverse()
+   var ll=o*Basis(Vector3.UP,PI)*hero.grip_basis.inverse()
+   var space=dual_clearance(rig,g,o)
+   for distance in [spacing,maxf(.25,spacing*.78),.28]:
+    var left=g+o*Vector3(0,distance*hero.weapon_scale,0)
+    var reach=minf(arm_reach(rig,"Right",g-rr*hero.palm_offset),arm_reach(rig,"Left",left-ll*hero.palm_offset))
+    var score=space*4.+reach*3.-off.length()*1.8-axis.angle_to(o.y)*.28-absf(distance-spacing)*.25
+    if space>=.003 and reach>=0:score+=4.
+    if score>best:
+     best=score;result={"grip":g,"orientation":o,"spacing":distance}
+ return result

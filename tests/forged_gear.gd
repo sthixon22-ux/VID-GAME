@@ -10,7 +10,7 @@ func run():
  var identities={}
  for name_ in State.equipment_data:
   var e:Dictionary=State.equipment_data[name_]
-  if not e.slot in ["Weapon","Shield"]:continue
+  if not e.slot in ["Weapon","Shield","Accessory"]:continue
   var item=GearVisual.item(name_)
   add_child(item)
   check(item.has_meta("forged_family"),"Forged mesh exists: "+name_)
@@ -20,8 +20,8 @@ func run():
    if mesh.mesh!=null and mesh.mesh.get_surface_count()>0:mesh_count+=1
   var bounds=GearVisual.bounds(item)
   check(mesh_count>=4 and bounds.size.length()>.2 and bounds.size.length()<3.4,"Readable grippable prop: "+name_)
-  var family=str(e.weapon_type)
-  if family!="shield":
+  var family=str(e.get("weapon_type","accessory"))
+  if family not in ["shield","accessory"]:
    var grip=0.0 if family=="bow" else (-.25 if family in ["greatsword","axe","hammer","spear","scythe","staff"] else -.08)
    if family!="claws":check(bounds.has_point(Vector3(0,grip,0)),"Weapon geometry contains grip anchor: "+name_)
    else:check(bounds.end.z<.035,"Claw silhouette leaves the palm open: "+name_)

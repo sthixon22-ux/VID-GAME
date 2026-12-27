@@ -5,11 +5,13 @@ extends RefCounted
 ## bonus available to every permanent companion; never unlocks story gates.
 const PROFILES={
  "dire_wolf":{"bone":"Torso2","raise":.145,"z":.14,"scale":1.48,"radius":.54},
- "griffin":{"bone":"Torso2","raise":.20,"z":.23,"scale":1.29,"radius":.66},
- "dragon":{"bone":"Torso","raise":.34,"z":.30,"scale":1.26,"radius":.75},
+ "griffin":{"bone":"Torso2","raise":.245,"z":.42,"scale":1.29,"radius":.66},
+ "dragon":{"bone":"Torso","raise":.38,"z":.46,"scale":1.26,"radius":.75},
  "warhorse":{"bone":"Torso2","raise":.29,"z":.055,"scale":1.18,"radius":.60}}
 var mounted=false
 var original_scale=Vector3.ONE
+var reins:Node3D
+var rope_segments:Array[MeshInstance3D]=[]
 static func eligible(hero:Dictionary)->bool:
  var id=str(hero.companion.get("current",""))
  if not hero.companion.active or not PROFILES.has(id) or not hero.companion.get("owned",[]).has(id):return false
@@ -36,12 +38,16 @@ func toggle(hero:HeroVisual,companion:Node3D,walkable:Callable)->String:
  mounted=true;companion.scale=original_scale*float(definition.scale)
  companion.position=hero.position;companion.rotation.y=hero.rotation.y
  hero.set_mounted_visual(true)
+ hero.mounted_modifier.mount_type=State.hero.companion.current
+ if State.hero.companion.current=="warhorse":make_reins(companion)
  update(hero,companion,walkable,false,false)
  return "Mounted "+State.companion_name()+" · [M] Dismount."
 func dismount(hero:HeroVisual,companion:Node3D):
  mounted=false
  companion.scale=original_scale
  hero.set_mounted_visual(false)
+ if is_instance_valid(reins):reins.queue_free()
+ reins=null;rope_segments.clear()
 func update(hero:HeroVisual,companion:Node3D,walkable:Callable,moving:bool,sprint:bool)->bool:
  if not mounted:return false
  if not eligible(State.hero) or not outdoor(str(State.hero.journey.region)):
@@ -60,4 +66,31 @@ func update(hero:HeroVisual,companion:Node3D,walkable:Callable,moving:bool,sprin
  local+=Vector3(0,float(definition.raise),float(definition.z))
  hero.mounted_modifier.seat=hero.to_local(companion.to_global(local))
  hero.motion(false)
+ if is_instance_valid(reins):update_reins(hero,companion)
  return true
+
+func make_reins(companion:Node3D):
+ reins=Node3D.new();reins.name="MountedReins";companion.add_child(reins)
+ var mat=GearForge.paint(Color("533c30"),.02,.83)
+ for i in 8:
+  var mesh=MeshInstance3D.new()
+  var cylinder=CylinderMesh.new();cylinder.top_radius=.009;cylinder.bottom_radius=.009;cylinder.height=1.;cylinder.radial_segments=6
+  mesh.mesh=cylinder;mesh.material_override=mat;reins.add_child(mesh)
+  rope_segments.append(mesh)
+func update_reins(hero:HeroVisual,companion:Node3D):
+ var rig:Skeleton3D=companion.skeleton
+ var head=companion.to_local(rig.to_global(rig.get_bone_global_pose(rig.find_bone("Head")).origin))
+ for side in range(2):
+  var sign_=-1. if side==0 else 1.
+  var hand_name="LeftHand" if side==0 else "RightHand"
+  var hand=hero.skeleton.to_global(hero.skeleton.get_bone_global_pose(hero.skeleton.find_bone(hand_name)).origin)
+  var a=head+Vector3(sign_*.115,-.10,-.15)
+  var b=companion.to_local(hand)
+  for j in 4:
+   var p=a.lerp(b,float(j)/4.)+Vector3(0,.07*sin(float(j)*PI/4.),0)
+   var q=a.lerp(b,float(j+1)/4.)+Vector3(0,.07*sin(float(j+1)*PI/4.),0)
+   var segment=rope_segments[side*4+j]
+   var delta=q-p
+   if delta.length()<.001:segment.hide();continue
+   segment.show();segment.position=(p+q)*.5
+   segment.basis=Basis(Quaternion(Vector3.UP,delta.normalized()))*Basis.from_scale(Vector3(1,delta.length(),1))
