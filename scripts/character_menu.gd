@@ -235,7 +235,7 @@ func build_shop():
    if State.owns(item) or State.buy(item): State.equip(entry.slot,item)
    show_page("shop"))
   button.disabled=not compatible or (not owned and not State.can_buy(item))
-  if ShopBook.featured(item,State.shop_id):button.text="★ "+button.text
+  if ShopBook.featured(item,State.shop_id):button.text=item+" ★"+button.text.trim_prefix(item)
   button.tooltip_text=entry.description+" · "+entry.rarity+(" · Regional specialty" if ShopBook.featured(item,State.shop_id) else "")
   if entry.slot!="Any":
    button.mouse_entered.connect(func(): preview_shop_weapon(item))
