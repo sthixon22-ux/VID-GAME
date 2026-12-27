@@ -17,6 +17,45 @@ This pass follows the player's first real playthrough feedback on the art releas
 - Reduced repeated mesh creation through shared primitives, cached immutable companion animation libraries, reusable bowstring geometry, and batched static dungeon wall geometry. Hardened battle settlement/transition against repeated calls and stale animation callbacks, froze outgoing scene position writes during transitions and removed a persistent settings-listener leak on scene exit. This addresses credible crash and performance hazards without claiming that an unavailable Windows crash log identified a single cause.
 - Native Windows graphical execution and the exact reported crash are not verified here. The available Godot headless display uses a dummy renderer. The real Godot scene, animation, collision and resource tests below are stronger than pure data checks but not a substitute for visual playtesting on the user's actual computer. The crash could not be reproduced during the repeated animated combat fixture; no claim that Windows can never crash.
 
-## Verification in progress
+## Verification
 
-Combined candidate focused checks include the original opening, separate stable, Reedcross river route and legacy migration, normal and auto defeat, camera/terrain sprint routes, repeated live animated combat, every frontier threshold and previous regression suites. Complete fresh earned playthroughs of both finale routes are in progress. Final release will link the verified outcome in this document.
+### Fresh earned playthroughs
+
+Every run uses actual Godot scenes, genuine legal normal combat turns, collision-constrained routes, story interactions, authentic shop purchases and earned skill points, HP/MP supplies and paid inn rest. The pilot does **not** grant itself experience, gear, money, victory flags or repeated cleared-foe farming. The stress fixture below is separate and intentionally extends battle HP for animation testing.
+
+| Multiclass build | Ending | Passing checks | Unique normal battles | Combat turns | Result |
+|---|---|---:|---:|---:|---|
+| Wizard / Sorcerer / Healer | Human crown | 1,989 | 113 | 523 | Completed at level 55 |
+| Rogue / Assassin / Ranger | Demon throne | 1,933 | 113 | 460 | Completed at level 55 |
+| Paladin / Ranger / Druid | Human crown | 2,178 | 113 | 659 | Completed at level 55 |
+
+All three full runs reached the ending, covering both distinct final routes, with **6,100 additional passing assertions**, zero failed assertions and no defeated encounters. They witnessed the established revelations, actual allegiance decision, finale, persisted ending/guardian/puzzles on reload, opposite route locked and postgame access to previous regions. The final guardian took 8, 9 and 12 legal turns respectively. Each full run also verified literal stable confirmation buttons and the real Reedcross river lever. The initial combined pilot uncovered an actual float-precision edge case crossing the river bridge at x = -10; the map predicate was fixed and all three final runs traced legal walks through the three survey sites, real bridge crossings and return to town. The first pilot also exposed stale test assumptions about dismissing the newly authored stable welcome; the test now reads the actual welcome and chooses through the stable buttons instead of bypassing the scene.
+
+### Exact candidate regression checks
+
+The combined code candidate passed **12,408 assertions across 46 logical suites (47 group executions)**, all exit 0. Selected highlights:
+
+| Test | Passing assertions |
+|---|---:|
+| Original cinematic and physical companion stable (including saved intro and old-save migration) | 39 |
+| Reedcross chapter and separate river/portcullis progression | 90 |
+| Real river routes, bridge crossings, cache and old map migrations | 46 |
+| Normal and auto defeat, actual rest checkpoint, full recovery, no reward on loss | 21 |
+| Camera and terrain sprint stress, including both river banks | 1,841 |
+| Repeated actual fully animated Reliquary combat, bow geometry, safe return and interrupted timer | 211 |
+| Physical thresholds and optional named NPC direction across all eleven frontier regions | 156 |
+| All outdoor region boundaries, real landmark/cache routes and follower movement | 1,019 |
+| Gear, weapon-body clearance and two-hand clearance | 2,741 / 588 / 532 |
+| Companion and creature identity | 248 / 636 |
+| All regional shops/inns and town interiors | 390 / 364 |
+| Legacy demo, basic game run and Adventure 0.8 | 162 / 67 / 249 |
+
+The camera tests traced 447 legal movement/orbit samples across Willowbrook, Reedcross, the new river and bridges, Reliquary east wing, Sahir and Galecrest. None of those sampled camera positions entered a blocker, and none left the hero's feet outside the camera frustum. The exact wall-overlap reproducer verified that the camera stayed on the runner's side of the wall.
+
+The Reliquary stress loop loaded actual battle scenes twelve times in two cycles, exercised 60 fully animated legal turns across marsh enemies (including sentinel, leech, wisp, stalker and Keeper), completed an actual legal victory and tested an exit during a pending animation. The post-batching warmed return to the same Reliquary stayed at 3,953 objects, 119 resources and 1,078 nodes in both cycles with roughly 183 MiB tracked static memory; the final freed scene reached six nodes. The pre-batch diagnostic measured 1,464 live scene nodes. No crash occurred during that test; the original reported Windows crash remains unobserved.
+
+### Clean package
+
+Exact code candidate GitHub commit `2a1576db4b165044d57471bd53f23f4d13c7844d`, tree `84ff0544eb382a23a25dbd39795ae66233b4fc50`, was archived without generated import artifacts. The ZIP passed integrity checking, a clean separate Godot 4.8 editor import (exit 0) and title launch (exit 0). In the clean extracted code, the opening (39), river routes (46), checkpoint recovery (21) and animated combat stress (211) repeated successfully: another 317 checks. The final download adds documentation only. The pre-existing dummy-renderer material-null diagnostic appeared intermittently in some headless visual suites, not a game assertion or script failure. No native graphical Windows run or pixel-perfect validation is claimed.
+
+If a native crash occurs again, Godot's project user-data folder contains a `journey-events.log` with recent scene/action breadcrumbs, along with its regular Godot log. On Windows, Godot's **Project → Open User Data Folder** is a convenient way to find them. The save format and previous-save backup remain intact.
