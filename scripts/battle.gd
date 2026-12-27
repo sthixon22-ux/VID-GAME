@@ -217,8 +217,20 @@ func finish():
    State.award_warden_reward()
    Sound.theme_("woodland")
   Sound.cue("victory")
-  var fall=UserSettings.tween(self)
-  fall.tween_property(actors.Goblin,"scale",Vector3.ONE*0.01,0.6)
+  if sim.enemy.get("boss",false) and State.encounter_id!=1000:
+   # The restored guardian remains a real actor for its authored conversation.
+   # End its combat stance; ordinary defeated enemies still vanish.
+   var subdued=actors.Goblin
+   subdued.set_meta("story_subdued",true)
+   if "battle" in subdued:subdued.battle=false
+   if "guarding" in subdued:subdued.guarding=false
+   if subdued.has_method("play_reaction"):subdued.play_reaction()
+   for name_ in ["EquippedWeapon","EquippedShield"]:
+    var prop=subdued.find_child(name_,true,false)
+    if is_instance_valid(prop) and prop is Node3D:prop.hide()
+  else:
+   var fall=UserSettings.tween(self)
+   fall.tween_property(actors.Goblin,"scale",Vector3.ONE*0.01,0.6)
  else:
   State.retreat_to_safety()
  State.save_game()

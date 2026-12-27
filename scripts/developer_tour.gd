@@ -97,11 +97,16 @@ func _ready():
  UI.label(menu,"BOSSES — real combat")
  for b in bosses():
   UI.button(menu,"Fight · "+str(b[0]),func():if fight(b):get_tree().change_scene_to_file("res://scenes/battle.tscn"))
+ UI.label(menu,"CHAPTER 5 · NEW PATH")
+ UI.button(menu,"Visit Mentor Taran · one-time respec",func():
+  if route("canopy",State.RESPEC_MENTOR_POS+Vector3(0,0,1.0)):
+   State.hero.respec.rescued=true
+   get_tree().change_scene_to_file(State.travel_scene()))
  UI.label(menu,"ENDING / POSTGAME PREVIEWS")
  for choice in ["human_crown","demon_throne"]:
   UI.button(menu,"Watch ending · "+("oppose Vaelor" if choice=="human_crown" else "oppose Aldren"),func():show_ending(choice))
   UI.button(menu,"Explore postgame · "+choice.replace("_"," ").capitalize(),func():if ending(choice):get_tree().change_scene_to_file(State.travel_scene()))
- UI.button(menu,"Visit Vesper inn · postgame class reassignment",func():
+ UI.button(menu,"Visit Vesper inn · unused one-time respec",func():
   if not ExpeditionRules.progress(State.hero).postgame:ending("human_crown")
   if route("underdeep",Vector3(0,0,10)):
    for door in TownServices.DOORS.underdeep:

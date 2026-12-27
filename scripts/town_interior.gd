@@ -182,7 +182,7 @@ func interact():
    UI.label(panel,"A room and warm meal restore HP, MP and companion HP.\nPrice: %s gold · You have %s gold." % [TownServices.inn_price(town),State.hero.gold])
    UI.button(panel,"Stay · %s gold" % TownServices.inn_price(town),rest).disabled=State.hero.gold<TownServices.inn_price(town)
    if State.can_change_class():
-    UI.button(panel,"Reassign class roles · postgame",func():character("skills"))
+    UI.button(panel,"Review one-time full respec",func():character("respec"))
    UI.button(panel,"Not now",func():panel.get_parent().get_parent().hide())
    panel.get_parent().get_parent().show()
 func rest():

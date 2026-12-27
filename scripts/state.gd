@@ -1,6 +1,8 @@
 extends Node
 var field_reveal_area=""
 const SAVE = "user://hero.json"
+const RESPEC_RESCUE_POS=Vector3(4.2,0,-38)
+const RESPEC_MENTOR_POS=Vector3(-3.5,0,7)
 var classes: Dictionary = {}
 var companions: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/companions.json"))
 var weapon_trees: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/weapon_trees.json"))
@@ -41,6 +43,7 @@ func reset():
  hero.campaign=MirefenRules.defaults()
  hero.checkpoint={"region":"forest","kind":"camp"}
  hero.story=story_defaults()
+ hero.respec={"rescued":false,"used":false}
  hero.world_version=8
  hero.progression_version=GameRules.PROGRESSION_VERSION
  hero.progression_archive={}
@@ -118,22 +121,10 @@ func invest_skill(class_: String, id: String) -> bool:
  return true
 func set_primary(class_: String):
  set_class_slot("primary",class_)
-func set_class_slot(slot: String, class_: String) -> bool:
- if not classes.has(class_) or not can_change_class(): return false
- var loadout: Array=[hero.primary]+hero.secondary
- var index=["primary","secondary_1","secondary_2"].find(slot)
- if index<0 or loadout.size()!=3: return false
- var existing=loadout.find(class_)
- if existing>=0: loadout[existing]=loadout[index]
- loadout[index]=class_
- hero.primary=loadout[0]
- hero.secondary=loadout.slice(1,3)
- for gear_slot in hero.equipment:
-  if hero.equipment[gear_slot]!="None" and not compatible(hero.equipment[gear_slot]): hero.equipment[gear_slot]="None"
- hero.hp=mini(int(hero.hp),int(stats().max_hp))
- hero.mp=mini(int(hero.mp),int(stats().max_mp))
- save_game()
- return true
+func set_class_slot(_slot:String,_class_:String)->bool:
+ # Legacy single-slot mutation is intentionally retired. Only the atomic,
+ # explicitly confirmed three-role respec may change a created hero's class.
+ return false
 func equip(slot: String, item: String) -> bool:
  if not hero.equipment.has(slot): return false
  if item!="None":
@@ -200,6 +191,9 @@ func load_game():
   hero.campaign=MirefenRules.defaults()
   hero.checkpoint={"region":"forest","kind":"camp"}
   hero.story=story_defaults()
+  # Old saves had no one-time flag. They receive one new full respec, not
+  # a refund of past historical role swaps (which did not reset points).
+  hero.respec={"rescued":false,"used":false}
   var legacy_skills=not data.has("skills")
   var saved_visit:Array=[]
   if data.get("town_visit") is Dictionary and data.town_visit.get("position") is Array:saved_visit=data.town_visit.position.duplicate()
@@ -353,11 +347,52 @@ func active_classes() -> Array:
  var result: Array=hero.secondary.duplicate()
  if classes.has(hero.primary): result.push_front(hero.primary)
  return result
-func can_change_class() -> bool:
- # Keep the chosen build fixed throughout the narrative. In postgame,
- # Vesper's archive inn is the designated safe place for reassignment.
+func can_rescue_mentor()->bool:
+ var progress:Dictionary=hero.get("campaign",{}).get("expedition",{})
+ return hero.journey.region=="verdant_fangs" and progress.get("cleared",[]).has("canopy") and not hero.respec.rescued and return_position.distance_to(RESPEC_RESCUE_POS)<2.4
+func rescue_mentor()->bool:
+ if not can_rescue_mentor():return false
+ hero.respec.rescued=true
+ if not save_game():hero.respec.rescued=false;return false
+ notice="Taran is free. Find him in Leafhaven, Canopy Reach, whenever you wish."
+ return true
+func can_change_class()->bool:
+ var progress:Dictionary=hero.get("campaign",{}).get("expedition",{})
+ if not hero.profile.created or hero.respec.used:return false
+ if hero.journey.region=="canopy" and hero.respec.rescued and progress.get("cleared",[]).has("canopy"):
+  return return_position.distance_to(RESPEC_MENTOR_POS)<2.4
+ # Preserve the legacy late-game route, but both routes spend the same
+ # single full respec. No second use after the ending.
  var visit:Dictionary=hero.get("town_visit",{})
- return hero.journey.region=="interior" and visit.get("region","")=="underdeep" and visit.get("service","")=="inn" and bool(hero.get("campaign",{}).get("expedition",{}).get("postgame",false))
+ return hero.journey.region=="interior" and visit.get("region","")=="underdeep" and visit.get("service","")=="inn" and bool(progress.get("postgame",false))
+func respec_total_points()->int:
+ # Two shared SP at creation and each earned level. Do not sum the archived
+ # migration history or trust duplicate node IDs or stale unspent totals.
+ return maxi(1,int(hero.level))*GameRules.POINTS_PER_LEVEL
+func respec_classes(primary:String,secondary:Array)->bool:
+ if not can_change_class() or not classes.has(primary) or secondary.size()!=2:return false
+ if secondary[0]==secondary[1] or secondary.has(primary):return false
+ for role in secondary:
+  if not role is String or not classes.has(role):return false
+ var previous=hero.duplicate(true)
+ hero.primary=primary;hero.secondary=secondary.duplicate()
+ for role in classes:
+  hero.skills[role]=[];hero.investments[role]=0
+ for family in weapon_trees:hero.weapon_skills[family]=[]
+ hero.points=respec_total_points()
+ hero.respec.used=true
+ # Never destroy owned gear. Newly incompatible items simply return to the
+ # bag, including gear whose proficiency had come from refunded Freedom.
+ for gear_slot in hero.equipment:
+  var item:String=hero.equipment[gear_slot]
+  if item!="None" and not compatible(item):
+   if not owns(item):grant_item(item)
+   hero.equipment[gear_slot]="None"
+ hero.hp=clampi(int(hero.hp),1,int(stats().max_hp))
+ hero.mp=clampi(int(hero.mp),0,int(stats().max_mp))
+ if not save_game():hero=previous;return false
+ notice="Your paths are renewed. All %s earned skill points are available again." % hero.points
+ return true
 func compatible(item: String) -> bool:
  var entry: Dictionary=equipment_data.get(item,{})
  if entry.is_empty(): return false

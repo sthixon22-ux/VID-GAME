@@ -43,7 +43,7 @@ static func write_hero(hero: Dictionary, path: String) -> bool:
  return DirAccess.rename_absolute(temporary,path)==OK
 
 static func valid_nested(data: Dictionary) -> bool:
- for key in ["profile","journey","exploration","skills","class_mastery","weapon_mastery","weapon_skills","monsters","demo","items","side_quests","puzzles","campaign","town_visit","checkpoint","story"]:
+ for key in ["profile","journey","exploration","skills","class_mastery","weapon_mastery","weapon_skills","monsters","demo","items","side_quests","puzzles","campaign","town_visit","checkpoint","story","respec"]:
   if data.has(key) and not data[key] is Dictionary: return false
  for key in ["secondary","inventory"]:
   if data.has(key) and not string_array(data[key]): return false
@@ -91,6 +91,9 @@ static func valid_nested(data: Dictionary) -> bool:
   if field=="sequence" and puzzles[field].size()>3: return false
   for value in puzzles[field]:
    if not numeric(value) or value<0 or value>(3 if field=="dials" else 2): return false
+ var respec:Dictionary=data.get("respec",{})
+ for flag in ["rescued","used"]:
+  if respec.has(flag) and not respec[flag] is bool:return false
  var story:Dictionary=data.get("story",{})
  for flag in ["intro_seen","intro_pending","stable_invited","stable_welcomed","bond_explained","reedcross_call"]:
   if story.has(flag) and not story[flag] is bool:return false
@@ -108,6 +111,7 @@ static func valid_nested(data: Dictionary) -> bool:
   for coordinate in visit.position:
    if not numeric(coordinate):return false
  var campaign:Dictionary=data.get("campaign",{})
+ if campaign.has("cinematics_seen") and not string_array(campaign.cinematics_seen):return false
  if campaign.has("version") and (not numeric(campaign.version) or campaign.version<1):return false
  if campaign.has("field_reveal_area") and not campaign.field_reveal_area is String:return false
  for key in ["audience","investigating","sluice_key","entrance_open","reliquary_west","reliquary_east","reliquary_cleared","reported","desert_clue","cache"]:

@@ -50,6 +50,7 @@ var transitioning=false
 var threshold:RegionThreshold
 var exit_threshold:RegionThreshold
 var road_barrier:Node3D
+var captive:Node3D
 func progress()->Dictionary:return ExpeditionRules.progress(State.hero)
 func encounter_base()->int:return int(info.get("encounter_base",int(info.number)*1000))
 func _ready():
@@ -96,6 +97,9 @@ func _ready():
   hud.map.routes=region_trails()
   hud.map.houses=[Vector3(-8,0,5),Vector3(8,0,5),Vector3(-8,0,-3),Vector3(8,0,-3)]
  for pos in (MECHANISMS if dungeon else targets()):hud.map.markers.append({"position":pos,"color":Color("e9cf88")})
+ if region_id=="canopy":
+  if dungeon and not State.hero.respec.rescued:hud.map.markers.append({"position":State.RESPEC_RESCUE_POS,"color":Color("a4d8bd")})
+  elif not dungeon and State.hero.respec.rescued:hud.map.markers.append({"position":State.RESPEC_MENTOR_POS,"color":Color("a4d8bd")})
  if not dungeon:
   hud.map.markers.append({"position":GUIDE,"color":Color("f6e4a8")})
   hud.map.markers.append({"position":RoadStory.GREETER,"color":Color("f6e4a8")})
@@ -120,6 +124,10 @@ func _ready():
  puzzle=UI.panel(self,Vector2(330,110),Vector2(620,470));puzzle.get_parent().get_parent().hide()
  treasures=TreasureField.new(area);add_child(treasures)
  Sound.theme_("sanctuary" if dungeon else "woodland")
+ if dungeon and region_id=="canopy" and progress().cleared.has(region_id) and not State.hero.respec.rescued:
+  State.notice="A traveler calls from the roots beside Silvana’s chamber. Free him if you wish before leaving."
+ elif not dungeon and region_id=="canopy" and progress().cleared.has(region_id) and not State.hero.respec.rescued:
+  State.notice="Optional: return to the Temple of Verdant Fangs. A traveler waits in the roots beside the restored guardian."
  if not accessible():
   message="This road is not yet open. Return along the marked road."
  elif not dungeon and hero.position.distance_to(Vector3(0,0,10))<6 and not progress().arrivals.has(region_id):
@@ -162,6 +170,7 @@ func reserved_terrain_points()->Array:
  # Keep procedural scenery out of all authored interactions and arrivals.
  # Stable seed and keep-out checks make a saved route reproducible.
  var reserved:Array=[GUIDE,BACK,TOMB,ONWARD,ONWARD+Vector3(0,0,3),SEREN_POS]
+ if region_id=="canopy":reserved.append(State.RESPEC_MENTOR_POS)
  reserved.append_array(targets())
  for location in info.locations:reserved.append(Vector3(location[0],0,location[1]))
  for encounter in info.mobs:reserved.append(Vector3(encounter[0],0,encounter[1]))
@@ -201,6 +210,7 @@ func build_region():
  MarshArt.npc(self,Vector3(4,0,-8),info.side_npc,"Ranger",info.get("side_sex","Female"),info.get("side_demonic",false))
  if region_id=="mournglen" and progress().cleared.has(region_id):
   MarshArt.npc(self,SEREN_POS,"Seren","Druid","Female")
+ if region_id=="canopy" and State.hero.respec.rescued:MarshArt.npc(self,State.RESPEC_MENTOR_POS,"Mentor Taran","Monk","Male")
  var reserved=reserved_terrain_points()
  RegionalLandscape.civic(self,region_id,info,reserved,rock_footprints)
  for i in 52:
@@ -574,6 +584,7 @@ func build_dungeon():
  boss=Art.actor(info.boss_model)
  add_child(boss);boss.position=BOSS
  Art.sign_(self,BOSS+Vector3(0,5,0),info.boss_title)
+ if region_id=="canopy" and not State.hero.respec.rescued:build_captive()
  var foes:Array=info.dungeon_mobs
  var homes=[Vector3(-12,0,0),Vector3(12,0,-18),Vector3(0,0,-16),Vector3(-18,0,-29),Vector3(-18,0,-38)]
  if info.mechanic in ["vines","heat"]:homes[2]=Vector3(-18,0,-29);homes[3]=Vector3(0,0,-16)
@@ -671,6 +682,7 @@ func spawn(point:Vector3,species:String,id:int):
 func modal()->bool:return transitioning or dialogue.active or options.active or auto_panel.active or menu.get_parent().get_parent().visible or puzzle.get_parent().get_parent().visible
 func walkable(p:Vector3)->bool:
  if dungeon:
+  if region_id=="canopy" and not State.hero.respec.rescued and absf(p.x-6.4)<1.4 and absf(p.z+38)<1.5:return false
   if info.mechanic in ["anchors","decrees"]:
    var cell=Vector2i(floori((p.x+1)/2),floori((p.z+1)/2))
    for i in final_gates.size():
@@ -758,6 +770,7 @@ func _process(delta):
 func prompt()->String:
  if not treasures.nearby(hero.position).is_empty():return "[E] Open treasure chest"
  if dungeon:
+  if region_id=="canopy" and not State.hero.respec.rescued and hero.position.distance_to(State.RESPEC_RESCUE_POS)<2.0:return "[E] Free the trapped traveler"
   if hero.position.distance_to(Vector3(0,0,3))<2.5:return "[E] Return to "+info.name
   if info.mechanic=="heat":
    for shelter in HEAT_SHELTERS:
@@ -766,6 +779,7 @@ func prompt()->String:
    if hero.position.distance_to(p)<2.4:return "[E] Inspect chamber mechanism"
   if hero.position.distance_to(BOSS)<4:return "[E] Speak with the guardian"
   return "Explore the side chambers · Supplies are limited · [Tab] Heal"
+ if region_id=="canopy" and State.hero.respec.rescued and hero.position.distance_to(State.RESPEC_MENTOR_POS)<2.0:return "[E] Speak with Mentor Taran"
  if region_id=="mournglen" and progress().cleared.has(region_id) and hero.position.distance_to(SEREN_POS)<2.4:return "[E] Speak with Seren"
  if hero.position.distance_to(GUIDE)<2.5:return "[E] Speak with "+info.quest_npc
  if hero.position.distance_to(RoadStory.GREETER)<2.2:return "[E] Ask the gate attendant"
@@ -785,6 +799,7 @@ func interact():
  State.notice=""
  if treasures.open_near(hero.position):return
  if dungeon:
+  if region_id=="canopy" and not State.hero.respec.rescued and hero.position.distance_to(State.RESPEC_RESCUE_POS)<2.0:rescue_captive();return
   if hero.position.distance_to(Vector3(0,0,3))<2.5:enter_threshold(region_id,Vector3(0,0,-46),exit_threshold);return
   if info.mechanic=="heat":
    for shelter in HEAT_SHELTERS:
@@ -793,6 +808,7 @@ func interact():
    if hero.position.distance_to(MECHANISMS[i])<2.4:mechanism(i);return
   if hero.position.distance_to(BOSS)<4:boss_intro()
   return
+ if region_id=="canopy" and State.hero.respec.rescued and hero.position.distance_to(State.RESPEC_MENTOR_POS)<2.0:mentor_interact();return
  if region_id=="mournglen" and progress().cleared.has(region_id) and hero.position.distance_to(SEREN_POS)<2.4:
   dialogue.show_id("mournglen_seren",ExpeditionRules.meet_seren);return
  var door=TownServices.nearby(region_id,hero.position)
@@ -1068,3 +1084,39 @@ func _unhandled_input(event):
   KEY_C:character("companions")
   KEY_J:character("journal")
   KEY_F5:State.save_game();message="Saved."
+
+func build_captive():
+ captive=Node3D.new();captive.name="LivingRootCage";add_child(captive)
+ captive.position=Vector3(6.4,0,-38)
+ var roots=Color("786646")
+ var leaves=Color("a3bd71")
+ # Real root enclosure, openable west-facing latch at the reachable point.
+ for x in [-1.25,1.25]:
+  for z in [-1.35,1.35]:
+   RegionalArt.solid(captive,Vector3(x,1.45,z),Vector3(.24,2.9,.24),roots,"wood")
+ for x in [-1.25,1.25]:
+  for z in [-1.05,-.55,0,.55,1.05]:
+   RegionalArt.solid(captive,Vector3(x,1.20,z),Vector3(.12,2.4,.12),roots,"wood")
+ for z in [-1.35,1.35]:
+  for x in [-.9,-.45,0,.45,.9]:
+   RegionalArt.solid(captive,Vector3(x,1.20,z),Vector3(.14,2.4,.14),roots,"wood")
+ for y in [.30,2.35]:
+  for x in [-1.25,1.25]:RegionalArt.solid(captive,Vector3(x,y,0),Vector3(.18,.20,2.8),roots,"wood")
+  for z in [-1.35,1.35]:RegionalArt.solid(captive,Vector3(0,y,z),Vector3(2.7,.20,.18),roots,"wood")
+ Art.shape(captive,Vector3(-1.36,1.15,0),Vector3(.25,.48,.28),leaves,"cylinder")
+ MarshArt.npc(captive,Vector3.ZERO,"Mentor Taran","Monk","Male")
+func rescue_captive():
+ State.remember_position(hero.position)
+ if not State.can_rescue_mentor():
+  message="The living ward is still binding him. Restore the Fang Keeper first."
+  return
+ dialogue.show_lines([["Mentor Taran","You quieted the Fang Keeper! Those roots seized me while I was searching for the old ways. Pull the green latch; I can finally leave."],["Hero","You're safe now. Can you make it back to Leafhaven?"],["Mentor Taran","Yes. I'll wait by the southern square. I can't repay your courage in coin, but I can help you find a new path. Come speak with me whenever you're ready."]],func():
+  if State.rescue_mentor():
+   if is_instance_valid(captive):captive.queue_free()
+   message="Taran is free. Speak to him in Leafhaven when you wish. Optional: continue your journey now.")
+func mentor_interact():
+ if State.hero.respec.used:
+  dialogue.show_lines([["Mentor Taran","You've chosen your new path. Walk it bravely, my friend. The gift can only be given once."]]);return
+ State.remember_position(hero.position)
+ dialogue.show_lines([["Mentor Taran","A traveler can learn from every road, but sometimes the road leads somewhere new. In thanks for freeing me, I can help you begin your training anew."],["Mentor Taran","Your earned skill points, both class and weapon, will return to you. You may select any three distinct classes, but this is a single gift. Your belongings and companion remain yours."],["Mentor Taran","There is no need to decide today. Come back whenever you wish, even after the final oath."]],func():
+  if State.can_change_class():character("respec"))

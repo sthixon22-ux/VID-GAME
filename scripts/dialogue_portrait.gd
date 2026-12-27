@@ -1,6 +1,6 @@
 class_name DialoguePortrait
 extends SubViewport
-const PEOPLE={"Gate attendant":["Ranger","Male"],"Seren":["Druid","Female"],"Mira":["Healer","Female"],"King Aldren":["Paladin","Male"],"Messenger Elian":["Ranger","Male"],"Warden Iona":["Druid","Female"],"Healer Sella":["Healer","Female"],"Ferryman Jory":["Ranger","Male"],"Archivist Safiya":["Wizard","Female"],"Forgekeeper Brann":["Warrior","Male"],"Captain Rowan":["Warrior","Male"],"Artisan Nessa":["Wizard","Female"],"Keeper Oren":["Druid","Male"]}
+const PEOPLE={"Mentor Taran":["Monk","Male"],"Gate attendant":["Ranger","Male"],"Seren":["Druid","Female"],"Mira":["Healer","Female"],"King Aldren":["Paladin","Male"],"Messenger Elian":["Ranger","Male"],"Warden Iona":["Druid","Female"],"Healer Sella":["Healer","Female"],"Ferryman Jory":["Ranger","Male"],"Archivist Safiya":["Wizard","Female"],"Forgekeeper Brann":["Warrior","Male"],"Captain Rowan":["Warrior","Male"],"Artisan Nessa":["Wizard","Female"],"Keeper Oren":["Druid","Male"]}
 var world:Node3D
 var model:Node3D
 var camera:Camera3D

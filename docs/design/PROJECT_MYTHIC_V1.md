@@ -198,13 +198,7 @@ Secondary classes should remain meaningful without overpowering the primary clas
 
 ### Class switching
 
-The player should eventually be able to change primary and secondary classes at designated locations or through another controlled system.
-
-Invested skill points and unlocked abilities must remain saved when a class is unequipped.
-
-Class progression must not be lost when switching classes.
-
-The exact unlocking conditions for class switching remain to be determined.
+The player is offered one optional full class reassignment after Chapter 5. A rescued mentor from the Temple of Verdant Fangs returns to Canopy Reach and offers the hero a fresh path. The player may decline and return later, including in postgame. The primary and both secondary roles can be changed to any three distinct classes. Confirming the reassignment refunds every invested class and weapon skill point, leaving them available for the player's own redistribution; the new classes do not automatically gain their strongest abilities. Level, total earned points, inventory, companion bonds, completed quests and the world state remain intact. An unused opportunity may also be accessible at the established postgame reassignment location; there is only one use per adventure. Cancelling or declining does not consume it.
 
 ---
 
@@ -587,9 +581,7 @@ Skill points determine which eligible abilities the player actually unlocks.
 
 ### Skill persistence
 
-Skill investments remain saved permanently unless the game later introduces an intentional respec system.
-
-Switching classes does not erase progress.
+Skill investments remain saved permanently except when the player deliberately confirms the Chapter 5 one-time full reassignment. That reset refunds both class and weapon investments rather than taking away earned points.
 
 ### Weapon mastery
 
@@ -654,9 +646,7 @@ Unavailable:
 - Ranger mythic abilities.
 - Druid mythic abilities.
 
-If Ranger later becomes primary, unlocked Ranger mythic abilities become available and Paladin mythic abilities become temporarily unavailable.
-
-No skill points or unlocks are lost.
+If Ranger becomes primary through the one-time reassignment, the player may reinvest refunded points into its mythic once eligible. Only the current primary class may use its unlocked mythic.
 
 ### Mythic ability philosophy
 
@@ -1992,9 +1982,7 @@ Unlock a Ranger mythic ability while Ranger is secondary.
 
 Confirm that it remains unavailable.
 
-Switch Ranger to primary.
-
-Confirm that it becomes available without reinvesting skill points.
+After Chapter 5, confirm the full reassignment with Ranger as primary. Verify that all invested points are refunded and the mythic remains unavailable until reinvested. Verify that cancelling leaves points and roles intact, and that the confirmed reset cannot be used twice.
 
 **Equipment test**
 
@@ -2048,8 +2036,6 @@ The following topics are not yet settled:
 - Exact level cap.
 - Exact XP curve.
 - Skill-point economy.
-- Respec rules.
-- Class switching requirements.
 - Class chemistry formulas.
 - Final spell lists.
 - Exact ability damage and MP costs.

@@ -102,7 +102,7 @@ func refresh_stats():
  for role in [primary]+secondaries:
   for family in State.classes[role].proficiencies:
    if not profs.has(family): profs.append(family)
- details.text="%s / %s / %s\n60%% primary + 20%% each secondary. Roles stay fixed for the story; postgame reassignment is available in Vesper Archive.\nLevel 1: %s\nLevel 10: %s\nWeapons: %s" % [primary,secondaries[0],secondaries[1],GameRules.summary(combined),GameRules.summary(future),", ".join(profs)]
+ details.text="%s / %s / %s\n60%% primary + 20%% each secondary. One optional full class and weapon skill reset becomes available after Chapter 5.\nLevel 1: %s\nLevel 10: %s\nWeapons: %s" % [primary,secondaries[0],secondaries[1],GameRules.summary(combined),GameRules.summary(future),", ".join(profs)]
 func update_preview():
  var appearance={"skin":skin,"hair":hair,"dye":dye,"sex":sex,"class":primary}
  var pos=actor.position

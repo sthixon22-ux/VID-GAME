@@ -31,6 +31,21 @@ func run():
   if child is Button and child.text.begins_with("Visit Vesper inn"):child.pressed.emit();break
  await settle()
  verify(get_tree().current_scene.scene_file_path=="res://scenes/town_interior.tscn" and State.can_change_class(),"Direct postgame inn opens real class reassignment location")
+ State._input(key);await settle()
+ menu=get_tree().current_scene
+ verify(menu is DeveloperTour,"F8 returns to tour destinations from the Vesper inn")
+ for child in menu.menu.get_children():
+  if child is Button and child.text.begins_with("Visit Mentor Taran"):child.pressed.emit();break
+ await settle()
+ var town=get_tree().current_scene
+ verify(town.scene_file_path=="res://scenes/canopy.tscn" and State.hero.respec.rescued and not State.hero.respec.used,"Chapter 5 tour preview visits the actual rescued mentor")
+ town.hero.position=State.RESPEC_MENTOR_POS;town.interact()
+ while town.dialogue.active:town.dialogue.advance()
+ await settle()
+ var respec=get_tree().current_scene
+ verify(respec.scene_file_path=="res://scenes/character.tscn" and respec.page=="respec","Tour preview opens the actual class respec UI")
+ respec.cancel_respec();await settle()
+ verify(not State.hero.respec.used,"Declining tour preview leaves its entitlement unspent")
  for entry in DeveloperTour.bosses():
   if entry[3]==1000:DeveloperTour.fight(entry);break
  get_tree().change_scene_to_file("res://scenes/battle.tscn");await settle()

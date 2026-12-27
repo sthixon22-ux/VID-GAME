@@ -45,7 +45,7 @@ The inherited power, **Emberblood**, manifests as resonance with bells, warding 
 | 2 | Sunken Reliquary | Mirefen / marsh | Raising and lowering water; reed bridges | First broken treaty tablet | 8–15 |
 | 3 | Emberglass Tomb | Sahir Expanse / hot desert | Light-reflecting mirrors and shifting sand | Royal archive shows erased borderlands | 15–23 |
 | 4 | Ironroot Bastion | Kharholt / mountains | Mechanical lifts, siege gates | Discover both kingdoms' weapon trade | 23–31 |
-| 5 | Temple of Verdant Fangs | Canopy Reach / jungle | Living-vine growth paths | Nature wards respond to Emberblood | 31–39 |
+| 5 | Temple of Verdant Fangs | Canopy Reach / jungle | Living-vine growth paths | Nature wards respond to Emberblood; rescue a mentor who offers one optional full class and weapon respec | 31–39 |
 | 6 | Frostbound Citadel | Nivehold / tundra | Heat shelter and ice switches | Seren's expedition records | 39–47 |
 | 7 | Stormwatch Spire | Galecrest / storm coast | Rotating wind bridges and lightning rods | Gate network begins awakening | 47–55 |
 | 8 | Hollow Crown Vault | Underdeep / subterranean ruins | Ancestral seal puzzles | **Vaelor is the hero's father** | 55–63 |
@@ -86,6 +86,10 @@ No combat advantage should trivialize one of the twelve classes. These are provi
 
 ## Branch design
 Choice must be **explicit and reversible until confirmation**, made near #12. Branch flags persist. Anti-Vaelor path leads to the demonic citadel, father confrontation and political aftermath. Pro-Vaelor path leads to capital Aurel, human king confrontation and aftermath. Both should have full playable dungeon, boss, epilogue and postgame flags. Neither ending is the “wrong” one.
+
+## Cinematic pacing and player comprehension
+
+Use brief in-world story scenes at pivotal discoveries, guardian confrontations, and moments of consequence. Frame the actual hero, relevant NPCs, seals, environments and guardians. Each scene should explain what has happened, why it matters and why the next destination follows, without revealing Vaelor's parentage before dungeon 8. Provide deliberate advance/skip controls, preserve movement and quest progression when dismissed, and avoid replaying completed scenes on ordinary re-entry. Chapter 5 introduces a rescued mentor and the optional one-time reassignment as a story reward, not an obligatory menu interruption.
 
 ## Scope discipline
 Build region-by-region after a playable transition from the current demo. Do not auto-populate 12 unfinished scenes and call the campaign done. Retain existing NPC names, dialogue and mechanics; avoid spoiling the ancestry in Act I UI or quest text.

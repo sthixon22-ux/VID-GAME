@@ -20,6 +20,9 @@ var model_yaw=PI+0.35
 var pending_companion=""
 var companion_tree_id="dire_wolf"
 var companion_skill="predator"
+var respec_draft:Array=[]
+var respec_confirming=false
+var respec_panel:VBoxContainer
 func _ready():
  selected_class=State.hero.primary
  var layer=CanvasLayer.new()
@@ -65,11 +68,13 @@ func content_panel(pos: Vector2, size_: Vector2) -> VBoxContainer:
  layer_.queue_free()
  return box
 func show_page(which: String):
+ if page=="respec" and which!="respec":respec_draft=[];respec_confirming=false
  page=which
  header_title.text="%s / %s · LEVEL %s · %s GOLD" % [State.hero.profile.name,State.hero.primary,State.hero.level,State.hero.gold]
  clear_body()
  match which:
   "skills": build_skills()
+  "respec": build_respec()
   "shop": build_shop()
   "companions": build_companions()
   "companion_tree":build_companion_tree()
@@ -186,14 +191,10 @@ func refresh_skill_info():
   show_page("skills"))
  UI.label(info,"%s · %s SP · No level or victory requirements" % [node.rarity,node.cost])
  learn.disabled=learned or not missing.is_empty() or State.hero.points<int(node.cost) or not State.active_classes().has(selected_class)
- if State.can_change_class():
-  UI.label(info,"Postgame role reassignment. Learned skills and owned gear are preserved; incompatible gear is stowed.")
-  for slot_ in ["primary","secondary_1","secondary_2"]:
-   var role=slot_
-   UI.button(info,"Assign "+selected_class+" as "+role.replace("_"," "),func():
-    if State.set_class_slot(role,selected_class):show_page("skills"))
- else:UI.label(info,"Class roles remain fixed through the story. Reassign at the Vesper Archive inn after the ending.")
- UI.label(info,"All learned class stat bonuses remain permanent. A full tree costs 60 shared SP; earn 2 per level. Only points and prerequisite paths gate nodes.")
+ if State.can_change_class():UI.button(info,"Review one-time full respec",func():show_page("respec"))
+ elif State.hero.respec.used:UI.label(info,"Your one-time class and weapon respec has been used.")
+ else:UI.label(info,"Class roles remain fixed unless you use the one-time respec from Mentor Taran in Leafhaven after Chapter 5 (or the Archive inn after the ending).")
+ UI.label(info,"Learned class bonuses remain until a confirmed full respec. A full tree costs 60 shared SP; earn 2 per level. Only points and prerequisite paths gate nodes.")
  constrain_page(info)
 func _process(delta):
  time_+=delta
@@ -464,7 +465,11 @@ func build_journal():
  if State.hero.journey.finished:
   paragraph(left,"MIREFEN: "+MirefenRules.goal(State.hero))
   var campaign=ExpeditionRules.progress(State.hero)
-  if not campaign.ending.is_empty():paragraph(left,"CAMPAIGN COMPLETE · "+("Opposed Vaelor" if campaign.ending=="human_crown" else "Opposed Aldren")+" · Postgame exploration and archive role reassignment unlocked.")
+  if campaign.cleared.has("canopy"):
+   if State.hero.respec.used:paragraph(left,"One-time respec: used.")
+   elif State.hero.respec.rescued:paragraph(left,"Optional: visit Mentor Taran near Leafhaven's south square in Canopy Reach whenever you want to reset all class and weapon skill points and choose new roles.")
+   else:paragraph(left,"Optional: return to the Temple of Verdant Fangs in Canopy Reach. A traveler is trapped beside the restored Fang Keeper's chamber; free him to unlock a one-time full class and weapon respec.")
+  if not campaign.ending.is_empty():paragraph(left,"CAMPAIGN COMPLETE · "+("Opposed Vaelor" if campaign.ending=="human_crown" else "Opposed Aldren")+" · Postgame exploration unlocked. "+("One-time respec already used." if State.hero.respec.used else "Unused one-time respec available at the Archive inn."))
   for region in ExpeditionRules.regions:
    if ExpeditionRules.accessible(State.hero,region):
     paragraph(left,region.to_upper()+": "+ExpeditionRules.goal(State.hero,region))
@@ -560,3 +565,60 @@ func travel_choices(companion_field:bool):
     var success=CompanionRules.field(State.hero,destination) if companion_field else State.use_item("waystone",destination)
     if success:leave())
  UI.button(panel,"Cancel — spend nothing",func():show_page("inventory"))
+
+func build_respec():
+ respec_panel=content_panel(Vector2(240,12),Vector2(800,540))
+ UI.label(respec_panel,"A NEW PATH · ONE-TIME RESPEC").add_theme_font_size_override("font_size",27)
+ if not State.can_change_class():
+  paragraph(respec_panel,"This gift has already been used or is unavailable here. Find Mentor Taran after rescuing him at the Temple of Verdant Fangs.")
+  UI.button(respec_panel,"Back to class trees",func():show_page("skills"));return
+ if respec_draft.size()!=3:respec_draft=[State.hero.primary]+State.hero.secondary.duplicate()
+ paragraph(respec_panel,"All %s earned skill points return to your pool. Every purchased class and weapon node resets, including Freedom. Level, experience, gold, belongings, companion and story are preserved. Newly incompatible equipment goes into your bag." % State.respec_total_points())
+ if respec_confirming:
+  UI.label(respec_panel,"CONFIRM YOUR NEW PATH").add_theme_font_size_override("font_size",22)
+  paragraph(respec_panel,"Primary: %s
+Secondaries: %s and %s
+This consumes your only respec, even if the selected roles stay the same." % respec_draft)
+  UI.button(respec_panel,"Confirm one-time respec",confirm_respec)
+  UI.button(respec_panel,"Back to edit classes",func():respec_confirming=false;show_page("respec"))
+  UI.button(respec_panel,"Save it for later",cancel_respec)
+  return
+ for i in 3:
+  var index=i
+  var row=HBoxContainer.new();respec_panel.add_child(row)
+  UI.label(row,["Primary (60%)","Secondary 1 (20%)","Secondary 2 (20%)"][i]).custom_minimum_size=Vector2(210,0)
+  var picker=OptionButton.new();row.add_child(picker);picker.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+  for value in State.classes:picker.add_item(value)
+  picker.select(State.classes.keys().find(respec_draft[i]))
+  picker.item_selected.connect(func(selected):select_respec_role(index,String(State.classes.keys()[selected])))
+ var preview=GameRules.combined_stats(State.classes,respec_draft[0],respec_draft.slice(1,3),int(State.hero.level))
+ paragraph(respec_panel,"Base stats at level %s (before gear, companion bonuses or new skill investments):
+%s" % [State.hero.level,GameRules.summary(preview)])
+ var profs:Array=[]
+ for role in respec_draft:
+  for family in State.classes[role].proficiencies:
+   if not profs.has(family):profs.append(family)
+ paragraph(respec_panel,"New weapon proficiencies: "+", ".join(profs))
+ var available_weapon=false
+ for item in State.equipment_data:
+  if State.equipment_data[item].slot=="Weapon" and State.owns(item) and profs.has(State.equipment_data[item].get("weapon_type","")):available_weapon=true;break
+ if not available_weapon and not profs.has("unarmed"):paragraph(respec_panel,"You don't yet own a compatible weapon for this combination. Your current gear stays in your bag; consider buying a suitable weapon before traveling.")
+ UI.button(respec_panel,"Review selected classes",func():respec_confirming=true;show_page("respec"))
+ UI.button(respec_panel,"Save it for later",cancel_respec)
+func select_respec_role(index:int,value:String):
+ if respec_confirming or index<0 or index>=respec_draft.size() or not State.classes.has(value):return
+ var existing=respec_draft.find(value)
+ if existing>=0:respec_draft[existing]=respec_draft[index]
+ respec_draft[index]=value
+ show_page("respec")
+func cancel_respec():
+ respec_draft=[];respec_confirming=false
+ leave()
+func confirm_respec():
+ if not respec_confirming or not State.can_change_class() or respec_draft.size()!=3:return
+ if State.respec_classes(respec_draft[0],respec_draft.slice(1,3)):
+  respec_draft=[];respec_confirming=false
+  selected_class=State.hero.primary;selected_skill="oath"
+  Sound.cue("confirm");show_page("skills")
+ else:
+  paragraph(respec_panel,"The respec was not saved. Your previous build is unchanged; try again when saving is available.")
