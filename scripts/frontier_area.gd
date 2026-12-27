@@ -27,6 +27,8 @@ var boss:Node3D
 var gate:Node3D
 var mechanism_models:Array=[]
 var vine_bridges:Array=[]
+var ice_gates:Array=[]
+const HEAT_SHELTERS=[Vector3(-18,0,4),Vector3(18,0,-14),Vector3(-18,0,-40)]
 var yaw=0.0
 var pitch=-.5
 var clock=0.0
@@ -50,6 +52,7 @@ func _ready():
    if dungeon:
     child.environment.background_mode=Environment.BG_COLOR;child.environment.background_color=Color("15202c");child.environment.fog_enabled=false
    elif region_id=="sahir":child.environment.fog_light_color=Color("d1b68b");child.environment.ambient_light_color=Color("e2cfae")
+   elif info.mechanic=="heat":child.environment.fog_light_color=Color("d9e5ed");child.environment.ambient_light_color=Color("c4dae6")
  if dungeon:build_dungeon()
  else:build_region()
  hero=Art.actor("Hero",State.hero.equipment);add_child(hero)
@@ -86,7 +89,7 @@ func targets()->Array:
  return result
 func terrain(color_:Color)->ShaderMaterial:
  var material=ShaderMaterial.new();material.shader=load("res://assets/shaders/frontier_ground.gdshader")
- var type_="dirt" if region_id=="sahir" else "grass"
+ var type_="dirt" if region_id=="sahir" or info.mechanic=="heat" else "grass"
  material.set_shader_parameter("detail",load("res://assets/textures/rpg/"+type_+"_albedo.png"))
  material.set_shader_parameter("normal_detail",load("res://assets/textures/rpg/"+type_+"_normal.png"))
  material.set_shader_parameter("tint",color_)
@@ -111,7 +114,7 @@ func build_region():
  for pos in [Vector3(-8,0,5),Vector3(8,0,5),Vector3(-8,0,-3),Vector3(8,0,-3)]:VillageArt.cottage(self,pos)
  TownServices.signs(self,region_id)
  MarshArt.npc(self,GUIDE,info.quest_npc,info.npc_class,info.npc_sex)
- MarshArt.npc(self,Vector3(4,0,-8),info.side_npc,"Ranger","Female")
+ MarshArt.npc(self,Vector3(4,0,-8),info.side_npc,"Ranger",info.get("side_sex","Female"))
  var reserved=reserved_terrain_points()
  for i in 52:
   var rng=RandomNumberGenerator.new();rng.seed=1330+i*31+(int(info.number)-3)*500
@@ -123,6 +126,11 @@ func build_region():
   rock_footprints.append({"center":p,"radius":Vector2(size_.x*.5+.35,size_.z*.5+.35)})
   CameraObstacles.box(self,rock.position,size_*.8)
   if region_id=="kharholt" and i%3==0:Art.tree(self,p,1.0)
+  if info.mechanic=="heat":
+   Art.shape(self,p+Vector3(0,size_.y*.82,0),Vector3(size_.x*.86,.5,size_.z*.84),Color("e5eef0"))
+   if i%3==0:
+    for j in 3:
+     Art.shape(self,p+Vector3(2.2+j*.5,1.4+j*.4,.2),Vector3(.65,2.5+j*.5,.55),Color("b8dbe8"),"cone")
   if info.mechanic=="vines":
    Art.tree(self,p,1.3+rng.randf()*.65)
    for j in 4:
@@ -163,6 +171,13 @@ func build_landmarks():
    var plank=Art.box(self,Vector3(29+i*.3,.4+i*.12,-30),Vector3(2,.16,.25),Color.WHITE)
    plank.rotation.z=.4;plank.material_override=Art.surface(Color("b0926d"),"wood",1)
   VillageArt.piece(self,"Prop_Crate",Vector3(30,0,-32),Vector3(1.2,1.1,1.2))
+ elif info.mechanic=="heat":
+  for i in 11:
+   var x=-54 if i%2==0 else 54
+   Art.shape(self,Vector3(x,6,-62+i*8),Vector3(23,28+sin(i)*6,20),Color("d1e1e8"),"cone")
+  for pos in targets():
+   Art.box(self,pos+Vector3(2.2,.1,2),Vector3(2.1,.2,2.1),Color("a8c8db"))
+   for side in [-1,1]:Art.shape(self,pos+Vector3(side*1.7,1.5,-1.8),Vector3(.45,3,.5),Color("c0dfe8"),"cone")
  elif info.mechanic=="vines":
   # Tall canopies outside the walkable boundary frame the tropical valley.
   for i in 14:
@@ -207,6 +222,28 @@ func build_dungeon():
    vine_bridges.append({"model":bridge,"cells":gaps[index]})
   refresh_vines()
  else:RoomLayout.build(self,cells,Color(info.dungeon_color))
+ if info.mechanic=="heat":
+  # Frozen portcullises seal the east, west, and final passage. Unlike
+  # the jungle's floor gaps, these are solid ice on existing floor.
+  var gates:Array=[[],[],[]]
+  for z in [-10,-9,-8]:
+   gates[0].append(Vector2i(4,z))
+   gates[1].append(Vector2i(-5,z))
+  for x in [-1,0,1]:gates[2].append(Vector2i(x,-13))
+  for i in 3:
+   var barrier=Node3D.new();add_child(barrier)
+   for cell in gates[i]:
+    var pos=Vector3(cell.x*2,1.35,cell.y*2)
+    Art.box(barrier,pos,Vector3(1.98,2.7,1.98),Color("84bedc")).material_override=Art.surface(Color("a7d0e4"),"metal",1)
+    Art.shape(barrier,pos+Vector3(0,1.5,0),Vector3(1.3,1.6,1.3),Color("c9e6ec"),"cone")
+   ice_gates.append({"model":barrier,"cells":gates[i]})
+   var shelter=HEAT_SHELTERS[i]
+   Art.shape(self,shelter+Vector3(0,.55,0),Vector3(1.2,1.1,1.2),Color("6f675c"),"cylinder")
+   var flame=Art.shape(self,shelter+Vector3(0,1.25,0),Vector3(.65,.9,.65),Color("f0ab66"),"cone")
+   flame.material_override=BattleMotion.effect_material(Color("f6a060"))
+   var light=OmniLight3D.new();add_child(light);light.position=shelter+Vector3(0,1.7,0);light.light_color=Color("efa060");light.omni_range=4.5;light.light_energy=2
+   Art.sign_(self,shelter+Vector3(0,2.6,0),"Warming shelter [E]")
+  refresh_ice()
  for pos in [Vector3.ZERO,Vector3(-18,0,0),Vector3(0,0,-18),Vector3(18,0,-18),Vector3(-18,0,-36),BOSS]:
   for x in [-4,4]:MarshArt.lantern(self,pos+Vector3(x,0,-3))
   var ring=Art.shape(self,pos+Vector3(0,.03,0),Vector3(5,.05,5),Color("b8a478"),"cylinder")
@@ -220,6 +257,9 @@ func build_dungeon():
    var beam=Art.box(beam_root,Vector3(0,0,-2),Vector3(.045,.045,4),Color("f3d995"))
    beam.material_override=BattleMotion.effect_material(Color("f3d995"),.75)
    mechanism_models.append({"mirror":mirror,"beam":beam_root})
+  elif info.mechanic=="heat":
+   var crystal=Art.shape(self,p+Vector3(0,1.45,0),Vector3(.9,1.8,.9),Color("a9d4e8"),"cone")
+   mechanism_models.append({"mirror":crystal})
   elif info.mechanic=="vines":
    var bloom=Art.shape(self,p+Vector3(0,1.4,0),Vector3(1.35,1.3,1.35),Color("7dab4e"))
    for j in 6:
@@ -229,17 +269,25 @@ func build_dungeon():
   else:
    var wheel=Art.shape(self,p+Vector3(0,1.6,0),Vector3(1.8,.25,1.8),Color("b78f60"),"cylinder")
    mechanism_models.append({"mirror":wheel})
-  Art.sign_(self,p+Vector3(0,3,0),("Sun mirror" if region_id=="sahir" else ("Living root altar" if info.mechanic=="vines" else "Steam lift"))+" %s [E]" % (i+1))
+  Art.sign_(self,p+Vector3(0,3,0),("Sun mirror" if region_id=="sahir" else ("Living root altar" if info.mechanic=="vines" else ("Ice switch" if info.mechanic=="heat" else "Steam lift")))+" %s [E]" % (i+1))
  Art.sign_(self,Vector3(0,2.4,3),"[E] Return to "+info.name)
- Art.sign_(self,Vector3(0,2.4,-18),"DAWN faces EAST · DUSK faces WEST · MOON faces SOUTH" if region_id=="sahir" else ("Water first · Light next · Join the roots" if info.mechanic=="vines" else "Cool the west anvil, then vent the east. Watchers carry the valve keys."))
+ Art.sign_(self,Vector3(0,2.4,-18),"DAWN faces EAST · DUSK faces WEST · MOON faces SOUTH" if region_id=="sahir" else ("Water first · Light next · Join the roots" if info.mechanic=="vines" else ("Warm at a shelter before touching the frozen switches." if info.mechanic=="heat" else "Cool the west anvil, then vent the east. Watchers carry the valve keys.")))
  gate=Art.box(self,Vector3(0,1.5,-28),Vector3(5.5,3,.5),Color("a38d67"));gate.material_override=Art.surface(Color("a38d67"),"metal",2)
  boss=Art.actor(info.boss_model)
  add_child(boss);boss.position=BOSS
  Art.sign_(self,BOSS+Vector3(0,5,0),info.boss_title)
  var foes:Array=info.dungeon_mobs
  var homes=[Vector3(-12,0,0),Vector3(12,0,-18),Vector3(0,0,-16),Vector3(-18,0,-29),Vector3(-18,0,-38)]
- if info.mechanic=="vines":homes[2]=Vector3(-18,0,-29);homes[3]=Vector3(0,0,-16)
+ if info.mechanic in ["vines","heat"]:homes[2]=Vector3(-18,0,-29);homes[3]=Vector3(0,0,-16)
  for i in foes.size():spawn(homes[i],foes[i],int(info.number)*1000+100+i)
+func refresh_ice():
+ for i in ice_gates.size():
+  ice_gates[i].model.visible=not progress().ice_switches.has(region_id+str(i))
+ if is_instance_valid(hud):hud.map.queue_redraw()
+func warm_shelter():
+ if not progress().warmth.has(region_id):progress().warmth.append(region_id)
+ State.notice="Warm hands · enough heat to thaw one ice switch."
+ State.save_game()
 func refresh_vines():
  for i in vine_bridges.size():
   var bridge=vine_bridges[i]
@@ -257,6 +305,10 @@ func spawn(point:Vector3,species:String,id:int):
 func modal()->bool:return transitioning or dialogue.active or options.active or auto_panel.active or menu.get_parent().get_parent().visible or puzzle.get_parent().get_parent().visible
 func walkable(p:Vector3)->bool:
  if dungeon:
+  if info.mechanic=="heat":
+   var cell=Vector2i(floori((p.x+1)/2),floori((p.z+1)/2))
+   for i in ice_gates.size():
+    if not progress().ice_switches.has(region_id+str(i)) and ice_gates[i].cells.has(cell):return false
   if p.z< -28 and absf(p.x)<9 and not ExpeditionRules.can_open(State.hero,region_id):return false
   return RoomLayout.contains(cells,p)
  if absf(p.x)>43 or p.z< -65 or p.z>25:return false
@@ -288,6 +340,8 @@ func _process(delta):
    if region_id=="sahir":
     mechanism_models[i].mirror.rotation.y=int(progress().mirrors[i])*PI/2
     mechanism_models[i].beam.rotation.y=int(progress().mirrors[i])*PI/2
+   elif info.mechanic=="heat":
+    mechanism_models[i].mirror.rotation.z=PI/2 if progress().ice_switches.has(region_id+str(i)) else 0
    elif info.mechanic=="vines":
     mechanism_models[i].mirror.scale=Vector3.ONE*(1.35 if progress().vines.has(region_id+str(i)) else .75)
    else:mechanism_models[i].mirror.rotation.y=PI/2 if progress().lifts.has("west" if i==0 else "east") else 0
@@ -299,6 +353,9 @@ func prompt()->String:
  if not treasures.nearby(hero.position).is_empty():return "[E] Open treasure chest"
  if dungeon:
   if hero.position.distance_to(Vector3(0,0,3))<2.5:return "[E] Return to "+info.name
+  if info.mechanic=="heat":
+   for shelter in HEAT_SHELTERS:
+    if hero.position.distance_to(shelter)<2.5:return "[E] Warm hands at shelter"
   for p in MECHANISMS:
    if hero.position.distance_to(p)<2.4:return "[E] Inspect chamber mechanism"
   if hero.position.distance_to(BOSS)<4:return "[E] Speak with the guardian"
@@ -319,6 +376,9 @@ func interact():
  if treasures.open_near(hero.position):return
  if dungeon:
   if hero.position.distance_to(Vector3(0,0,3))<2.5:travel(region_id,Vector3(0,0,-46));return
+  if info.mechanic=="heat":
+   for shelter in HEAT_SHELTERS:
+    if hero.position.distance_to(shelter)<2.5:warm_shelter();return
   for i in MECHANISMS.size():
    if hero.position.distance_to(MECHANISMS[i])<2.4:mechanism(i);return
   if hero.position.distance_to(BOSS)<4:boss_intro()
@@ -356,6 +416,20 @@ func mechanism(index:int):
   UI.label(puzzle,"Facing: "+["North","East","South","West"][progress().mirrors[index]])
   UI.button(puzzle,"Rotate mirror clockwise",func():progress().mirrors[index]=(int(progress().mirrors[index])+1)%4;State.save_game();mechanism(index))
   UI.label(puzzle,"All three beams align. The guardian chamber is open." if ExpeditionRules.can_open(State.hero,region_id) else "A beam waits for the other chambers.")
+ elif info.mechanic=="heat":
+  var thawed=progress().ice_switches.has(region_id+str(index))
+  var previous=index==0 or progress().ice_switches.has(region_id+str(index-1))
+  var guarded=not progress().rooms.has(str(int(info.number)*1000+100+index))
+  var warm=progress().warmth.has(region_id)
+  UI.label(puzzle,"FROZEN SWITCH "+str(index+1))
+  UI.label(puzzle,"The frozen passage has opened." if thawed else "Warm hands melt the ice that holds the switch. Heat is spent when the ice thaws.")
+  if guarded:UI.label(puzzle,"Defeat the nearby protector first.")
+  elif not previous:UI.label(puzzle,"Thaw the previous switch first.")
+  elif not warm and not thawed:UI.label(puzzle,"Warm yourself at a shelter brazier.")
+  UI.button(puzzle,"Thaw ice switch",func():
+   if not thawed:
+    progress().warmth.erase(region_id)
+    progress().ice_switches.append(region_id+str(index));refresh_ice();State.save_game();mechanism(index)).disabled=thawed or guarded or not previous or not warm
  elif info.mechanic=="vines":
   var labels=["Water the nursery","Open the sunwell","Wake the heartroot"]
   var grown=progress().vines.has(region_id+str(index))

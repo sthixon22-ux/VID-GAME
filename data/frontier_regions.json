@@ -105,7 +105,9 @@
       "sand_drake",
       "dune_scarab",
       "glass_wisp"
-    ]
+    ],
+    "boss_speaker": "Namarra",
+    "side_sex": "Female"
   },
   "kharholt": {
     "name": "Kharholt Highlands",
@@ -213,7 +215,9 @@
       "forge_sentinel",
       "storm_roc",
       "forge_sentinel"
-    ]
+    ],
+    "boss_speaker": "Vorr",
+    "side_sex": "Female"
   },
   "canopy": {
     "name": "Canopy Reach",
@@ -222,7 +226,7 @@
     "rock": "53664c",
     "quest_npc": "Warden Elowen",
     "npc_class": "Druid",
-    "next": "",
+    "next": "nivehold",
     "prior": "kharholt",
     "dungeon": "verdant_fangs",
     "boss": "fang_keeper",
@@ -312,7 +316,7 @@
     "inscription": "Living wardstone",
     "back_label": "Kharholt Forge",
     "onward_label": "Snowmere trail",
-    "goal_cleared": "Living wards awakened · rest at Leafhaven",
+    "goal_cleared": "Living wards awakened · the Snowmere trail is open",
     "dungeon_color": "567353",
     "mechanic": "vines",
     "dungeon_mobs": [
@@ -321,6 +325,118 @@
       "canopy_wisp",
       "canopy_wisp",
       "thorncat"
-    ]
+    ],
+    "boss_speaker": "Silvana",
+    "side_sex": "Female"
+  },
+  "nivehold": {
+    "name": "Nivehold Tundra",
+    "town": "Snowmere",
+    "color": "a2b7bd",
+    "rock": "687e89",
+    "quest_npc": "Archivist Eydis",
+    "npc_class": "Wizard",
+    "next": "",
+    "prior": "canopy",
+    "dungeon": "frostbound",
+    "boss": "frost_warden",
+    "boss_id": 6300,
+    "title": "Frostbound Citadel",
+    "objective": "Recover three frost-bound expedition records, then visit Eydis.",
+    "locations": [
+      [
+        -27,
+        -12,
+        "Lost shelter"
+      ],
+      [
+        26,
+        -18,
+        "Silver pass"
+      ],
+      [
+        -23,
+        -37,
+        "Envoy archive"
+      ],
+      [
+        26,
+        -40,
+        "Glacier moraine"
+      ]
+    ],
+    "targets": [
+      [
+        -27,
+        -12
+      ],
+      [
+        26,
+        -18
+      ],
+      [
+        -23,
+        -37
+      ]
+    ],
+    "mobs": [
+      [
+        -18,
+        -6,
+        "frostling"
+      ],
+      [
+        22,
+        -12,
+        "rime_hound"
+      ],
+      [
+        -19,
+        -29,
+        "ice_sentinel"
+      ],
+      [
+        24,
+        -34,
+        "frostling"
+      ],
+      [
+        0,
+        -38,
+        "ice_sentinel"
+      ],
+      [
+        30,
+        7,
+        "frostling"
+      ]
+    ],
+    "reward_gold": 530,
+    "reward_xp": 880,
+    "number": 6,
+    "boss_model": "FrostWarden",
+    "boss_title": "SKADI · WARDEN OF THE FROZEN RECORD",
+    "boss_reward": "Emberglass Locket",
+    "npc_sex": "Female",
+    "side_npc": "Shelterkeeper Oskar",
+    "side_species": "frostling",
+    "side_count": 3,
+    "side_gold": 360,
+    "side_xp": 570,
+    "inscription": "Frozen expedition record",
+    "back_label": "Leafhaven",
+    "onward_label": "Galecrest road",
+    "goal_cleared": "Frozen records recovered · rest in Snowmere",
+    "dungeon_color": "8aa1b1",
+    "mechanic": "heat",
+    "dungeon_mobs": [
+      "frostling",
+      "rime_hound",
+      "ice_sentinel",
+      "frostling",
+      "ice_sentinel"
+    ],
+    "boss_speaker": "Skadi",
+    "side_sex": "Male"
   }
 }

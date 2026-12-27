@@ -638,5 +638,97 @@
       "Warden Elowen",
       "Snowmere kept a record of the envoys. When you reach its shelters, ask who arrived before the great closing."
     ]
+  ],
+  "nivehold_intro": [
+    [
+      "Archivist Eydis",
+      "Travelers used to come through this pass from both realms. Now the records are all we keep warm."
+    ],
+    [
+      "Hero",
+      "Silvana told me an envoy left something here."
+    ],
+    [
+      "Archivist Eydis",
+      "The blizzard scattered three packets. Bring the records from the lost shelter, silver pass and archive. Then we can open the citadel."
+    ]
+  ],
+  "nivehold_tablet_0": [
+    [
+      "Hero",
+      "A dispatch reads: “Seren, wardkeeper of the old crossings, requests passage north.” A second hand notes that her papers were sealed by royal command."
+    ]
+  ],
+  "nivehold_tablet_1": [
+    [
+      "Hero",
+      "The weather report mentions a party of refugees, supplied by merchants from both courts. No names are listed."
+    ]
+  ],
+  "nivehold_tablet_2": [
+    [
+      "Hero",
+      "A torn map traces a road to Galecrest, where an envoy was to carry a warning to the ships. Three frost-seals mark the citadel."
+    ]
+  ],
+  "nivehold_key": [
+    [
+      "Archivist Eydis",
+      "Skadi guards the original journals. Warm yourself at the shelter braziers before touching the ice switches; each switch takes the ember’s heat."
+    ],
+    [
+      "Hero",
+      "So the cold is part of the lock."
+    ],
+    [
+      "Archivist Eydis",
+      "Exactly. The chamber protectors must also stand down. Bring back the records, not their secrets for sale."
+    ]
+  ],
+  "nivehold_boss_before": [
+    [
+      "Skadi",
+      "The archive belongs to the dead, and the living keep changing their names."
+    ],
+    [
+      "Hero",
+      "I found Seren’s dispatch. I want to know why the records were sealed."
+    ],
+    [
+      "Skadi",
+      "A plea for safe passage became a decree of silence. The ice has kept both. Convince me you will hear the difference."
+    ]
+  ],
+  "nivehold_boss_after": [
+    [
+      "Skadi",
+      "The journal is yours. Seren crossed in winter, against the wishes of both courts. She carried a warning, not a weapon."
+    ],
+    [
+      "Hero",
+      "What happened to the people who traveled with her?"
+    ],
+    [
+      "Skadi",
+      "They vanished from the official record. Ask the lighthouse keepers at Galecrest why their ships never sailed."
+    ],
+    [
+      "Hero",
+      "I will find them."
+    ]
+  ],
+  "nivehold_after": [
+    [
+      "Archivist Eydis",
+      "The pages can be read again. I will copy them before the next storm."
+    ],
+    [
+      "Hero",
+      "The records point to Galecrest."
+    ],
+    [
+      "Archivist Eydis",
+      "Take the coastal road once it clears. Let neither crown tell you what those pages must mean."
+    ]
   ]
 }

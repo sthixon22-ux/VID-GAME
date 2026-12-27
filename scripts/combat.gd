@@ -202,6 +202,11 @@ func enemy_turn():
   var restored=mini(6,int(enemy.hp)-enemy_hp)
   enemy_hp+=restored
   emit("Goblin","Goblin",-restored,"Siphoned vitality")
+ if enemy.has("cold_drain") and not guarding and turns%2==0:
+  var drained=mini(int(h.mp),int(enemy.cold_drain))
+  if drained>0:
+   h.mp-=drained
+   emit("Goblin","Hero",0,"Rime chill · %s MP drained" % drained)
  if species=="bog_wisp" and turns%2==0:
   h.mp=maxi(0,int(h.mp)-3)
   emit("Goblin","Hero",0,"Lantern siphon · 3 MP drained")

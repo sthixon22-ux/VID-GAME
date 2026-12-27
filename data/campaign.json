@@ -72,12 +72,12 @@
       "id": "nivehold",
       "name": "Nivehold Tundra",
       "biome": "tundra",
-      "minimum_level": 39,
-      "maximum_level": 47,
+      "minimum_level": 20,
+      "maximum_level": 26,
       "main_dungeon": "dungeon_6",
       "unlocked_after": "dungeon_5",
       "starting_town": "snowmere",
-      "implementation": "planning"
+      "implementation": "playable_alpha"
     },
     {
       "id": "galecrest",
@@ -230,12 +230,12 @@
       "name": "Frostbound Citadel",
       "region_id": "nivehold",
       "number": 6,
-      "level_min": 39,
-      "level_max": 47,
+      "level_min": 20,
+      "level_max": 26,
       "central_mechanic": "heat_and_ice",
       "boss_id": "frost_warden",
-      "playable": false,
-      "existing_scene": null,
+      "playable": true,
+      "existing_scene": "res://scenes/frostbound.tscn",
       "requires": [
         "dungeon_5"
       ],
@@ -487,7 +487,7 @@
         ]
       },
       "notes": "Winter survival equipment",
-      "playable": false
+      "playable": true
     },
     {
       "id": "galecrest_port",

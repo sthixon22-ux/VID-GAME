@@ -265,7 +265,12 @@ func sanctuary_arena():
  light.light_energy=0.75
  light.shadow_enabled=true
  add_child(light)
- Art.box(self,Vector3(0,-0.2,0),Vector3(24,0.4,22),Color.WHITE).material_override=Art.surface(Color("b29a76") if State.enemy_id=="glass_sentinel" else (Color("626f78") if State.enemy_id=="ironroot_colossus" else Color("8a9b8d")),"stone",10)
+ var biome=ExpeditionRules.region_for(State.hero.journey.region)
+ var floor_color=Color("8a9b8d")
+ if State.enemy_id=="glass_sentinel":floor_color=Color("b29a76")
+ elif State.enemy_id=="ironroot_colossus":floor_color=Color("626f78")
+ elif ExpeditionRules.regions.has(biome) and biome not in ["sahir","kharholt"]:floor_color=Color(ExpeditionRules.regions[biome].dungeon_color if ExpeditionRules.is_dungeon(State.hero.journey.region) else ExpeditionRules.regions[biome].color)
+ Art.box(self,Vector3(0,-0.2,0),Vector3(24,0.4,22),Color.WHITE).material_override=Art.surface(floor_color,"stone",10)
  for i in range(10):
   var angle=i*TAU/10
   var pos=Vector3(sin(angle)*9,0,cos(angle)*9)

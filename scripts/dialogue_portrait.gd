@@ -19,14 +19,20 @@ func show_speaker(who:String):
  identity=who
  if model:world.remove_child(model);model.queue_free()
  var humanoid=true
+ var role:Array=PEOPLE.get(who,[])
+ var boss_model=""
+ for region in ExpeditionRules.regions.values():
+  if who==region.quest_npc:role=[region.npc_class,region.npc_sex]
+  elif who==region.side_npc:role=["Ranger",region.get("side_sex","Female")]
+  elif who==region.get("boss_speaker",""):boss_model=region.boss_model
  if who=="Hero":
   var appearance=State.hero.profile.duplicate(true);appearance["class"]=State.hero.primary
   model=HeroVisual.new(State.hero.equipment,appearance)
- elif PEOPLE.has(who):model=HeroVisual.new({"Chest":"Leather Vest","Weapon":"None","Shield":"None"},{"class":PEOPLE[who][0],"sex":PEOPLE[who][1]})
+ elif not role.is_empty():model=HeroVisual.new({"Chest":"Leather Vest","Weapon":"None","Shield":"None"},{"class":role[0],"sex":role[1]})
  else:
   humanoid=false
   var kinds={"The Hollow Warden":"Warden","Keeper of the Drowned Oath":"ReliquaryKeeper","Namarra":"GlassSovereign","Vorr":"IronrootColossus","Wolf":"Wolf"}
-  model=Art.actor(kinds.get(who,"Wolf"))
+  model=Art.actor(boss_model if not boss_model.is_empty() else kinds.get(who,"Wolf"))
  world.add_child(model);model.rotation.y=PI
  if humanoid:
   camera.position=Vector3(0,1.6,1.12);camera.look_at(Vector3(0,1.57,0))

@@ -1,8 +1,8 @@
 # Verdant Oath — The Bell Beneath the Woods
 
-**Five-region campaign alpha · Godot 4.6+ · GDScript · Original art and credited CC0 assets**
+**Six-region campaign alpha · Godot 4.6+ · GDScript · Original art and credited CC0 assets**
 
-A fully turn-based 3D RPG with five playable regions: Willowbrook, Mirefen, Sahir, Kharholt and Canopy Reach. Create a three-class hero, prepare in town, explore branching wilderness paths, recover hidden treasure, solve dungeon mechanisms and confront the guardians behind an altered covenant. The original 15–20 minute opening is now part of a larger alpha; the expanded campaign has not been timed in a human playtest.
+A fully turn-based 3D RPG with six playable regions: Willowbrook, Mirefen, Sahir, Kharholt, Canopy Reach and Nivehold. Create a three-class hero, prepare in town, explore branching wilderness paths, recover hidden treasure, solve dungeon mechanisms and confront the guardians behind an altered covenant. The original 15–20 minute opening is now part of a larger alpha; the expanded campaign has not been timed in a human playtest.
 
 ![Updated exploration HUD and Willowbrook](docs/screenshots/0_9_town.png)
 
@@ -18,7 +18,7 @@ Dialogue uses rendered portraits of the actual speaker and your chosen hero. Tru
 
 [Changes, previews, balance and crash investigation](docs/THEMATIC_UPDATE.md)
 
-## Five playable regions and distinct skill effects
+## Six playable regions and distinct skill effects
 
 Continue your existing adventure. After restoring the Reliquary, report to Iona, then use **E at the Sahir caravan-road sign east of Reedcross’s square**. In Qasira, meet Safiya and investigate the three marked sites. Restoring the Emberglass guardian opens the northeastern Kharholt Pass. Both new towns have enterable shops and paid inns.
 
@@ -36,7 +36,11 @@ This branch adds a tested continuation after the opening. Restore the Warden, re
 
 After restoring Vorr in Ironroot Bastion, follow the east trail to Leafhaven. Speak to Elowen, investigate three living wardstones, then enter the Temple of Verdant Fangs. Grow the three root bridges in sequence to cross actual gaps in the temple floor. Each altar has a chamber protector. Leafhaven has weapons, armor, supplies and paid recovery; the Thorncat bounty is optional. Silvana's restoration points toward the frozen records at Snowmere.
 
-Chapters 1–5 are playable. Campaign records for regions 6–12 remain planning content. See [completion QA](docs/COMPLETION_QA.md) for test evidence and limitations.
+## Chapter 6 — Nivehold
+
+From Leafhaven take the northern road toward Snowmere. Read the frozen expedition records and consult Archivist Eydis. In the Frostbound Citadel, warm your hands at shelter braziers, defeat chamber protectors and spend that warmth to thaw each switch. The three ice portcullises physically block passage until thawed. Skadi's preserved journal points to Galecrest and the sealed history of the crossings.
+
+Chapters 1–6 are playable. Campaign records for regions 7–12 remain planning content. See [completion QA](docs/COMPLETION_QA.md) for test evidence and limitations.
 
 ## Equipment, materials and enterable towns
 

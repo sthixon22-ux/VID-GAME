@@ -361,6 +361,11 @@ func run_frontier(region:String)->bool:
    if not await buy_at(region,"armor",["Greenward Mantle"]):return false
   elif build=="dagger":
    if not await buy_at(region,"armor",["Thornweft Leathers"]):return false
+ elif region=="nivehold":
+  if not verify(State.equip("Accessory","Rootheart Amulet"),"Equip earned living ward"):return false
+  var weapon={"sword":"Snowfire Saber","dagger":"Frostline Daggers","caster":"Winterglass Staff"}[build]
+  if not await buy_at(region,"weapons",[weapon]):return false
+  if build!="caster" and not await buy_at(region,"armor",["Hearthwoven Coat"]):return false
  else:
   # Keep the last sword and armor; change the accessory only to an earned item.
   if not verify(State.equip("Accessory","Prismheart Pendant"),"Equip reward earned from Sahir"):return false
@@ -394,7 +399,18 @@ func finish_frontier_dungeon(region:String)->bool:
  var node=area()
  if not verify(node.dungeon and node.region_id==region,"Entered story dungeon from actual door"):return false
  if not verify(not ExpeditionRules.can_open(State.hero,region),"Guardian locked before puzzles"):return false
- if region=="canopy":
+ if region=="nivehold":
+  for i in 3:
+   var gate=area().ice_gates[i]
+   var pos=Vector3(gate.cells[0].x*2,0,gate.cells[0].y*2)
+   if not verify(not area().walkable(pos),"Frozen switch blocks passage"):return false
+   if not await frontier_encounter(i):return false
+   if not await meet(area(),area().HEAT_SHELTERS[i]):return false
+   if not verify(ExpeditionRules.progress(State.hero).warmth.has(region),"Shelter grants one thaw charge"):return false
+   if not await activate_mechanism(i,1,"Thaw ice switch"):return false
+   if not verify(not ExpeditionRules.progress(State.hero).warmth.has(region) and area().walkable(pos),"Thaw spends heat and opens real passage"):return false
+   if not await open_vault(i):return false
+ elif region=="canopy":
   for i in 3:
    var bridge=area().vine_bridges[i]
    if not verify(not area().walkable(Vector3(bridge.cells[0].x*2,0,bridge.cells[0].y*2)),"Ungrown vine gap blocks walking"):return false
@@ -443,6 +459,20 @@ func run():
  Engine.time_scale=8
  UserSettings.set_option("minimal_animations",true)
  UserSettings.set_option("muted",true)
+ for arg in OS.get_cmdline_user_args():
+  if not arg.begins_with("--resume-after="):continue
+  var prior=arg.trim_prefix("--resume-after=")
+  var valid=ExpeditionRules.regions.has(prior) and State.hero.profile.name=="Aster" and State.hero.journey.region==prior and ExpeditionRules.progress(State.hero).cleared.has(prior) and State.hero.primary==BUILDS[build].primary
+  if not verify(valid,"Resume genuine completed chapter "+prior):
+   get_tree().quit(1);return
+  var next_region:String=ExpeditionRules.regions[prior].next
+  if not verify(not next_region.is_empty(),"Next authored chapter available"):
+   get_tree().quit(1);return
+  await load_scene(State.travel_scene())
+  var next=await meet(area(),area().ONWARD)
+  if next:next=await run_frontier(next_region)
+  print("Earned continuation ",next_region,": ",next," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
+  get_tree().quit(0 if next and failures==0 else 1);return
  if "--resume-canopy" in OS.get_cmdline_user_args():
   var valid=State.hero.profile.name=="Aster" and State.hero.journey.region=="kharholt" and ExpeditionRules.progress(State.hero).cleared.has("kharholt") and State.hero.primary==BUILDS[build].primary
   if not verify(valid,"Resume a real completed Kharholt playthrough"):
@@ -488,8 +518,12 @@ func run():
  print("Fresh campaign through Sahir: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," traced distance ",roundi(distance)," level ",State.hero.level," gold ",State.hero.gold)
  if success:success=await run_frontier("kharholt")
  print("Fresh campaign through Kharholt: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," traced distance ",roundi(distance)," level ",State.hero.level," gold ",State.hero.gold)
- if success and "--through-canopy" in OS.get_cmdline_user_args():
+ if success and ("--through-canopy" in OS.get_cmdline_user_args() or "--through-nivehold" in OS.get_cmdline_user_args()):
   success=await meet(area(),area().ONWARD)
   if success:success=await run_frontier("canopy")
   print("Fresh campaign through Canopy: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
+ if success and "--through-nivehold" in OS.get_cmdline_user_args():
+  success=await meet(area(),area().ONWARD)
+  if success:success=await run_frontier("nivehold")
+  print("Fresh campaign through Nivehold: ",success," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
  get_tree().quit(0 if success and failures==0 else 1)
