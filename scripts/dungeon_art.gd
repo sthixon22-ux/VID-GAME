@@ -16,6 +16,29 @@ static func floor_material(region:String,color:Color)->ShaderMaterial:
  mat.set_shader_parameter("motif",{"forest":2,"mirefen":5,"sahir":1,"kharholt":3,"canopy":4,"nivehold":4,"galecrest":3,"underdeep":5,"cinderfall":3,"mournglen":1,"black_march":4,"demon_citadel":2,"aurel":0}.get(region,0))
  floors[key]=mat;return mat
 
+# Walls are static repeated boxes. Keep the exact original dimensions,
+# material and coordinates, but batch repeated geometry instead of creating a
+# mesh+material instance for every masonry tile. Camera-only blockers and
+# moving puzzle doors are separate, so this does not change navigation.
+static func collect_box(groups:Dictionary,pos:Vector3,size_:Vector3,material:Material):
+ var key=str(size_)+"|"+str(material.get_instance_id())
+ if not groups.has(key):groups[key]={"size":size_,"material":material,"positions":[]}
+ groups[key].positions.append(pos)
+
+static func build_boxes(root:Node3D,groups:Dictionary):
+ for entry in groups.values():
+  var shape=BoxMesh.new();shape.size=entry.size
+  var multi=MultiMesh.new();multi.transform_format=MultiMesh.TRANSFORM_3D;multi.mesh=shape
+  multi.instance_count=entry.positions.size()
+  var bounds=AABB(Vector3(entry.positions[0])-entry.size*.5,entry.size)
+  for i in entry.positions.size():
+   var point:Vector3=entry.positions[i]
+   multi.set_instance_transform(i,Transform3D(Basis.IDENTITY,point))
+   bounds=bounds.merge(AABB(point-entry.size*.5,entry.size))
+  multi.custom_aabb=bounds.grow(.08)
+  var batch=MultiMeshInstance3D.new();batch.name="MasonryBatch";batch.multimesh=multi
+  batch.material_override=entry.material;batch.set_meta("dungeon_masonry",true);root.add_child(batch)
+
 static func shell(root:Node3D,cells:Dictionary,color:Color,gaps:Array=[]):
  var region=RegionalArt.region_of(root)
  var t=RegionalArt.theme(region)
@@ -46,6 +69,9 @@ static func shell(root:Node3D,cells:Dictionary,color:Color,gaps:Array=[]):
   multi.custom_aabb=bounds.grow(.1)
  var tile_batch=MultiMeshInstance3D.new();tile_batch.multimesh=multi;tile_batch.material_override=floor_
  tile_batch.name="MosaicFloor";root.add_child(tile_batch)
+ tile_batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ var wall_groups:Dictionary={}
+ var trim_material=StandardMaterial3D.new();trim_material.albedo_color=trim
  for cell in cells:
   var point=Vector3(cell.x*2,0,cell.y*2)
   for edge in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
@@ -53,14 +79,13 @@ static func shell(root:Node3D,cells:Dictionary,color:Color,gaps:Array=[]):
    var h=1.25 if edge==Vector2i.DOWN else 2.8
    var size_=Vector3(.25 if edge.x else 2.06,h,.25 if edge.y else 2.06)
    var location=point+Vector3(edge.x,h*.5,edge.y)
-   Art.box(root,location,size_,Color.WHITE).material_override=fill
+   collect_box(wall_groups,location,size_,fill)
    CameraObstacles.box(root,location,size_)
    var lip_size=Vector3(.33 if edge.x else 2.06,.13,.33 if edge.y else 2.06)
-   Art.box(root,location+Vector3.UP*(h*.5-.05),lip_size,trim)
-   Art.box(root,location-Vector3.UP*(h*.5-.08),lip_size,trim)
+   collect_box(wall_groups,location+Vector3.UP*(h*.5-.05),lip_size,trim_material)
+   collect_box(wall_groups,location-Vector3.UP*(h*.5-.08),lip_size,trim_material)
    if h>2.0 and (cell.x+cell.y)%3==0:
-    var pilaster=Art.box(root,location,Vector3(.34 if edge.x else .23,h,.23 if edge.y else .34),masonry.lightened(.09))
-    pilaster.material_override=fill
+    collect_box(wall_groups,location,Vector3(.34 if edge.x else .23,h,.23 if edge.y else .34),fill)
     var inward=Vector3(-edge.x,0,-edge.y)
     var face=location+inward*.175+Vector3.UP*.45
     var jewel=CompanionDesign.gem(root,face,Vector3(.065,.12,.065),accent,.15)
@@ -71,6 +96,7 @@ static func shell(root:Node3D,cells:Dictionary,color:Color,gaps:Array=[]):
    if region=="nivehold" and h>2.0 and (cell.x+cell.y)%5==0:
     var p=location+Vector3(edge.x*.15,h*.35,edge.y*.15)
     CompanionDesign.gem(root,p,Vector3(.11,.33,.11),Color("a7d3e4"),.08)
+ build_boxes(root,wall_groups)
  # Larger decorative architecture outside the actual room envelope, never
  # on traversable cells. It creates depth beyond cutaway internal walls.
  for i in 10:

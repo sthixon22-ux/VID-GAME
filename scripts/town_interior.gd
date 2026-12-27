@@ -18,6 +18,7 @@ func _ready():
  town=visit.get("region","forest")
  service=visit.get("service","weapons")
  title=visit.get("name","Town service")
+ if State.notice.begins_with("You wake at"):message=State.notice
  State.shop_id=TownServices.shop(town,service)
  build()
  hero=Art.actor("Hero",State.hero.equipment)
@@ -43,6 +44,8 @@ func build():
    child.environment.background_mode=Environment.BG_COLOR
    child.environment.background_color=Color(regional.trim).darkened(.46)
  if service in ["weapons","armor"]:
+  # A continuous opaque underfloor supports the decorative tiled surface.
+  Art.box(self,Vector3(0,-.29,0),Vector3(12,.22,12),Color(regional.wall).darkened(.32)).material_override=Art.surface(Color(regional.wall).darkened(.32),"stone",4)
   for x in [-4,0,4]:
    for z in [-4,0,4]:VillageArt.piece(self,"Floor_UnevenBrick",Vector3(x,-.16,z),Vector3(4,.13,4))
  else:Art.box(self,Vector3(0,-.12,0),Vector3(12,.2,12),Color.WHITE).material_override=Art.surface(Color("a2927c"),"wood",4)
@@ -66,7 +69,16 @@ func build():
  var npc=HeroVisual.new({"Weapon":"None","Chest":"Traveler's Clothing","Shield":"None"},{"class":"Healer" if service in ["inn","items"] else "Warrior","sex":"Female" if town=="mirefen" else "Male"})
  add_child(npc);npc.position=Vector3(0,0,-3.6);npc.rotation.y=PI
  Art.sign_(self,Vector3(0,2.6,-2.3),title+" [E]")
- Art.sign_(self,Vector3(0,2,5.2),"[E] Leave building")
+ # Cutaway front wall still has a genuine open doorway. The sill, jambs,
+ # lower side walls and sign tell the player where to leave the room.
+ for side in [-1,1]:
+  RegionalArt.solid(self,Vector3(side*3.64,.51,5.72),Vector3(4.65,1.02,.23),Color(regional.wall),"plaster")
+  RegionalArt.solid(self,Vector3(side*1.24,1.48,5.72),Vector3(.32,2.96,.36),Color(regional.trim),"wood")
+  RegionalArt.solid(self,Vector3(side*3.64,1.03,5.72),Vector3(4.65,.12,.31),Color(regional.trim),"wood")
+  CameraObstacles.box(self,Vector3(side*3.64,.51,5.72),Vector3(4.65,1.02,.23))
+ RegionalArt.solid(self,Vector3(0,2.98,5.72),Vector3(2.8,.22,.38),Color(regional.trim),"wood")
+ RegionalArt.solid(self,Vector3(0,.015,5.6),Vector3(2.38,.13,.6),Color(regional.trim).lightened(.19),"wood")
+ var exit_label=Label3D.new();add_child(exit_label);exit_label.position=Vector3(0,3.00,5.47);exit_label.rotation.y=PI;exit_label.text="COURTYARD";exit_label.font_size=25;exit_label.pixel_size=.0045;exit_label.modulate=Color("f3e5be")
  for side in [-1,1]:
   for x in [-.9,.9]:Art.box(self,Vector3(side*4.5+x,1.05,-4.8),Vector3(.1,2.1,.14),Color("705b43"))
   for row in 3:

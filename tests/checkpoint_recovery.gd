@@ -17,6 +17,7 @@ func load_scene(path:String):
 func fresh():
  State.new_adventure()
  State.create_hero("Ash","Paladin",0,0,0,["Ranger","Druid"],"Male")
+ State.hero.story.intro_seen=true
  State.grant_item("Iron Sword");State.equip("Weapon","Iron Sword")
 func run():
  UserSettings.set_option("muted",true);UserSettings.set_option("minimal_animations",true);UserSettings.set_option("battle_speed",2.5)

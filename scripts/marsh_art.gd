@@ -43,14 +43,39 @@ static func lantern(root:Node3D,pos:Vector3,label:String=""):
 static func settlement(root:Node3D):
  npc(root,Vector3(-3.5,0,0),"Messenger Elian","Ranger","Male")
  # Market awnings, stock tables, ferry landing and gathered civic square.
- for z in [-1.0,-15.0,-24.0,-36.0,-49.0,-59.0]:
+ for z in [-1.0,-15.0,5.0,-21.0]:
   for x in [-3.4,3.4]:lantern(root,Vector3(x,0,z))
- Art.sign_(root,Vector3(0,3,4),"REEDCROSS\nRoyal relief camp · Inn north\nCauseway & waterworks beyond")
+ Art.sign_(root,Vector3(0,3,4),"REEDCROSS\nRoyal relief camp · Inn north\nRiver road north · caravan road east")
  for i in 8:
-  Art.box(root,Vector3(12+i*.6,.15,-16),Vector3(.5,.25,4),Color("867150"))
- Art.sign_(root,Vector3(13,2.7,-16),"Ferry landing · high water")
+  Art.box(root,Vector3(20+i*.55,.15,-22),Vector3(.5,.25,4),Color("867150"))
+ Art.sign_(root,Vector3(23,2.7,-22),"Ferry warehouse · high water")
  for i in 4:
   Art.box(root,Vector3(10+i*.8,.35,-2),Vector3(.7,.7,.7),Color("a28b60"))
+static func survey_stone(root:Node3D,point:Vector3):
+ # The engraved stone and blue survey flame are offset from the player's
+ # approach point so interacting with the reading does not sink into mesh.
+ var p=point+Vector3(-.68,0,0)
+ var gray=Color("8a9b93")
+ Art.box(root,p+Vector3(0,.13,0),Vector3(1.05,.26,.88),gray.darkened(.12)).material_override=Art.surface(gray,"stone",2)
+ Art.box(root,p+Vector3(0,.70,0),Vector3(.70,1.20,.56),gray).material_override=Art.surface(gray,"stone",3)
+ Art.box(root,p+Vector3(0,1.30,0),Vector3(.86,.18,.72),gray.lightened(.17))
+ for i in 3:
+  Art.box(root,p+Vector3(0,.44+i*.23,.30),Vector3(.38-.05*(i%2),.065,.035),Color("3c6666"))
+ var gem=Art.shape(root,p+Vector3(0,1.53,0),Vector3(.28,.38,.28),Color("8de9df"),"cone")
+ gem.material_override.emission_enabled=true;gem.material_override.emission=Color("64c5cc")
+ Art.sign_(root,p+Vector3(0,2.2,0),"Blue survey stone")
+static func ferry_remnant(root:Node3D,p:Vector3,covered:bool):
+ var wood=Color("8e7552")
+ for i in 4:
+  var board=Art.box(root,p+Vector3(-.8+i*.42,.13,0),Vector3(.39,.2,2.15),wood)
+  board.material_override=Art.surface(wood,"wood",2)
+ for x in [-.8,.8]:
+  for z in [-.9,.9]:
+   Art.box(root,p+Vector3(x,.55,z),Vector3(.16,1.10,.16),wood.darkened(.15))
+ if covered:
+  for x in [-.8,.8]:
+   Art.box(root,p+Vector3(x,1.9,-.9),Vector3(.15,2.7,.15),wood)
+  Art.box(root,p+Vector3(0,2.8,-.65),Vector3(2.2,.14,.95),Color("819361"))
 static func ambience(root:Node):
  var player=AudioStreamPlayer.new()
  player.stream=load("res://assets/audio/mirefen_ambience.wav")

@@ -11,7 +11,8 @@ func point(pos:Vector3)->Vector2:
  if ExpeditionRules.is_region(region):return Vector2(105+pos.x*2.04,26+(pos.z+65)/90.0*150)
  if ExpeditionRules.is_dungeon(region):return Vector2(105+pos.x*3.7,166+pos.z*3.25)
  if region=="reliquary":return Vector2(105+pos.x*3.4,166+pos.z*2.85)
- if region=="mirefen":return Vector2(105+pos.x*4.35,26+(pos.z+67)/80.0*150)
+ if region=="mirefen":return Vector2(105+pos.x*3.05,26+(pos.z+25)/40.0*150)
+ if region=="mirefen_river":return Vector2(105+pos.x*2.92,26+(pos.z+68)/78.0*150)
  if dungeon:return Vector2(105+pos.x*3.8,164+pos.z*4.0)
  return Vector2(13+(pos.x+27)/105.0*184,26+(pos.z+81)/98.0*150)
 func polygon(points:Array,color_:Color):
@@ -38,13 +39,14 @@ func _draw():
    var p=Vector3(location[0],0,location[1])
    draw_arc(point(p),3.5,0,TAU,12,Color("d5c49a"),1.0,true)
  elif region=="mirefen":
-  patch(-20,20,-67,13,Color("365d67"))
-  patch(-20,20,-18,13,Color("747954"))
-  patch(-6,6,-67,-18,Color("777958"))
-  patch(6,15,-49,-23,Color("777958"))
-  patch(-15,-6,-59,-30,Color("777958"))
-  trail([Vector3(0,0,8),Vector3(0,0,-62)],4)
-  for house in houses:draw_rect(Rect2(point(house)-Vector2(6,4),Vector2(12,8)),Color("a28a64"))
+  patch(-28,28,-25,15,Color("747954"))
+  for line in routes:trail(line,2.7)
+  for house in houses:draw_rect(Rect2(point(house)-Vector2(4,5),Vector2(8,10)),Color("a28a64"))
+ elif region=="mirefen_river":
+  patch(-30,30,-68,10,Color("777958"))
+  for line in routes:trail(line,2)
+  for r in MirefenLayout.WATER:patch(r.position.x,r.end.x,r.position.y,r.end.y,Color("365d67"))
+  for r in MirefenLayout.BRIDGES:patch(r.position.x,r.end.x,r.position.y,r.end.y,Color("c8b586"))
  elif dungeon:
   for cell in floor_cells:
    var center=point(Vector3(cell.x*2,0,cell.y*2))
@@ -65,7 +67,8 @@ func _draw():
  var title=region.to_upper().replace("_"," ")
  if ExpeditionRules.is_region(region):title=String(ExpeditionRules.regions[region].name).to_upper()
  elif region=="reliquary":title="SUNKEN RELIQUARY"
- elif region=="mirefen":title="N · MIREFEN CAUSEWAY"
+ elif region=="mirefen":title="N · REEDCROSS"
+ elif region=="mirefen_river":title="N · MIREFEN RIVER"
  elif not ExpeditionRules.is_dungeon(region):title="SANCTUARY" if dungeon else "N · WILLOWBROOK TRAIL"
  draw_string(ThemeDB.fallback_font,Vector2(13,18),title,HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("f4e9d2"))
 func frame()->StyleBoxFlat:

@@ -21,7 +21,7 @@ func _ready():
  var area=str(State.hero.journey.region)
  var region=ExpeditionRules.region_for(area)
  if region in ["dungeon","forest"]:region="forest"
- if region in ["mirefen","reliquary"]:region="mirefen"
+ if region in ["mirefen","mirefen_river","reliquary"]:region="mirefen"
  var enemy_data:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/enemies.json")).get(State.enemy_id,{})
  var underground=ExpeditionRules.is_dungeon(area) or area in ["dungeon","reliquary"]
  BattleStage.build(self,region,underground,bool(enemy_data.get("boss",false)))
@@ -39,6 +39,8 @@ func _ready():
   if model.has_method("play_action"): model.battle=true
   model.look_at(Vector3(2,0,0) if entry[0]!="Goblin" else Vector3(-2,0,1))
  camera=Camera3D.new()
+ camera.near=.10
+ camera.far=100.0
  add_child(camera)
  if sim.enemy.get("boss",false):camera_home=Vector3(-6.5,4.8,9)
  camera.position=camera_home
@@ -149,6 +151,9 @@ func act(action: String):
     duration=target.play_action("Dodge")
     await get_tree().create_timer(UserSettings.duration(duration*0.38)).timeout
    else: duration=await BattleMotion.present(self,actor,target,event.text)
+  # A scene can be removed while a timer is in flight (editor stop, title
+  # return, or a deferred transition). Never update detached actor/UI nodes.
+  if leaving or not is_inside_tree():return
   refresh(event.state)
   if not UserSettings.minimal_animations and event.amount>0 and target.has_method("play_reaction"): target.play_reaction()
   var number=Label3D.new()
@@ -168,6 +173,7 @@ func act(action: String):
    cam_tween.tween_property(camera,"position",shot,0.23).set_trans(Tween.TRANS_SINE)
    cam_tween.tween_method(func(weight: float): camera.look_at(Vector3(0,1.3,0).lerp(focus,weight)),0.0,1.0,0.23)
   await get_tree().create_timer(UserSettings.duration(duration*(.18 if actor is HeroVisual and actor.weapon_family=="bow" and actor.weapon_action else .62))).timeout
+  if leaving or not is_inside_tree():return
  if not UserSettings.reduced_camera_motion and not UserSettings.minimal_animations:
   var reset_camera=UserSettings.tween(self)
   reset_camera.set_parallel(true)

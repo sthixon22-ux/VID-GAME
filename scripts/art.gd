@@ -111,7 +111,11 @@ static func environment_(root: Node3D):
  env.environment.adjustment_enabled=true
  env.environment.adjustment_saturation=1.07
  root.add_child(env)
- box(root,Vector3(0,-0.25,0),Vector3(240,0.4,240),Color("537a43")).material_override=surface(Color("d4d5b6"),"grass",95)
+ var ground=box(root,Vector3(0,-0.25,0),Vector3(240,0.4,240),Color("537a43"))
+ ground.name="OpaqueTerrain"
+ ground.material_override=surface(Color("d4d5b6"),"grass",95)
+ # Flat ground can receive shadows without filling every shadow cascade.
+ ground.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 static var materials: Dictionary={}
 static func surface(color: Color, texture_: String, tiles: float=1.0) -> Material:

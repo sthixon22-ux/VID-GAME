@@ -95,34 +95,20 @@ static func road_gate(root:Node3D,point:Vector3,stone:Color,roof:Color):
  Art.box(root,point+Vector3(0,3.1,0),Vector3(6.4,.38,.68),stone.darkened(.06))
  Art.box(root,point+Vector3(0,3.4,0),Vector3(4.8,.18,.58),roof)
 
-static func mirefen(root:Node3D):
+static func mirefen(root:Node3D,river_area:bool=false):
  var stone=Color("535d51")
  var moss=Color("657c49")
- bluff(root,Vector3(-20,0,13),Vector3(-20,0,-67),Vector3.LEFT,stone,moss,3.0)
- bluff(root,Vector3(-20,0,-67),Vector3(20,0,-67),Vector3.FORWARD,stone,moss,4.0)
- bluff(root,Vector3(20,0,-67),Vector3(20,0,13),Vector3.RIGHT,stone,moss,3.0)
- bluff(root,Vector3(20,0,13),Vector3(-20,0,13),Vector3.BACK,stone,moss,3.5)
- road_gate(root,Vector3(0,0,8),stone,moss)
- ## Every forbidden marsh bay is deep water, with shoreline exactly on the
- ## walking polygon. No grass surface that looks safe on the wrong side.
- var water=ShaderMaterial.new()
- water.shader=load("res://assets/shaders/water.gdshader")
- water.set_shader_parameter("deep_color",Color("24464b"))
- water.set_shader_parameter("shallow_color",Color("64887f"))
- for side in [-1,1]:
-  var low=-59.0 if side<0 else -49.0
-  var high=-30.0 if side<0 else -23.0
-  for bounds in [[-67.0,low,6.0,20.0],[low,high,15.0,20.0],[high,-18.0,6.0,20.0]]:
-   var x0:float=bounds[2];var x1:float=bounds[3]
-   var z0:float=bounds[0];var z1:float=bounds[1]
-   Art.box(root,Vector3(side*(x0+x1)*.5,.018,(z0+z1)*.5),Vector3(x1-x0,.025,z1-z0),Color.WHITE).material_override=water
-   # Dry bank has a low raised lip and reeds, rather than an unexplained stop.
-   for j in range(ceili((z1-z0)/2.7)):
-    var z=z0+(j+.5)*2.7
-    if z>=z1:continue
-    for k in 3:
-     var reed=Art.shape(root,Vector3(side*(x0+.18+.12*k),.32+.12*k,z+.12*k),Vector3(.07,.65+.24*k,.07),Color("899569"),"cone")
-     reed.rotation.z=side*(k-1)*.12
+ var bounds=MirefenLayout.RIVER_BOUNDS if river_area else MirefenLayout.TOWN_BOUNDS
+ var west=bounds.position.x;var east=bounds.end.x
+ var north=bounds.position.y;var south=bounds.end.y
+ bluff(root,Vector3(west,0,south),Vector3(west,0,north),Vector3.LEFT,stone,moss,3.0)
+ bluff(root,Vector3(west,0,north),Vector3(east,0,north),Vector3.FORWARD,stone,moss,4.0)
+ bluff(root,Vector3(east,0,north),Vector3(east,0,south),Vector3.RIGHT,stone,moss,3.0)
+ bluff(root,Vector3(east,0,south),Vector3(west,0,south),Vector3.BACK,stone,moss,3.5)
+ if river_area:road_gate(root,MirefenLayout.RIVER_RETURN,stone,moss)
+ else:
+  road_gate(root,Vector3(0,0,8),stone,moss)
+  road_gate(root,MirefenLayout.RIVER_GATE,stone,moss)
 
 ## Continuous tapered trail ribbons, no bright rectangular road stubs.
 static func trail(root:Node3D,points:Array,width:float,material:Material):

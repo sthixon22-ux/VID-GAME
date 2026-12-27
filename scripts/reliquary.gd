@@ -29,10 +29,13 @@ var message := "The Sunken Reliquary — old floodgates whisper beneath the wate
 var yaw := 0.0
 var pitch := -0.5
 var elapsed := 0.0
+var transitioning=false
 
 func _ready() -> void:
  MirefenRules.campaign(State.hero)
  Art.environment_(self)
+ var lawn=get_child(get_child_count()-1)
+ if lawn is MeshInstance3D:remove_child(lawn);lawn.queue_free()
  MarshArt.atmosphere(self,true)
  _build()
  State.hero.journey.region = "reliquary"
@@ -109,7 +112,9 @@ func _build() -> void:
   wheel.rotation.x=PI/2
   if p==WEST:west_wheel=wheel
   else:east_wheel=wheel
- Art.sign_(self, EXIT + Vector3(0, 2.8, 0), "Return to Mirefen [E]")
+ RegionalArt.arch(self,Vector3(0,0,6.2),3.6,3.6,.68,Color("98aaa0"),Color("344f50"),true)
+ Art.box(self,Vector3(0,1.5,6.7),Vector3(3.5,3,.13),Color("344f50"))
+ Art.sign_(self, EXIT + Vector3(0, 3.65, .85), "Mirefen River · return arch")
  Art.sign_(self, WEST + Vector3(0, 3.6, 0), "Western floodgate [E]")
  Art.sign_(self, EAST + Vector3(0, 3.6, 0), "Eastern floodgate [E]")
  Art.sign_(self, BOSS_GATE + Vector3(0, 3.8, 0), "Heart of the Reliquary [E]")
@@ -118,7 +123,7 @@ func _build() -> void:
   Art.shape(self, p + Vector3(0, 1.0, 0), Vector3(0.9, 2.0, 0.9), Color("a3aea0"), "cylinder")
 
 func _unhandled_input(event: InputEvent) -> void:
- if options.active or auto_panel.active or dialogue.active: return
+ if transitioning or options.active or auto_panel.active or dialogue.active: return
  if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
   yaw -= event.relative.x * 0.005 * UserSettings.camera_sensitivity
   pitch = clampf(pitch - event.relative.y * 0.004 * UserSettings.camera_sensitivity, -1.1, -0.15)
@@ -137,7 +142,7 @@ func _unhandled_input(event: InputEvent) -> void:
   KEY_ESCAPE: options.open()
 
 func _process(delta: float) -> void:
- if is_instance_valid(auto_panel) and auto_panel.defeated:return
+ if transitioning or (is_instance_valid(auto_panel) and auto_panel.defeated):return
  if not options.active and not auto_panel.active and not dialogue.active:
   var orbit=CameraOrbit.step(yaw,pitch,delta)
   yaw=orbit.x
@@ -199,6 +204,8 @@ func _sync_water(animate:bool=true):
  if west_wheel:west_wheel.rotation.z=PI if c.reliquary_west else 0
  if east_wheel:east_wheel.rotation.z=PI if c.reliquary_east else 0
 func _sentinel_battle():
+ if transitioning:return
+ transitioning=true
  State.enemy_id=pending_species
  State.encounter_id=pending_id
  State.remember_position(hero.position)
@@ -211,17 +218,17 @@ func _open() -> bool:
 
 func _prompt() -> String:
  if hero.position.distance_to(CACHE)<2.5:return "[E] Search the drained cache"
- if hero.position.distance_to(EXIT) < 3: return "[E] Return to Reedcross"
+ if hero.position.distance_to(EXIT) < 3: return "[E] Return to Mirefen River"
  if hero.position.distance_to(WEST) < 3: return "[E] Open western floodgate"
  if hero.position.distance_to(EAST) < 3: return "[E] Open eastern floodgate"
  if hero.position.distance_to(BOSS_GATE) < 4: return "[E] Confront the reliquary keeper"
  return "Follow the flooded corridors. Each valve releases an ancient seal."
 
 func interact() -> void:
- if options.active or auto_panel.active or dialogue.active:return
+ if transitioning or options.active or auto_panel.active or dialogue.active:return
  if treasures.open_near(hero.position):message=State.notice;return
  if hero.position.distance_to(EXIT) < 3:
-  _travel("mirefen", "res://scenes/mirefen.tscn", Vector3(0, 0, -58))
+  _travel("mirefen_river", "res://scenes/mirefen_river.tscn", MirefenLayout.RELIQUARY_RETURN)
   return
  var c = _campaign()
  if hero.position.distance_to(CACHE)<2.5:
@@ -242,6 +249,7 @@ func interact() -> void:
    message = "The keeper rests. A fragment of the old covenant remains."
   else:
    dialogue.show_id("marsh_boss_before",func():
+    transitioning=true
     State.enemy_id="reliquary_keeper";State.encounter_id=2300
     State.hero.journey.region="reliquary";State.remember_position(hero.position);State.save_game()
     get_tree().change_scene_to_file("res://scenes/battle.tscn"))
@@ -250,10 +258,14 @@ func interact() -> void:
  State.save_game()
 
 func _travel(region: String, path: String, pos: Vector3) -> void:
- State.hero.journey.region = region
- State.remember_position(pos)
- State.save_game()
- get_tree().change_scene_to_file(path)
+ if transitioning:return
+ transitioning=true
+ var transfer=func():
+  State.hero.journey.region=region
+  State.remember_position(pos)
+  State.save_game()
+  get_tree().change_scene_to_file(path)
+ SceneCurtain.cross(self,"Mirefen River" if region=="mirefen_river" else region.capitalize(),transfer)
 
 func _character(page: String) -> void:
  State.menu_page = page

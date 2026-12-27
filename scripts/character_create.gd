@@ -65,7 +65,7 @@ func _ready():
  appearance_choice(menu,"Skin tone",["Warm","Bronze","Deep"],func(index): skin=index; update_preview())
  appearance_choice(menu,"Hair color",["Chestnut","Golden","Silver"],func(index): hair=index; update_preview())
  appearance_choice(menu,"Outfit tint",["Class colors","Forest tint","Berry tint"],func(index): dye=index; update_preview())
- UI.label(menu,"You arrive unequipped with 120 gold and 3 potions.\nEnter the western weapon shop for your first gear.\nMira lends you a wolf; choose your own after the quest.")
+ UI.label(menu,"You arrive unequipped with 120 gold and 3 potions.\nEnter the western weapon shop for your first gear.\nA short opening follows your arrival in Willowbrook. Mira lends you a wolf; meet your own companion after the quest.")
  message=UI.label(menu,"")
  var footer=UI.panel(self,Vector2(36,630),Vector2(660,75))
  var actions=HBoxContainer.new()
@@ -114,8 +114,14 @@ func update_preview():
  var look=HeroSkinBook.profile(primary,sex)
  skin_title.text="%s · %s %s\nCosmetic class outfit. Start without equipped gear." % [look.title,sex,primary]
 func begin():
- if State.create_hero(name_field.text,primary,skin,hair,dye,[secondary1.get_item_text(secondary1.selected),secondary2.get_item_text(secondary2.selected)],sex): get_tree().change_scene_to_file("res://scenes/world.tscn")
- else: message.text="Could not save your character. "+State.save_notice
+ # Persist the cinematic handoff with character creation, so restarting
+ # during the story returns to the prologue rather than skipping it.
+ State.hero.story.intro_pending=true
+ if State.create_hero(name_field.text,primary,skin,hair,dye,[secondary1.get_item_text(secondary1.selected),secondary2.get_item_text(secondary2.selected)],sex):
+  get_tree().change_scene_to_file("res://scenes/opening.tscn")
+ else:
+  State.hero.story.intro_pending=false
+  message.text="Could not save your character. "+State.save_notice
 func _process(delta):
  clock+=delta
  if actor: Art.animate(actor,clock,false)

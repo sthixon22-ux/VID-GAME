@@ -133,7 +133,7 @@ func build_dungeon():
  gate=Art.box(self,Vector3(0,1.3,-22),Vector3(6.1,2.6,0.35),Color("506966"))
  gate.material_override=Art.surface(Color("8ea693"),"metal",2)
  Art.sign_(gate,Vector3(0,1.9,0),"Two seals bind this door")
- Art.sign_(self,Vector3(0,2,2),"WILLOWBROOK ↑\n[E] Leave sanctuary")
+ var exit_threshold=RegionThreshold.new("forest",EXIT_POSITION,true);add_child(exit_threshold)
  for i in range(8):
   var pos=Vector3(-2 if i%2==0 else 2,1.7,-i*4)
   var crystal=Art.shape(self,pos,Vector3(0.3,0.7,0.3),Color("80d8d3"),"cone")

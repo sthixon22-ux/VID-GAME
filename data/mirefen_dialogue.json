@@ -1,0 +1,56 @@
+{
+  "marsh_iona": [
+    [
+      "Warden Iona",
+      "Reedcross was built where the ferries meet, not where the river ends. The old waterworks have begun pulling both channels upstream; our fields are drowning."
+    ],
+    [
+      "Warden Iona",
+      "Take the north road out of town to Mirefen River. Follow the ferry bridges. Three blue survey stones stand on the west ferry bank, the eastern island and the north ford."
+    ],
+    [
+      "Hero",
+      "Read each stone and bring the readings back to you?"
+    ],
+    [
+      "Warden Iona",
+      "Exactly. The old arch beyond the northern bridge is locked. Don't force it. Come back here once you know what the waters are doing."
+    ]
+  ],
+  "marsh_key": [
+    [
+      "Warden Iona",
+      "All three readings point inward. The keeper is trapping the flood to protect a covenant nobody remembers."
+    ],
+    [
+      "Warden Iona",
+      "Take this bronze sluice key. Return north across the ferry bridges to the ancient portcullis. Turn the iron lever to the right of its doorway; the key will release its lock."
+    ],
+    [
+      "Hero",
+      "And beyond the doorway?"
+    ],
+    [
+      "Warden Iona",
+      "Drain the west basin, cross its bed, then divert the east channel. The inscription says: EMPTY the bowl; TURN the river; QUIET the heart. Listen when the keeper gathers a tide."
+    ]
+  ],
+  "marsh_reeds": [
+    [
+      "Healer Sella",
+      "My patients cannot wait for the flood to fall. I need four silverreed bundles; leave through the north road and look along the riverbanks, on both sides of the old ferry bridges. Watch for leeches by the water."
+    ]
+  ],
+  "marsh_patrol": [
+    [
+      "Ferryman Jory",
+      "Reed Stalkers have cut off the ferry crossings outside town. Defeat three along the riverbanks and I can bring the medicine boat through. You can clear them before or after speaking to me."
+    ]
+  ],
+  "marsh_complete": [
+    [
+      "Warden Iona",
+      "The eastern caravan road is open. Follow the road east from our square to the stone caravan arch. Qasira’s archivist knows the Emberglass Tomb."
+    ]
+  ]
+}

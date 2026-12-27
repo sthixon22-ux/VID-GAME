@@ -77,7 +77,7 @@ func _ready():
  if exit_only:
   left_leaf.rotation.y=PI*.45;right_leaf.rotation.y=-PI*.45
  # The plaque sits above the physical doorway; no floating map trigger.
- var text_=str(ExpeditionRules.regions[region].title) if not exit_only else "RETURN TO "+str(ExpeditionRules.regions[region].town).to_upper()
+ var text_=str(ExpeditionRules.regions.get(region,{}).get("title","Rootbound Sanctuary")) if not exit_only else "RETURN TO "+str(ExpeditionRules.regions.get(region,{}).get("town","Willowbrook")).to_upper()
  plaque(self,text_,Vector3(0,4.12,.42),trim,accent)
 func plaque(root:Node3D,text_:String,p:Vector3,trim:Color,accent:Color):
  RegionalArt.solid(root,p,Vector3(3.8,.44,.15),trim,"wood")

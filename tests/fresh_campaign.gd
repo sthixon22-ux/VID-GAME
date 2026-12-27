@@ -64,7 +64,7 @@ func move_to(node,target:Vector3,within:float=1.25)->bool:
    var center=Vector3(candidate.x*step_size,0,candidate.y*step_size)
    if not walk.call(center):continue
    var moved=ExplorationMotion.move(start,center-start,walk)
-   if moved.distance_to(center)>.05:continue
+   if Vector2(moved.x-center.x,moved.z-center.z).length()>.05:continue
    if start.distance_to(center)<best:best=start.distance_to(center);start_point=center;aligned=true
  if not aligned:return verify(false,"Cannot align collision-safe walk start near "+str(start))
  node.hero.position=ExplorationMotion.move(start,start_point-start,walk)
@@ -96,7 +96,7 @@ func move_to(node,target:Vector3,within:float=1.25)->bool:
   var before:Vector3=node.hero.position
   node.hero.position=ExplorationMotion.move(before,dest-before,walk)
   distance+=before.distance_to(node.hero.position)
-  if node.hero.position.distance_to(dest)>.25:return verify(false,"Collision blocked traced path near "+str(dest))
+  if Vector2(node.hero.position.x-dest.x,node.hero.position.z-dest.z).length()>.25:return verify(false,"Collision blocked traced path near "+str(dest))
  return verify(node.hero.position.distance_to(target)<within,"Walkable route to "+str(target))
 func meet(node,point:Vector3,within:float=1.25)->bool:
  if not move_to(node,point,within):return false
@@ -210,6 +210,10 @@ func run_opening()->bool:
    creator.secondary2.select(i)
    break
  creator.begin();await settle()
+ var opening=area()
+ if not verify(opening.scene_file_path=="res://scenes/opening.tscn","New adventure reaches original cinematic"):return false
+ opening.finish();await settle()
+ if not verify(area().scene_file_path=="res://scenes/world.tscn","Cinematic ends at Willowbrook camp"):return false
  if not verify(State.hero.level==1 and State.hero.gold==120 and State.hero.equipment.Weapon=="None","Fresh starting stats and empty equipment"):return false
  if not verify(State.hero.primary==choice.primary and State.hero.secondary==choice.secondary,"Selected authored multiclass build: "+build):return false
  if not await buy_at("forest","weapons",[choice.opening]):return false
@@ -239,9 +243,23 @@ func run_opening()->bool:
  if build!="sword" and not verify(State.hero.equipment.Weapon==BUILDS[build].opening,"Warden preserves intentional non-sword weapon"):return false
  if not await meet(area(),Vector3.ZERO):return false
  if not await meet(area(),Vector3(-2.6,0,-.8)):return false
- if not verify(State.hero.journey.finished and area().scene_file_path=="res://scenes/character.tscn","Returned to Mira and opened bond selection"):return false
- if not verify(State.choose_companion("dire_wolf"),"Selected first permanent companion"):return false
- area().leave();await settle()
+ if not verify(State.hero.journey.finished and State.hero.story.stable_invited and area().scene_file_path=="res://scenes/world.tscn","Mira invites the hero to the physical stable"):return false
+ if not await meet(area(),Forest.STABLE_GATE):return false
+ var stable=area()
+ if not verify(stable.scene_file_path=="res://scenes/stable.tscn","Entered separate companion stable"):return false
+ dismiss(stable)
+ if not await meet(stable,stable.STALLS[0][2]):return false
+ for label in ["Consider this companion","Confirm permanent bond"]:
+  var selected:Button
+  for child in stable.selection.get_children():
+   if child is Button and child.text.begins_with(label):selected=child;break
+  if not verify(is_instance_valid(selected) and not selected.disabled,"Actual stable choice: "+label):return false
+  selected.pressed.emit()
+ dismiss(stable)
+ if not verify(State.hero.companion.owned==["dire_wolf"] and State.hero.demo.first_choice,"Selected first permanent companion through stable"):return false
+ if not await meet(stable,stable.EXIT):return false
+ if not await meet(area(),Forest.ELIAN_POS):return false
+ if not verify(State.hero.story.reedcross_call,"Traveler introduces Reedcross emergency"):return false
  if not await meet(area(),Vector3(0,0,13)):return false
  return verify(area().scene_file_path=="res://scenes/mirefen.tscn","Opening flows into Reedcross")
 func rest_at(region:String)->bool:
@@ -272,6 +290,9 @@ func run_mirefen()->bool:
  if not await meet(node,node.IONA):return false
  if not await meet(node,node.SELLA):return false
  if not await meet(node,node.JORY):return false
+ if not await meet(node,node.RIVER_GATE):return false
+ node=area()
+ if not verify(node.scene_file_path=="res://scenes/mirefen_river.tscn","Left town through physical gate into river wilds"):return false
  # Visit each unique survey/medicine site and fight each of the five
  # individual causeway encounters once (no repeat farming).
  for point in node.SURVEYS:
@@ -279,10 +300,13 @@ func run_mirefen()->bool:
  for point in node.REEDS:
   if not await meet(node,point):return false
  if not verify(State.hero.campaign.readings.size()==3 and State.hero.side_quests.silverreed==4,"Survey and medicine sites reached on foot"):return false
+ if not await meet(node,node.RIVER_RETURN):return false
+ node=area()
  if not await meet(node,node.IONA):return false
  if not verify(State.hero.campaign.sluice_key,"Iona gives legitimate sluice key"):return false
  if not await meet(node,node.SELLA):return false
  if not verify(State.hero.side_quests.claimed.has("silverreed"),"Medicine side quest paid"):return false
+ if not await meet(node,node.RIVER_GATE):return false
  for i in 5:
   node=area()
   if not move_to(node,node.ENCOUNTER_POS[i]):return false
@@ -292,12 +316,18 @@ func run_mirefen()->bool:
   # This spends real finite inventory, never grants XP or repeats a battle.
   maintain_resources()
   if i<4 and (State.hero.hp<State.stats().max_hp*.70 or (build=="caster" and State.hero.mp<State.stats().max_mp*.45)):
+   if not await meet(area(),area().RIVER_RETURN):return false
    if not await rest_at("mirefen"):return false
+   if not await meet(area(),area().RIVER_GATE):return false
+ if not await meet(area(),area().RIVER_RETURN):return false
  node=area()
  if not await meet(node,node.JORY):return false
  if not verify(State.hero.side_quests.claimed.has("causeway"),"Unique patrol enemies complete Jory's side quest without repeats"):return false
  if not await rest_at("mirefen"):return false
+ if not await meet(area(),area().RIVER_GATE):return false
  node=area()
+ if not await meet(node,node.SLUICE_LEVER):return false
+ if not verify(State.hero.campaign.entrance_open,"Actual sluice lever opens physical entry"):return false
  if not await meet(node,node.RELIQUARY_GATE):return false
  node=area()
  if not verify(node.scene_file_path=="res://scenes/reliquary.tscn","Entered Reliquary from Reedcross"):return false
@@ -316,6 +346,8 @@ func run_mirefen()->bool:
  if not verify(State.hero.campaign.reliquary_cleared,"Reliquary keeper genuinely defeated"):return false
  node=area()
  if not await meet(node,node.EXIT):return false
+ node=area()
+ if not await meet(node,node.RIVER_RETURN):return false
  node=area()
  if not await meet(node,node.IONA):return false
  if not verify(State.hero.campaign.reported,"Reported the second chapter and earned reward"):return false
@@ -655,10 +687,11 @@ func run():
  UserSettings.set_option("minimal_animations",true)
  UserSettings.set_option("muted",true)
  if "--resume-vaelor-recovery" in OS.get_cmdline_user_args():
-  var valid=State.hero.profile.name=="Aster" and State.hero.primary=="Paladin" and State.hero.journey.region=="demon_citadel" and State.hero.hp==0 and ExpeditionRules.can_open(State.hero,"demon_citadel") and not ExpeditionRules.progress(State.hero).cleared.has("demon_citadel")
+  var valid=State.hero.profile.name=="Aster" and State.hero.primary=="Paladin" and State.hero.journey.region=="interior" and State.hero.town_visit.region=="demon_citadel" and State.hero.hp==State.stats().max_hp and ExpeditionRules.can_open(State.hero,"demon_citadel") and not ExpeditionRules.progress(State.hero).cleared.has("demon_citadel")
   if not verify(valid,"Resume real defeated sword save without granting progress"):
    get_tree().quit(1);return
   await load_scene(State.travel_scene())
+  area().leave();await settle()
   var finished=await rest_at("demon_citadel")
   if finished:finished=await buy_at("demon_citadel","armor",["Oathforged Plate","Oathforged Shield"])
   if finished:finished=await stock_at("demon_citadel")
@@ -741,10 +774,11 @@ func run():
  if "--resume-kharholt-recovery" in OS.get_cmdline_user_args():
   # A real defeat from the earned route returns to town. The first five
   # outdoor fights were completed exactly once; the last Storm Roc won.
-  var valid=State.hero.profile.name=="Aster" and State.hero.journey.region=="kharholt" and State.hero.hp==0 and ExpeditionRules.progress(State.hero).briefed.has("kharholt")
+  var valid=State.hero.profile.name=="Aster" and State.hero.journey.region=="interior" and State.hero.town_visit.region=="kharholt" and State.hero.hp==State.stats().max_hp and ExpeditionRules.progress(State.hero).briefed.has("kharholt")
   if not verify(valid,"Resume the actual defeated Kharholt test save"):
    get_tree().quit(1);return
   await load_scene(State.travel_scene())
+  area().leave();await settle()
   var recovered=await rest_at("kharholt")
   if recovered:recovered=await stock_at("kharholt")
   if recovered:recovered=await frontier_encounter(5)

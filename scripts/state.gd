@@ -37,6 +37,7 @@ func reset():
  hero.town_visit={"region":"forest","service":"weapons","name":"Town service","position":[0,0,0]}
  hero.campaign=MirefenRules.defaults()
  hero.checkpoint={"region":"forest","kind":"camp"}
+ hero.story=story_defaults()
  hero.world_version=8
  hero.progression_version=GameRules.PROGRESSION_VERSION
  hero.progression_archive={}
@@ -192,6 +193,7 @@ func load_game():
   # Loading a legacy save must not inherit campaign flags from the running session.
   hero.campaign=MirefenRules.defaults()
   hero.checkpoint={"region":"forest","kind":"camp"}
+  hero.story=story_defaults()
   var legacy_skills=not data.has("skills")
   var saved_visit:Array=[]
   if data.get("town_visit") is Dictionary and data.town_visit.get("position") is Array:saved_visit=data.town_visit.position.duplicate()
@@ -202,6 +204,18 @@ func load_game():
    if data.has(key): hero[key]=merge_defaults(hero[key],normalize(data[key]))
   if saved_position.size()==3: hero.journey.position=[float(saved_position[0]),float(saved_position[1]),float(saved_position[2])]
   if saved_visit.size()==3:hero.town_visit.position=[float(saved_visit[0]),float(saved_visit[1]),float(saved_visit[2])]
+  if not data.has("story"):
+   # Existing adventures should not replay the arrival or repeat a companion bond.
+   hero.story.intro_seen=bool(hero.profile.created)
+   hero.story.stable_invited=bool(hero.journey.finished)
+   hero.story.reedcross_call=not hero.companion.owned.is_empty()
+   hero.story.stable_welcomed=not hero.companion.owned.is_empty()
+   hero.story.bond_explained=not hero.companion.owned.is_empty()
+  if hero.story.intro_pending and (hero.journey.started or hero.journey.finished or hero.story.intro_seen):
+   hero.story.intro_pending=false
+  if hero.journey.region=="stable" and not hero.journey.finished:
+   hero.journey.region="forest";hero.journey.position=[0.0,0.0,0.0]
+   saved_position=[0.0,0.0,0.0]
   if legacy_skills: migrate_skills()
   var legacy_gear={"Helmet":"Ranger Hood","Gauntlets":"Leather Gloves","Pants":"Ranger Trousers","Boots":"Trail Boots","Accessory":"Moonleaf Charm"}
   for slot in legacy_gear:
@@ -220,6 +234,7 @@ func load_game():
     hero.journey.position=[0.0,0.0,0.0]
     saved_position=[0.0,0.0,0.0]
    hero.world_version=8
+  MirefenRules.migrate_layout(hero,int(data.get("campaign",{}).get("version",1)))
   if hero.journey.boss:
    hero.puzzles.solved=["dials","song"]
   hero.hp=mini(int(hero.hp),int(stats().max_hp))
@@ -246,8 +261,14 @@ func merge_defaults(default, value):
    default[key]=merge_defaults(default[key],value[key]) if default.has(key) else value[key]
   return default
  return value
+func story_defaults()->Dictionary:
+ return {"intro_seen":false,"intro_pending":false,"stable_invited":false,"stable_welcomed":false,"bond_explained":false,"reedcross_call":false}
 func travel_scene() -> String:
  if hero.profile.economy and not hero.profile.created: return "res://scenes/create.tscn"
+ if hero.profile.created and hero.story.intro_pending and not hero.story.intro_seen:return "res://scenes/opening.tscn"
+ if hero.journey.region=="stable":
+  if hero.journey.finished:return "res://scenes/stable.tscn"
+  hero.journey.region="forest";remember_position(Vector3.ZERO)
  if ExpeditionRules.is_area(hero.journey.region):
   var region=ExpeditionRules.region_for(hero.journey.region)
   if ExpeditionRules.regions[region].has("requires_allegiance") and not ExpeditionRules.accessible(hero,region):
@@ -255,6 +276,7 @@ func travel_scene() -> String:
   return ExpeditionRules.scene(hero.journey.region)
  if hero.journey.region=="dungeon": return "res://scenes/dungeon.tscn"
  if hero.journey.region=="interior":return "res://scenes/town_interior.tscn"
+ if hero.journey.region=="mirefen_river":return "res://scenes/mirefen_river.tscn"
  if hero.journey.region=="mirefen": return "res://scenes/mirefen.tscn"
  if hero.journey.region=="reliquary": return "res://scenes/reliquary.tscn"
  return "res://scenes/world.tscn"

@@ -1,7 +1,7 @@
 class_name TravelRules
 extends RefCounted
 const TOWNS={"forest":"Willowbrook","mirefen":"Reedcross","sahir":"Qasira","kharholt":"Kharholt Forge","canopy":"Leafhaven","nivehold":"Snowmere","galecrest":"Galecrest Port","underdeep":"Vesper Archive","cinderfall":"Cinderfall Encampment","mournglen":"Mournglen Refuge","black_march":"Black March Outpost","demon_citadel":"Crossing Refuge","aurel":"Capital Aurel"}
-const ENTRANCES={"dungeon":["forest",Vector3(64,0,-57)],"reliquary":["mirefen",Vector3(3,0,-58)],"emberglass":["sahir",Vector3(0,0,-46)],"ironroot":["kharholt",Vector3(0,0,-46)],"verdant_fangs":["canopy",Vector3(0,0,-46)],"frostbound":["nivehold",Vector3(0,0,-46)],"stormwatch":["galecrest",Vector3(0,0,-46)],"hollow_crown":["underdeep",Vector3(0,0,-46)],"ashen_crucible":["cinderfall",Vector3(0,0,-46)],"broken_oaths":["mournglen",Vector3(0,0,-46)],"obsidian_gate":["black_march",Vector3(0,0,-46)],"vaelor_keep":["demon_citadel",Vector3(0,0,-46)],"aurel_royal_keep":["aurel",Vector3(0,0,-46)]}
+const ENTRANCES={"dungeon":["forest",Vector3(64,0,-57)],"reliquary":["mirefen_river",MirefenLayout.RELIQUARY_RETURN],"emberglass":["sahir",Vector3(0,0,-46)],"ironroot":["kharholt",Vector3(0,0,-46)],"verdant_fangs":["canopy",Vector3(0,0,-46)],"frostbound":["nivehold",Vector3(0,0,-46)],"stormwatch":["galecrest",Vector3(0,0,-46)],"hollow_crown":["underdeep",Vector3(0,0,-46)],"ashen_crucible":["cinderfall",Vector3(0,0,-46)],"broken_oaths":["mournglen",Vector3(0,0,-46)],"obsidian_gate":["black_march",Vector3(0,0,-46)],"vaelor_keep":["demon_citadel",Vector3(0,0,-46)],"aurel_royal_keep":["aurel",Vector3(0,0,-46)]}
 static func discovered(hero:Dictionary)->Array:
  var result:Array=["forest"]
  if hero.journey.finished:result.append("mirefen")
@@ -32,7 +32,8 @@ static func breadcrumb(area:String,action:String):
 static func waypoints(hero:Dictionary)->Array:
  return {
   "forest":[["Willowbrook",Vector3.ZERO],["Woodland crossing",Vector3(0,0,-20)],["Sunmeadow trail",Vector3(40,0,-54)],["Shrine approach",Vector3(64,0,-57)]],
-  "mirefen":[["Reedcross square",Vector3(0,0,3)],["Northern causeway",Vector3(0,0,-55)]],
+  "mirefen":[["Reedcross square",Vector3(0,0,3)],["North sluice road",MirefenLayout.TOWN_RETURN]],
+  "mirefen_river":[["Reedcross road",MirefenLayout.RIVER_START],["East ferry",Vector3(16,0,-35)],["Reliquary approach",MirefenLayout.RELIQUARY_RETURN]],
   "sahir":[["Qasira",Vector3(0,0,10)],["Oasis approach",Vector3(-27,0,-12)],["Observatory",Vector3(-22,0,-35)],["Kharholt pass",Vector3(36,0,-40)]],
   "demon_citadel":[["Crossing Refuge",Vector3(0,0,10)],["Refugee terrace",Vector3(-27,0,-10)],["Tether works",Vector3(26,0,-14)],["Citadel approach",Vector3(0,0,-46)]],
   "aurel":[["Capital Aurel",Vector3(0,0,10)],["Civil quarter",Vector3(-26,0,-8)],["Trade hall",Vector3(28,0,-17)],["Royal keep approach",Vector3(0,0,-46)]],

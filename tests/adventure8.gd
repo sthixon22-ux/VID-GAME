@@ -22,6 +22,7 @@ func scene(path:String):
 func prepare():
  State.new_adventure()
  State.create_hero("Traveler","Paladin",0,0,0,["Ranger","Druid"])
+ State.hero.story.intro_seen=true
 func dismiss(box:Dialogue):
  while box.active:box.advance()
 func find_button(root:Node,prefix:String)->Button:
@@ -154,9 +155,10 @@ func run():
  world._process(.01)
  check(world.auto_panel.active,"Weak mastered contact opens a real risk prompt before the defeat check")
  world.auto_panel.resolve()
- check(State.hero.hp==0 and State.return_position==Vector3.ZERO,"Auto defeat consumes health and records a retreat to camp")
- world.auto_panel.close()
- check(world.hero.position==Vector3.ZERO,"Auto defeat returns the outdoor hero to camp without a battle scene")
+ check(State.hero.hp==State.stats().max_hp and State.return_position==Vector3.ZERO,"Auto defeat records camp and immediately restores health")
+ world.auto_panel.close();await settle()
+ world=get_tree().current_scene
+ check(world.scene_file_path=="res://scenes/world.tscn" and world.hero.position==Vector3.ZERO,"Auto defeat reloads the outdoor hero safely at camp")
  var rest=InputEventKey.new()
  rest.pressed=true
  rest.keycode=KEY_R

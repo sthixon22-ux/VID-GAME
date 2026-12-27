@@ -30,6 +30,10 @@ var pitch=-0.45
 var hud: Label
 var menu: VBoxContainer
 var message=""
+var escort_index=-1
+var shrine_entering=false
+var stable_entering=false
+var reedcross_entering=false
 func _ready():
  State.shop_id="willowbrook"
  auto_panel=AutoBattlePanel.new()
@@ -42,7 +46,7 @@ func _ready():
  add_child(options)
  forest=Forest.new()
  forest.build(self)
- Art.sign_(self,Vector3(0,2.6,13),"Road to Reedcross [E]\nAfter the guardian's restoration")
+ Art.sign_(self,Vector3(0,3.9,13),"REEDCROSS ROAD")
  State.hero.journey.region="forest"
  dialogue=Dialogue.new()
  add_child(dialogue)
@@ -96,15 +100,21 @@ Thank you for playing this development milestone.")
  board=UI.panel(self,Vector2(360,170),Vector2(560,390))
  board.get_parent().get_parent().hide()
  Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
- if State.hero.profile.economy and not State.hero.demo.first_choice and State.hero.journey.finished:
-  message="Your first permanent companion awaits. Open the Companion page [C]."
+ if State.hero.journey.finished and State.hero.companion.owned.is_empty():
+  # Resuming a finished opening must never require redoing the guardian.
+  # Mira waits at the actual stable when the invitation is already saved.
+  State.hero.story.stable_invited=true
+  forest.mira.position=Forest.MIRA_AT_STABLE
+  message="Mira is waiting at the Moonleaf Bondyard, west of the village."
+ elif State.hero.journey.finished and not State.hero.story.reedcross_call:
+  message="Messenger Elian is waiting near the southern road."
 func _unhandled_input(event):
  if board.get_parent().get_parent().visible:
   if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
    board.get_parent().get_parent().hide()
    get_viewport().set_input_as_handled()
   return
- if auto_panel.active or options.active or dialogue.active or completion.get_parent().get_parent().visible: return
+ if shrine_entering or stable_entering or reedcross_entering or auto_panel.active or options.active or dialogue.active or completion.get_parent().get_parent().visible: return
  if menu.get_parent().get_parent().visible and not (event is InputEventKey and event.keycode==KEY_ESCAPE): return
  if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
   yaw-=event.relative.x*0.005*UserSettings.camera_sensitivity
@@ -136,7 +146,7 @@ func _unhandled_input(event):
      message="Rested at camp. Hero and companion restored."
     else: message="Return to the central clearing to rest."
 func _process(delta):
- if is_instance_valid(auto_panel) and auto_panel.defeated:return
+ if shrine_entering or stable_entering or reedcross_entering or encounter_busy or (is_instance_valid(auto_panel) and auto_panel.defeated):return
  if not modal_active():
   var orbit=CameraOrbit.step(yaw,pitch,delta)
   yaw=orbit.x
@@ -145,7 +155,7 @@ func _process(delta):
  time_+=delta
  contact_grace=maxf(0,contact_grace-delta)
  var direction=Vector3.ZERO
- if not auto_panel.active and not board.get_parent().get_parent().visible and not options.active and not menu.get_parent().get_parent().visible and not dialogue.active and not completion.get_parent().get_parent().visible:
+ if not modal_active():
   var input=Vector3(float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),0,float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W)))
   direction=input.rotated(Vector3.UP,yaw).normalized()
   var speed=(7.5 if Input.is_physical_key_pressed(KEY_SHIFT) else 4.3)*State.travel_multiplier()
@@ -159,6 +169,8 @@ func _process(delta):
  hero.position.y=0.28 if absf(hero.position.x-18)<2.5 and absf(hero.position.z+54)<1.6 else 0.0
  State.remember_position(hero.position)
  animate_actor(hero,direction.length()>0)
+ update_escort(delta)
+ forest.elian.visible=State.hero.journey.finished and not State.hero.companion.owned.is_empty()
  wolf.visible=State.hero.companion.active
  if not mount.update(hero,wolf,forest.can_walk,direction.length()>.01,Input.is_physical_key_pressed(KEY_SHIFT)):
   var moving=follower.follow(wolf,hero,forest.can_walk,delta)
@@ -184,7 +196,10 @@ func _process(delta):
  if State.hero.exploration.herbs.size()==3: goal="Bring the Moonleaf to Mira"
  if State.hero.exploration.quest_done: goal="Enter the shrine beyond Sunstream"
  if State.hero.journey.boss: goal="Return to Mira with the living ember"
- if State.hero.journey.finished: goal="Choose your permanent companion [C]" if State.hero.companion.owned.is_empty() else "Travel south to Reedcross [E] · Village board echo available"
+ if State.hero.journey.finished:
+  if State.hero.companion.owned.is_empty():goal="Follow Mira to the Moonleaf Bondyard (west)"
+  elif not State.hero.story.reedcross_call:goal="Speak to Elian beside the south road"
+  else:goal="Follow the south road to Reedcross · optional village errands"
  if State.hero.profile.economy and not State.starter_ready(): goal="Buy a weapon: enter the western weapon shop"
  var region=Forest.region(hero.position)
  if region!=current_region:
@@ -195,6 +210,10 @@ func _process(delta):
   if herb.visible: hud_layer.map.markers.append({"position":herb.position,"color":Color("c598d3")})
  for door in TownServices.DOORS.forest:hud_layer.map.markers.append({"position":door[0],"color":Color("dbbe7d")})
  for npc in Forest.QUEST_NPCS: hud_layer.map.markers.append({"position":npc,"color":Color("dbbe7d")})
+ hud_layer.map.markers.append({"position":forest.mira.position,"color":Color("efdb80")})
+ if State.hero.journey.finished:
+  hud_layer.map.markers.append({"position":Forest.STABLE_GATE,"color":Color("8dd6c3")})
+  if forest.elian.visible:hud_layer.map.markers.append({"position":Forest.ELIAN_POS,"color":Color("efdb80")})
  for gob in goblins:
   if gob.visible: hud_layer.map.markers.append({"position":gob.position,"color":Color("ca7770")})
  if State.hero.side_quests.started.has("skyglass") and not State.hero.side_quests.claimed.has("skyglass"):
@@ -204,7 +223,7 @@ func _process(delta):
  for i in range(forest.crystals.size()): forest.crystals[i].visible=not State.hero.side_quests.crystals.has(i)
  if not modal_active() and contact_grace<=0 and not encounter_busy: check_contact(contact_from)
 func modal_active()->bool:
- return auto_panel.active or options.active or dialogue.active or menu.get_parent().get_parent().visible or board.get_parent().get_parent().visible or completion.get_parent().get_parent().visible
+ return shrine_entering or stable_entering or reedcross_entering or auto_panel.active or options.active or dialogue.active or menu.get_parent().get_parent().visible or board.get_parent().get_parent().visible or completion.get_parent().get_parent().visible
 func check_contact(from_position:Vector3=Vector3.INF):
  if from_position==Vector3.INF: from_position=hero.position
  if State.hero.hp<=0 or not State.starter_ready(): return
@@ -235,12 +254,15 @@ func start_normal_battle(species:String,id:int):
 func animate_actor(model: Node3D, moving: bool):
  Art.animate(model,time_,moving)
 func context_prompt() -> String:
+ if hero.position.distance_to(Forest.STABLE_GATE)<2.6:
+  return "[E] Enter the Moonleaf Bondyard" if State.hero.story.stable_invited or State.hero.journey.finished else "[E] Read the bondyard notice"
+ if forest.elian.visible and hero.position.distance_to(Forest.ELIAN_POS)<2.25:return "[E] Speak to Messenger Elian"
  var door=TownServices.nearby("forest",hero.position)
  if not door.is_empty():return "[E] Enter "+door[2]
  if State.hero.journey.finished and not State.hero.companion.owned.is_empty() and hero.position.distance_to(Vector3(0,0,13))<3: return "[E] Travel to Reedcross and Mirefen Marsh"
  if hero.position.distance_to(Vector3(3.5,0,1))<2.2:return "Weapons west · Armor east · Supplies and inn north"
  if hero.position.distance_to(Vector3(0,0,5))<2.2: return "[E] Village board · Training & optional challenge"
- if hero.position.distance_to(Vector3(-2.6,0,-0.8))<2.4: return "[E] Talk to Mira · [R] Rest at camp"
+ if hero.position.distance_to(forest.mira.position)<2.4: return "[E] Talk to Mira" + (" · [R] Rest at camp" if hero.position.length()<3 else "")
  for i in range(Forest.QUEST_NPCS.size()):
   if hero.position.distance_to(Forest.QUEST_NPCS[i])<2: return "[E] "+QuestBook.data[QuestBook.data.keys()[i]].giver+" · Town errand"
  for crystal in forest.crystals:
@@ -249,41 +271,54 @@ func context_prompt() -> String:
   if herb.visible and hero.position.distance_to(herb.position)<2:
    if State.hero.profile.economy and not State.hero.demo.field_guards.has(forest.herbs.find(herb)): return "Touch the Moonleaf guard to battle"
    return "[E] Gather Moonleaf"
- if hero.position.distance_to(Forest.SHRINE)<3: return "[E] Enter the Rootbound Sanctuary"
+ if Forest.shrine_near(hero.position): return "[E] Enter the stone doorway" if State.hero.journey.entered else "[E] Inspect the roots sealing the stone door"
  for gob in goblins:
   if gob.visible and hero.position.distance_to(gob.position)<3: return "Contact starts battle · mastered species offer Auto-Battle"
  if hero.position.length()<3: return "[R] Rest and restore HP / MP · Follow the northern trail"
  return ""
 func interact():
- if not modal_active() and treasures.open_near(hero.position):return
- if not modal_active():
-  var door=TownServices.nearby("forest",hero.position)
-  if not door.is_empty():
-   TownServices.enter(get_tree(),"forest",door)
+ if modal_active():return
+ if treasures.open_near(hero.position):return
+ if hero.position.distance_to(Forest.STABLE_GATE)<2.6:
+  if not State.hero.journey.finished:
+   message="The Moonleaf Bondyard is reserved for travelers trusted by Willowbrook. Speak to Mira at camp."
    return
- if State.hero.journey.finished and not State.hero.companion.owned.is_empty() and hero.position.distance_to(Vector3(0,0,13))<3:
-  State.hero.journey.region="mirefen"
-  State.remember_position(Vector3(0,0,4))
-  State.save_game()
-  get_tree().change_scene_to_file("res://scenes/mirefen.tscn")
+  enter_stable()
   return
- if auto_panel.active or options.active or board.get_parent().get_parent().visible or menu.get_parent().get_parent().visible or dialogue.active: return
+ if forest.elian.visible and hero.position.distance_to(Forest.ELIAN_POS)<2.25:
+  call_to_reedcross(false)
+  return
+ var door=TownServices.nearby("forest",hero.position)
+ if not door.is_empty():
+  TownServices.enter(get_tree(),"forest",door)
+  return
+ if hero.position.distance_to(Vector3(0,0,13))<3:
+  if not State.hero.journey.finished:
+   message="Speak with Mira and restore the forest guardian before setting out for Reedcross."
+  elif State.hero.companion.owned.is_empty():
+   message="Mira is waiting at the Moonleaf Bondyard on the west side of town."
+  elif not State.hero.story.reedcross_call:
+   call_to_reedcross(true)
+  else:travel_to_reedcross()
+  return
  if hero.position.distance_to(Vector3(3.5,0,1))<2.2:
   message="Enter the western house for weapons or the eastern house for armor."
   return
  if hero.position.distance_to(Vector3(0,0,5))<2.2:
   show_board()
   return
- if hero.position.distance_to(Vector3(-2.6,0,-0.8))<2.4:
+ if hero.position.distance_to(forest.mira.position)<2.4:
   if State.hero.journey.boss and not State.hero.journey.finished:
    dialogue.show_id("ending",func():
     State.hero.journey.finished=true
     State.award_gold(120,"Mira’s ending reward")
+    State.hero.story.stable_invited=true
     State.save_game()
-    if State.hero.profile.economy: open_character("companions")
-    else: completion.get_parent().get_parent().show())
+    start_escort())
   elif State.hero.journey.finished:
-   dialogue.show_id("epilogue")
+   if State.hero.companion.owned.is_empty():dialogue.show_id("stable_reminder")
+   elif not State.hero.story.reedcross_call:dialogue.show_id("stable_departure_reminder")
+   else:dialogue.show_id("epilogue")
   elif not State.hero.journey.started:
    State.hero.journey.started=true
    State.save_game()
@@ -325,7 +360,7 @@ func interact():
    message="Gathered Moonleaf! +1 potion. Bring all three to Mira."
    State.save_game()
    return
- if hero.position.distance_to(Forest.SHRINE)<3:
+ if Forest.shrine_near(hero.position):
   if not State.hero.exploration.shrine:
    State.hero.exploration.shrine=true
    State.award_gold(30,"Shrine discovery")
@@ -333,11 +368,8 @@ func interact():
   if not State.hero.exploration.quest_done:
    dialogue.show_id("sealed")
   else:
-   dialogue.show_id("shrine",func():
-    State.hero.journey.region="dungeon"
-    State.remember_position(Vector3.ZERO)
-    State.save_game()
-    get_tree().change_scene_to_file("res://scenes/dungeon.tscn"))
+   if State.hero.journey.entered:enter_shrine()
+   else:dialogue.show_id("shrine",enter_shrine)
   return
  encounter(false)
 func encounter(auto: bool):
@@ -402,7 +434,7 @@ For the story: speak to Mira. Spend skill points [K] whenever you wish.
 Defend halves damage. Paladin + Ranger + Druid: shield blocks prime class chemistry.
 Gather Moonleaf, return to Mira, then enter the sanctuary.
 Town errands: Rowan southwest, Nessa southeast, Oren west.
-After the guardian: return to Mira and choose a companion [C].")
+After the guardian: return to Mira, then meet your companion at the Moonleaf Bondyard west of town.")
  UI.button(board,"Open journal & field guide",func(): open_character("journal"))
  if State.hero.journey.finished and not State.hero.companion.owned.is_empty():
   UI.label(board,"OPTIONAL CHALLENGE: face the Warden echo with your new companion.
@@ -428,3 +460,63 @@ func show_side_quest(id:String):
  else: text+="\nProgress: %s / %s" % [QuestBook.progress(State.hero,id),entry.goal]
  dialogue.database["side_quest"]=[[entry.giver,text]]
  dialogue.show_id("side_quest")
+
+func start_escort():
+ escort_index=0
+ forest.mira.position=Forest.MIRA_HOME
+ message="Follow Mira. She is taking you to the Moonleaf Bondyard west of town."
+func update_escort(delta:float):
+ if escort_index<0 or escort_index>=Forest.ESCORT_ROUTE.size():
+  Art.animate(forest.mira,time_,false);return
+ # The guide waits when the traveler stops to explore. The entrance remains
+ # available if the traveler knows the route, so it cannot become a softlock.
+ if hero.position.distance_to(forest.mira.position)>8.5 or modal_active():
+  Art.animate(forest.mira,time_,false);return
+ var target:Vector3=Forest.ESCORT_ROUTE[escort_index]
+ var movement=(target-forest.mira.position).limit_length(3.2*delta)
+ var previous=forest.mira.position
+ forest.mira.position=ExplorationMotion.move(previous,movement,forest.can_walk)
+ var motion=forest.mira.position-previous
+ if motion.length()>.001:
+  forest.mira.rotation.y=lerp_angle(forest.mira.rotation.y,atan2(-motion.x,-motion.z),minf(1.0,delta*12))
+ Art.animate(forest.mira,time_,motion.length()>.001)
+ if forest.mira.position.distance_to(target)<.18:
+  escort_index+=1
+  if escort_index==Forest.ESCORT_ROUTE.size():message="Moonleaf Bondyard · enter through the open barn doors."
+func call_to_reedcross(leave_after:bool):
+ dialogue.show_id("reedcross_arrival" if not State.hero.story.reedcross_call else "reedcross_reminder",func():
+  State.hero.story.reedcross_call=true
+  State.save_game()
+  message="Reedcross needs help. Find King Aldren and Warden Iona there."
+  if leave_after:travel_to_reedcross())
+func travel_to_reedcross():
+ if reedcross_entering:return
+ reedcross_entering=true
+ SceneCurtain.cross(self,"Reedcross · Mirefen",func():
+  State.hero.journey.region="mirefen"
+  State.remember_position(Vector3(0,0,4))
+  State.save_game()
+  get_tree().change_scene_to_file.call_deferred("res://scenes/mirefen.tscn"))
+func enter_shrine():
+ if shrine_entering:return
+ shrine_entering=true
+ forest.open_shrine_gate(self)
+ Sound.cue("confirm")
+ if not UserSettings.minimal_animations and not State.hero.journey.entered:await get_tree().create_timer(.75).timeout
+ SceneCurtain.cross(self,"Rootbound Sanctuary",func():
+  State.hero.journey.region="dungeon"
+  State.remember_position(Vector3.ZERO)
+  State.save_game()
+  get_tree().change_scene_to_file.call_deferred("res://scenes/dungeon.tscn"))
+
+func enter_stable():
+ if stable_entering:return
+ stable_entering=true
+ forest.open_stable_gate(self)
+ if not UserSettings.minimal_animations:await get_tree().create_timer(.60).timeout
+ SceneCurtain.cross(self,"Moonleaf Bondyard",func():
+  State.hero.story.stable_invited=true
+  State.hero.journey.region="stable"
+  State.remember_position(Vector3(0,0,8.7))
+  State.save_game()
+  get_tree().change_scene_to_file.call_deferred("res://scenes/stable.tscn"))

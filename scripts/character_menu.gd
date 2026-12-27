@@ -345,7 +345,7 @@ func refresh_weapon_info():
 func build_companions():
  var left=content_panel(Vector2(20,0),Vector2(390,565))
  UI.label(left,"COMPANION BOND").add_theme_font_size_override("font_size",25)
- if not pending_companion.is_empty():
+ if not pending_companion.is_empty() and not State.hero.companion.owned.is_empty():
   paragraph(left,"PERMANENT CHOICE: "+State.companions[pending_companion].name+". You cannot replace this companion with an unchosen one later.")
   UI.button(left,"Confirm permanent bond",func():
    State.choose_companion(pending_companion)
@@ -358,7 +358,7 @@ func build_companions():
   UI.button(left,"Save & return to title",func():
    State.save_game()
    get_tree().change_scene_to_file("res://scenes/title.tscn"))
- paragraph(left,"One active companion. Your first permanent choice follows the introductory quest; a second choice unlocks after the optional Warden echo. Maximum two owned companions, forever. The temporary wolf is a loan, not a permanent choice.")
+ paragraph(left,"One active companion. After returning to Mira, meet and choose your first permanent companion at the Moonleaf Bondyard on Willowbrook’s west side. A second choice unlocks after the optional Warden echo. Maximum two owned companions. The temporary wolf is a loan.")
  UI.label(left,"Active: "+State.companion_name())
  UI.label(left,"Behavior: "+State.hero.companion.behavior)
  for behavior in ["Attack","Support","Defend"]:
@@ -389,11 +389,11 @@ func build_companions():
   var owned=State.hero.companion.owned.has(id)
   var limit=2 if State.hero.companion.postgame_unlocked else 1
   var button=UI.button(right,"%s · %s
-%s · travel +25%%" % [entry.name,"OWNED / ACTIVATE" if owned else "Choose permanently",entry.role],func():
+%s · travel +25%%" % [entry.name,"OWNED / ACTIVATE" if owned else ("Meet at the Bondyard" if State.hero.companion.owned.is_empty() else "Choose permanently"),entry.role],func():
    if State.hero.companion.owned.has(selected): State.activate_companion(selected)
    else: pending_companion=selected
    show_page("companions"))
-  button.disabled=not owned and (not State.hero.journey.finished or State.hero.companion.owned.size()>=limit)
+  button.disabled=not owned and (not State.hero.journey.finished or State.hero.companion.owned.is_empty() or State.hero.companion.owned.size()>=limit)
 func build_companion_tree():
  var heading=content_panel(Vector2(20,0),Vector2(1240,82))
  var tabs=HBoxContainer.new()
@@ -457,7 +457,8 @@ func build_journal():
   [journey.seals.size()==2,"Cleanse both sanctuary root seals"],
   [journey.boss,"Defeat the Hollow Warden; Defend its charged blow"],
   [journey.finished,"Return the living ember to Mira"],
-  [not State.hero.companion.owned.is_empty(),"Choose your first permanent companion"]]
+  [not State.hero.companion.owned.is_empty(),"Follow Mira to the Moonleaf Bondyard west of town and meet your first permanent companion"],
+  [State.hero.story.reedcross_call,"Speak to Messenger Elian at the southern gate, then follow the road to Reedcross"]]
  for step in steps: paragraph(left,("✓ " if step[0] else "○ ")+step[1])
  paragraph(left,"Optional: unlock species mastery, train your companion, improve equipment, and challenge the optional Warden echo from the village board.")
  if State.hero.journey.finished:
@@ -485,7 +486,7 @@ func build_journal():
 %s" % [JSON.parse_string(FileAccess.get_file_as_string("res://data/enemies.json"))[species].name,wins,("AUTO-BATTLE UNLOCKED" if wins>=10 else "Normal victories unlock optional Auto-Battle.") if species!="warden" else "The Hollow Warden must be faced normally."])
  UI.label(right,"Potions: %s · restore 45 HP" % State.hero.potions)
  UI.button(right,"Use a potion",func(): State.use_item("potion"); show_page("journal")).disabled=not State.can_use_item("potion")
- paragraph(right,"Rest at the village camp to restore HP, MP and companion HP. Save at any time outside battle. If defeated, you return to camp without rewards.")
+ paragraph(right,"Rest at the village camp to restore HP, MP and companion HP. Save at any time outside battle. If defeated, you return fully restored to your last rested inn or Willowbrook camp, without rewards.")
  paragraph(right,"Owned equipment: "+", ".join(State.hero.inventory))
 
 func companion_preview(parent: Node, id: String):

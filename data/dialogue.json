@@ -2,15 +2,15 @@
   "intro": [
     [
       "Mira",
-      "You heard it too, didn't you? The bell beneath the woods. It has not rung since my grandmother was a girl."
+      "Well, traveler. You've had a chance to rest. You heard it too, didn't you? The bell beneath the woods. It has not rung since my grandmother was a girl."
     ],
     [
       "Hero",
-      "And now the goblins are gathering around the shrine."
+      "I came looking for answers. And now the goblins are gathering around the shrine."
     ],
     [
       "Mira",
-      "The roots have gone dark. Even your wolf can smell it. Bring me three Moonleaf sprigs; their light will open the old sanctuary."
+      "The roots have gone dark. My wolf can smell it. Borrow him for the road. Bring me three Moonleaf sprigs; their light will open the old sanctuary."
     ],
     [
       "Hero",
@@ -18,7 +18,7 @@
     ],
     [
       "Mira",
-      "Follow the northern trail, cross Sunstream, and look for the purple flowers. Come back before entering the ruin."
+      "First, buy a weapon from Reed & Steel, the western shop. Then follow the northern trail: two Moonleaf plants lie in Whisperwood and one beyond the Sunstream bridge. Return to me before entering the ruin."
     ]
   ],
   "herbs": [
@@ -54,15 +54,15 @@
   "shrine": [
     [
       "Hero",
-      "These carvings... a guardian sheltering the village beneath its branches."
-    ],
-    [
-      "Mira",
-      "Remember what we protect. That is the oath, not the sword."
+      "These carvings... a guardian sheltering a village beneath its branches."
     ],
     [
       "Hero",
-      "Then let's bring our guardian home."
+      "The Moonleaf Mira prepared is glowing against the old seal. The stone doors are responding."
+    ],
+    [
+      "Hero",
+      "What we protect: that is the oath. Let's bring this guardian home."
     ]
   ],
   "sealed": [
@@ -144,7 +144,7 @@
   "ending": [
     [
       "Mira",
-      "The stream is clear again. I knew before I saw you."
+      "The stream is clear again. I knew before I saw you. The old bell sounds like itself for the first time in a hundred years."
     ],
     [
       "Hero",
@@ -152,21 +152,25 @@
     ],
     [
       "Mira",
-      "Then there will be another road, another day. For now, you brought our forest back."
-    ],
-    [
-      "Hero",
-      "And our first adventure?"
+      "Then there will be another road, another day. For now, you brought our forest back. That was no small thing."
     ],
     [
       "Mira",
-      "I'd say it has only just begun."
+      "My old wolf has served you well, but his place is beside my hearth. Come with me to the Moonleaf Bondyard. Travelers who have earned the village's trust may choose their own companion there."
+    ],
+    [
+      "Hero",
+      "A partner for the road? I'd like that."
+    ],
+    [
+      "Mira",
+      "Follow me west, past the shops. Look for the big timber barn with lanterns by the door. Take your time; I'll wait if you want to explore."
     ]
   ],
   "epilogue": [
     [
       "Mira",
-      "Listen. Birds, the stream, your wolf pretending not to want another treat. I could get used to this kind of quiet."
+      "Listen. Birds, the stream, and a companion at your side. I could get used to this kind of quiet."
     ],
     [
       "Hero",
@@ -1407,6 +1411,66 @@
     [
       "Hero",
       "We have more work ahead, but no king owns the road."
+    ]
+  ],
+  "stable_reminder": [
+    [
+      "Mira",
+      "Meet me at the big Moonleaf Bondyard on the west side of Willowbrook. You can meet all six companions there before you choose."
+    ]
+  ],
+  "stable_welcome": [
+    [
+      "Mira",
+      "Welcome to the Moonleaf Bondyard. These creatures have each come here seeking someone to travel with."
+    ],
+    [
+      "Mira",
+      "Walk down the central aisle and meet any one you wish. I'll show you what they can do if you stop by their stall."
+    ],
+    [
+      "Mira",
+      "How they help in a fight is different, but with any of them you can travel every main road. Your first choice will be permanent. You needn't rush."
+    ]
+  ],
+  "stable_reminder_inside": [
+    [
+      "Mira",
+      "Meet each companion at their pen. Talk to the one you like, and confirm the bond only when you're sure. There is no cost."
+    ]
+  ],
+  "stable_departure_reminder": [
+    [
+      "Mira",
+      "Elian waits beside our southern road gate. Reedcross needs help with its flooded fields. Speak with him when you are ready to set out."
+    ]
+  ],
+  "reedcross_arrival": [
+    [
+      "Messenger Elian",
+      "Are you the traveler who restored Willowbrook's guardian? Mira told me to wait for you."
+    ],
+    [
+      "Messenger Elian",
+      "The river at Reedcross has risen through the fields. Nets have washed away, and the old waterworks keep groaning even when the sluice gates are shut."
+    ],
+    [
+      "Hero",
+      "Another broken ward? It sounds as if what happened here was only the beginning."
+    ],
+    [
+      "Messenger Elian",
+      "King Aldren is visiting our southern square to organize the relief. Please meet him there first, then find Warden Iona. The two of them will know where your help is needed."
+    ],
+    [
+      "Hero",
+      "We'll follow the south road to Reedcross. Don't leave the villagers without help."
+    ]
+  ],
+  "reedcross_reminder": [
+    [
+      "Messenger Elian",
+      "Follow the south road to Reedcross, traveler. King Aldren and Warden Iona are waiting in the village."
     ]
   ]
 }

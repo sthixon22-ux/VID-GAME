@@ -26,6 +26,8 @@ var action_elapsed=0.0
 var action_duration=1.0
 var bow_arrow:Node3D
 var bow_string:MeshInstance3D
+var bow_string_geometry:ImmediateMesh
+var bow_nock_previous:=INF
 var arrow_released=false
 var model:Node3D
 var skeleton:Skeleton3D
@@ -256,6 +258,8 @@ func setup_bow():
  weapon_prop.add_child(bow_arrow)
  bow_string=MeshInstance3D.new()
  bow_string.name="AnimatedBowstring"
+ bow_string_geometry=ImmediateMesh.new()
+ bow_string.mesh=bow_string_geometry
  weapon_prop.add_child(bow_string)
  var material=StandardMaterial3D.new()
  material.albedo_color=Color("d1c8a8")
@@ -266,13 +270,16 @@ func update_bow(draw:float,phase:float):
  var nock=-.12-draw*.23/weapon_scale
  bow_arrow.position=Vector3(nock,0,0)
  bow_arrow.visible=weapon_action and phase<.63
- var mesh=ImmediateMesh.new()
- mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
- mesh.surface_add_vertex(Vector3(.18,-.98,0))
- mesh.surface_add_vertex(Vector3(nock,0,0))
- mesh.surface_add_vertex(Vector3(.18,.98,0))
- mesh.surface_end()
- bow_string.mesh=mesh
+ # Keep one geometry RID for the actor. Idle nock does not change,
+ # so there is no GPU mesh allocation/upload on every skeleton frame.
+ if not is_equal_approx(nock,bow_nock_previous):
+  bow_nock_previous=nock
+  bow_string_geometry.clear_surfaces()
+  bow_string_geometry.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
+  bow_string_geometry.surface_add_vertex(Vector3(.18,-.98,0))
+  bow_string_geometry.surface_add_vertex(Vector3(nock,0,0))
+  bow_string_geometry.surface_add_vertex(Vector3(.18,.98,0))
+  bow_string_geometry.surface_end()
  if weapon_action and phase>=.63 and not arrow_released and is_inside_tree():
   arrow_released=true
   var arrow=GearVisual.arrow()

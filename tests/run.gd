@@ -25,6 +25,7 @@ func scene(path: String):
  return get_tree().current_scene
 func run():
  Engine.time_scale=8.0
+ UserSettings.set_option("minimal_animations",false)
  State.reset()
  State.cleared_until.clear()
  State.enemy_id="goblin"
@@ -142,6 +143,7 @@ func run():
  world.hero.position=Forest.SHRINE
  world.interact()
  dismiss_keyboard(world.dialogue,KEY_E)
+ await get_tree().create_timer(1.30).timeout
  await settle()
  var dungeon=get_tree().current_scene
  check(dungeon.scene_file_path=="res://scenes/dungeon.tscn" and State.hero.journey.region=="dungeon","Shrine dialogue enters the dungeon")
@@ -218,9 +220,8 @@ func run():
  world.hero.position=Vector3(-2.6,0,-0.8)
  world.interact()
  dismiss(world.dialogue)
- check(State.hero.journey.finished and world.completion.get_parent().get_parent().visible,"Ending dialogue completes the adventure")
+ check(State.hero.journey.finished and State.hero.story.stable_invited and world.escort_index>=0,"Ending dialogue completes the quest and begins Mira’s stable escort")
  gold=State.hero.gold
- world.completion.get_parent().get_parent().hide()
  world.interact()
  dismiss(world.dialogue)
  check(State.hero.gold==gold,"Ending reward cannot repeat")

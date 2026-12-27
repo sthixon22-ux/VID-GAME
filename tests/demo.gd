@@ -165,8 +165,13 @@ func run():
  creator.begin()
  await get_tree().process_frame
  await get_tree().process_frame
+ var cinematic=get_tree().current_scene
+ check(cinematic.scene_file_path=="res://scenes/opening.tscn","Creator enters original cinematic")
+ cinematic.finish()
+ await get_tree().process_frame
+ await get_tree().process_frame
  var world=get_tree().current_scene
- check(world.scene_file_path=="res://scenes/world.tscn" and State.hero.equipment.Weapon=="None","Creator enters village unequipped")
+ check(world.scene_file_path=="res://scenes/world.tscn" and State.hero.equipment.Weapon=="None","Cinematic ends in village unequipped")
  world.hero.position=TownServices.DOORS.forest[0][0]
  world.interact()
  for i in 6:await get_tree().process_frame
@@ -257,13 +262,21 @@ func run():
  dismiss(world.dialogue)
  await get_tree().process_frame
  await get_tree().process_frame
- check(State.hero.journey.finished and get_tree().current_scene.page=="companions","Quest ending opens permanent companion selection")
- check(State.choose_companion("spirit_fox"),"New player completes first permanent bond")
+ check(State.hero.journey.finished and State.hero.story.stable_invited and get_tree().current_scene==world,"Quest ending invites the player to the physical Bondyard")
+ world.hero.position=Forest.STABLE_GATE;world.interact()
+ for i in 8:await get_tree().process_frame
+ var yard=get_tree().current_scene
+ check(yard.scene_file_path=="res://scenes/stable.tscn","Bondyard is a separate playable area")
+ dismiss(yard.dialogue)
+ yard.hero.position=yard.STALLS[2][2];yard.interact()
+ yard.confirm_selection("spirit_fox")
+ check(yard.choose_bond("spirit_fox"),"New player completes first permanent bond through stall interaction")
+ dismiss(yard.dialogue)
  State.save_game()
  State.reset()
  State.load_game()
  check(State.hero.journey.finished and State.hero.companion.current=="spirit_fox","Complete new demo progression survives reload")
- get_tree().current_scene.leave()
+ yard.hero.position=yard.EXIT;yard.interact()
  await get_tree().process_frame
  await get_tree().process_frame
  world=get_tree().current_scene

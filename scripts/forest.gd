@@ -1,10 +1,21 @@
 class_name Forest
 extends RefCounted
 const SHRINE=Vector3(64,0,-60)
+const MIRA_HOME=Vector3(-2.6,0,-.8)
+const STABLE_GATE=Vector3(-18,0,6)
+const STABLE_CENTER=Vector3(-18,0,1)
+const MIRA_AT_STABLE=Vector3(-19.5,0,7.1)
+const ELIAN_POS=Vector3(1.8,0,10.2)
+const ESCORT_ROUTE=[Vector3(-4,0,2.5),Vector3(-4,0,9),Vector3(-13.4,0,9),Vector3(-16,0,9),MIRA_AT_STABLE]
 const ROUTE=[Vector3(0,0,5),Vector3(0,0,-20),Vector3(-5,0,-40),Vector3(8,0,-54),Vector3(40,0,-54),SHRINE]
 const CRYSTALS=[Vector3(28,0,-47),Vector3(44,0,-66),Vector3(57,0,-46)]
 # Nessa stands clear of the newly visible armor-shop entrance.
 const QUEST_NPCS=[Vector3(-5,0,8),Vector3(11,0,8),Vector3(-11,0,0)]
+var mira:Node3D
+var elian:Node3D
+var stable_leaves:Array[Node3D]=[]
+var shrine_leaves:Array[Node3D]=[]
+var shrine_leaf_origins:Array[Vector3]=[]
 var obstacles:Array[Vector3]=[]
 var houses:Array[Vector3]=[]
 var fences:Array[Vector3]=[]
@@ -45,10 +56,16 @@ func build(root:Node3D):
  Art.sign_(root,Vector3(3.5,2.8,1),"TOWN SERVICES\nWeapons · west house\nArmor · east house\nItems & inn · north lane")
  Art.box(root,Vector3(0,1.2,5),Vector3(1.8,1.3,0.15),Color("856341"))
  Art.sign_(root,Vector3(0,2.6,5),"Village board")
- var mira=Art.actor("Mira")
+ mira=Art.actor("Mira")
  root.add_child(mira)
- mira.position=Vector3(-2.6,0,-0.8)
+ mira.position=MIRA_HOME
  Art.sign_(mira,Vector3(0,2.6,0),"Mira · Herbalist")
+ build_stable_exterior(root)
+ # Elian's arrival is a story event, not a permanent obstacle.
+ elian=HeroVisual.new({"Chest":"Leather Vest","Weapon":"None","Shield":"None"},{"class":"Ranger","sex":"Male"})
+ root.add_child(elian);elian.position=ELIAN_POS;elian.rotation.y=PI
+ Art.sign_(elian,Vector3(0,2.6,0),"Elian · Reedcross messenger")
+ elian.visible=State.hero.journey.finished and not State.hero.companion.owned.is_empty()
  for i in range(8):
   var angle=i*TAU/8
   Art.shape(root,Vector3(sin(angle)*0.7,0.12,cos(angle)*0.7+2),Vector3(0.36,0.24,0.36),Color("777b70"))
@@ -71,8 +88,7 @@ func build(root:Node3D):
   for z in [-3,3]:
    Art.shape(root,SHRINE+Vector3(x,1.8,z),Vector3(0.7,3.6,0.7),Color("a9afa0"),"cylinder").material_override=Art.surface(Color("bec0ac"),"stone",2)
  Art.box(root,SHRINE+Vector3(0,3.7,-3),Vector3(7.2,0.5,1),Color("a4ac99")).material_override=Art.surface(Color("b4bba6"),"stone",2)
- Art.shape(root,SHRINE+Vector3(0,1,0),Vector3(0.7,1.6,0.7),Color("72b7ab"),"cone")
- Art.sign_(root,SHRINE+Vector3(0,4.5,0),"Verdant Shrine\nRootbound Sanctuary below")
+ build_shrine_gate(root)
  for pos in herb_positions:
   var herb=Node3D.new()
   root.add_child(herb)
@@ -156,6 +172,14 @@ func build(root:Node3D):
 func can_walk(pos:Vector3)->bool:
  if pos.x< -27 or pos.x>78 or pos.z< -81 or pos.z>17: return false
  if not LandscapeEdge.gate_clear(pos,Vector3(0,0,13)):return false
+ # Building walls and the sanctuary facade are actual solid footprints.
+ if absf(pos.x-STABLE_CENTER.x)<4.25 and absf(pos.z-STABLE_CENTER.z)<3.75:return false
+ var shrine_offset=pos-SHRINE
+ if absf(shrine_offset.x)<3.55 and absf(shrine_offset.z+2.2)<.50:
+  if not State.hero.journey.entered or absf(shrine_offset.x)>1.25:return false
+ if shrine_offset.z< -2.2 and shrine_offset.z> -4.1:
+  if absf(absf(shrine_offset.x)-1.48)<.22:return false
+ if absf(shrine_offset.x)<1.7 and absf(shrine_offset.z+4.1)<.28:return false
  if pos.z> -31 and pos.x>18: return false
  if absf(pos.x-18)<1.8 and absf(pos.z+54)>1.4: return false
  for fence in fences:
@@ -169,3 +193,77 @@ static func region(pos:Vector3)->String:
  if pos.z> -16: return "Willowbrook Village"
  if pos.x<19: return "Whisperwood"
  return "Sunmeadow Plains" if pos.distance_to(SHRINE)>9 else "Verdant Shrine"
+
+func build_stable_exterior(root:Node3D):
+ # A broad half-timber barn with an open threshold at the trail's end.
+ var hall=Node3D.new();hall.name="MoonleafBondyard";root.add_child(hall);hall.position=STABLE_CENTER
+ var wall=Color("d7bd8b");var trim=Color("684b38");var roof=Color("8d6050")
+ RegionalArt.solid(hall,Vector3(0,.13,0),Vector3(8.5,.26,7.5),Color("a59b7b"))
+ for x in [-4.05,4.05]:
+  RegionalArt.solid(hall,Vector3(x,1.55,0),Vector3(.36,3.1,7.3),wall,"plaster")
+  CameraObstacles.box(hall,Vector3(x,1.55,0),Vector3(.36,3.1,7.3))
+ RegionalArt.solid(hall,Vector3(0,1.55,-3.65),Vector3(8.4,3.1,.28),wall,"plaster")
+ CameraObstacles.box(hall,Vector3(0,1.55,-3.65),Vector3(8.4,3.1,.28))
+ for x in [-2.85,2.85]:
+  RegionalArt.solid(hall,Vector3(x,1.55,3.65),Vector3(2.6,3.1,.28),wall,"plaster")
+  RegionalArt.solid(hall,Vector3(x,1.55,3.82),Vector3(.15,3.1,.15),trim,"wood")
+  CameraObstacles.box(hall,Vector3(x,1.55,3.65),Vector3(2.6,3.1,.28))
+  RegionalArt.window(hall,Vector3(x,1.4,3.84),wall,trim,Color("e0c889"),false)
+ RegionalArt.solid(hall,Vector3(0,2.92,3.66),Vector3(3.15,.36,.3),trim,"wood")
+ RegionalArt.roof_profile(hall,8.85,7.8,3.10,2.0,roof,trim,"gabled")
+ var entrance=RegionalArt.solid(hall,Vector3(0,.035,4.25),Vector3(3.1,.08,1.4),Color("a59b7b"))
+ entrance.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ # Hinged barn doors visibly mark the threshold, and swing open when
+ # the invitation is accepted. Their collision footprint is the facade.
+ for side in [-1,1]:
+  var hinge=Node3D.new();hall.add_child(hinge);hinge.position=Vector3(side*1.52,0,3.80);stable_leaves.append(hinge)
+  RegionalArt.solid(hinge,Vector3(-side*.76,1.30,0),Vector3(1.50,2.60,.15),Color("98744e"),"wood")
+  for y in [.48,1.95]:
+   RegionalArt.solid(hinge,Vector3(-side*.76,y,.10),Vector3(1.48,.13,.12),trim,"wood")
+  RegionalArt.solid(hinge,Vector3(-side*1.32,1.28,.14),Vector3(.15,.22,.13),Color("c9b38a"),"metal")
+ for i in 3:
+  var rail=RegionalArt.solid(hall,Vector3(0,.06,4.75+float(i)*.3),Vector3(2.9,.08,.28),Color("b19f76"))
+  rail.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ var plaque=Art.box(hall,Vector3(0,3.23,3.98),Vector3(2.6,.6,.14),trim)
+ Art.sign_(plaque,Vector3(0,0,.09),"MOONLEAF BONDYARD").billboard=BaseMaterial3D.BILLBOARD_DISABLED
+ for x in [-2.2,2.2]:
+  MarshArt.lantern(hall,Vector3(x,0,4.2))
+ LandscapeEdge.trail(root,[Vector3(-4,0,9),Vector3(-12,0,9),Vector3(-17.5,0,7.2),STABLE_GATE],2.0,Art.surface(Color("b3a480"),"dirt",1.5))
+func build_shrine_gate(root:Node3D):
+ var gate=Node3D.new();gate.name="RootboundSanctuaryGate";root.add_child(gate);gate.position=SHRINE+Vector3(0,.25,-2.2)
+ var stone=Color("a5aa96");var trim=Color("6d7868")
+ RegionalArt.solid(gate,Vector3(-2.45,1.65,0),Vector3(2.1,3.3,.72),stone)
+ RegionalArt.solid(gate,Vector3(2.45,1.65,0),Vector3(2.1,3.3,.72),stone)
+ RegionalArt.solid(gate,Vector3(0,3.6,0),Vector3(7.1,.48,.92),stone)
+ RegionalArt.arch(gate,Vector3(0,0,.40),2.7,3.24,.70,trim,Color("233d37"),true)
+ CameraObstacles.box(gate,Vector3(-2.45,1.65,0),Vector3(2.1,3.3,.72))
+ CameraObstacles.box(gate,Vector3(2.45,1.65,0),Vector3(2.1,3.3,.72))
+ for side in [-1,1]:
+  RegionalArt.solid(gate,Vector3(side*1.48,1.43,-.99),Vector3(.35,2.86,1.9),trim)
+ var back=RegionalArt.solid(gate,Vector3(0,1.43,-1.90),Vector3(3.28,2.86,.30),Color("263c34"),"stone")
+ back.material_override=CreatureSculpt.clay(Color("263c34"),.04,.92)
+ RegionalArt.solid(gate,Vector3(0,.02,-.86),Vector3(2.6,.08,1.9),trim)
+ for side in [-1,1]:
+  var leaf=Node3D.new();gate.add_child(leaf);leaf.position=Vector3(side*.653,0,.48)
+  shrine_leaves.append(leaf);shrine_leaf_origins.append(leaf.position)
+  RegionalArt.solid(leaf,Vector3(0,1.48,0),Vector3(1.30,2.96,.22),Color("596958"),"stone")
+  for y in [.58,1.56,2.40]:
+   RegionalArt.solid(leaf,Vector3(0,y,.16),Vector3(1.24,.16,.14),Color("8d9b7c"),"wood")
+  var gem=CreatureSculpt.form(leaf,Vector3(-side*.39,1.54,.21),Vector3(.26,.36,.12),Color("82c8b2"),10,.025)
+  gem.material_override=CreatureSculpt.clay(Color("91d9c5"),.1,.42,.38)
+  if State.hero.journey.entered:leaf.position.x+=side*1.34
+ Art.sign_(root,SHRINE+Vector3(0,4.5,-1.6),"ROOTBOUND SANCTUARY")
+func open_shrine_gate(root:Node3D):
+ for i in shrine_leaves.size():
+  var target=shrine_leaf_origins[i]+Vector3((-1 if i==0 else 1)*1.34,0,0)
+  if UserSettings.minimal_animations:shrine_leaves[i].position=target
+  else:root.create_tween().tween_property(shrine_leaves[i],"position",target,.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
+static func shrine_near(pos:Vector3)->bool:
+ var local=pos-SHRINE
+ return absf(local.x)<1.85 and local.z>=-4.0 and local.z<=2.7
+func open_stable_gate(root:Node3D):
+ for i in stable_leaves.size():
+  var angle=(1.2 if i==0 else -1.2)
+  if UserSettings.minimal_animations:stable_leaves[i].rotation.y=angle
+  else:root.create_tween().tween_property(stable_leaves[i],"rotation:y",angle,.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)

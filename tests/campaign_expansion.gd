@@ -31,7 +31,7 @@ func run() -> void:
  State.load_game()
  check(State.hero.campaign.reliquary_west and not State.hero.campaign.reliquary_east, "Partial floodgate progress persists")
  check(State.hero.primary == "Wizard" and State.hero.secondary == ["Ranger", "Monk"], "Chosen classes remain intact")
- check(State.hero.journey.region == "mirefen", "Marsh region remains active")
+ check(State.hero.journey.region == "mirefen_river" and MirefenLayout.river_walkable(State.return_position), "Combined-map wilderness save migrates safely into river scene")
  State.hero.journey.region = "reliquary"
  check(State.travel_scene() == "res://scenes/reliquary.tscn", "Reliquary travel routes correctly")
  var mobs = JSON.parse_string(FileAccess.get_file_as_string("res://data/enemies.json"))

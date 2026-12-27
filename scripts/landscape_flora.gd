@@ -64,7 +64,7 @@ static func limb(parent:Node3D,a:Vector3,b:Vector3,r0:float,r1:float,material:Ma
 
 static func tree(root:Node3D,pos:Vector3,size_:float=1.0):
  var species="oak"
- if root.scene_file_path.ends_with("mirefen.tscn"):species="willow"
+ if root.scene_file_path.ends_with("mirefen.tscn") or root.scene_file_path.ends_with("mirefen_river.tscn"):species="willow"
  if root.scene_file_path.ends_with("kharholt.tscn") or root.scene_file_path.ends_with("nivehold.tscn"):species="pine"
  if root.scene_file_path.ends_with("canopy.tscn"):species="canopy"
  var actor=Node3D.new();root.add_child(actor);actor.position=pos;actor.scale=Vector3.ONE*size_

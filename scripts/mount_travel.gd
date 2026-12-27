@@ -18,7 +18,7 @@ static func eligible(hero:Dictionary)->bool:
  var record:Dictionary=hero.companion.records.get(id,{})
  return int(record.get("hp",0))>0 and (id!="dragon" or int(record.get("level",1))>=8)
 static func outdoor(area:String)->bool:
- return area in ["forest","mirefen"] or ExpeditionRules.is_region(area)
+ return area in ["forest","mirefen","mirefen_river"] or ExpeditionRules.is_region(area)
 func clear_space(hero:HeroVisual,walkable:Callable,radius:float)->bool:
  var right=Vector3.RIGHT.rotated(Vector3.UP,hero.rotation.y)
  var forward=Vector3.FORWARD.rotated(Vector3.UP,hero.rotation.y)

@@ -48,7 +48,7 @@
     "equipment": "Pilgrim Ring"
   },
   "reedcross_bank": {
-    "region": "mirefen",
+    "region": "mirefen_river",
     "position": [
       -4,
       0,
@@ -939,7 +939,7 @@
     "equipment": ""
   },
   "reedcross_ferry_cache": {
-    "region": "mirefen",
+    "region": "mirefen_river",
     "position": [
       12,
       0,

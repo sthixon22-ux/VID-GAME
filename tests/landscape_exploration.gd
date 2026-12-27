@@ -79,7 +79,12 @@ func run():
  State.hero.journey.region="mirefen";State.remember_position(Vector3.ZERO)
  var mire=await change("res://scenes/mirefen.tscn");mire.grace=999
  verify_edges(mire,mire.walkable,4)
- var marsh_route=reachable(Vector3.ZERO,mire.walkable)
+ var town_route=reachable(Vector3.ZERO,mire.walkable)
+ check(can_reach(mire.RIVER_GATE,town_route,mire.walkable),"Town gate reachable by real walking")
+ State.hero.journey.region="mirefen_river";State.remember_position(MirefenLayout.RIVER_START)
+ mire=await change("res://scenes/mirefen_river.tscn");mire.grace=999
+ verify_edges(mire,mire.walkable,4)
+ var marsh_route=reachable(MirefenLayout.RIVER_START,mire.walkable)
  for treasure in mire.treasures.chests.values():check(can_reach(treasure.position,marsh_route,mire.walkable),"Marsh treasure reachable by real route")
  check(mire.walkable(mire.treasures.chests["reedcross_ferry_cache"].position),"Ferry cache lies on solid bank")
  var progress=ExpeditionRules.progress(State.hero)

@@ -43,7 +43,7 @@ static func write_hero(hero: Dictionary, path: String) -> bool:
  return DirAccess.rename_absolute(temporary,path)==OK
 
 static func valid_nested(data: Dictionary) -> bool:
- for key in ["profile","journey","exploration","skills","class_mastery","weapon_mastery","weapon_skills","monsters","demo","items","side_quests","puzzles","campaign","town_visit","checkpoint"]:
+ for key in ["profile","journey","exploration","skills","class_mastery","weapon_mastery","weapon_skills","monsters","demo","items","side_quests","puzzles","campaign","town_visit","checkpoint","story"]:
   if data.has(key) and not data[key] is Dictionary: return false
  for key in ["secondary","inventory"]:
   if data.has(key) and not string_array(data[key]): return false
@@ -91,6 +91,9 @@ static func valid_nested(data: Dictionary) -> bool:
   if field=="sequence" and puzzles[field].size()>3: return false
   for value in puzzles[field]:
    if not numeric(value) or value<0 or value>(3 if field=="dials" else 2): return false
+ var story:Dictionary=data.get("story",{})
+ for flag in ["intro_seen","intro_pending","stable_invited","stable_welcomed","bond_explained","reedcross_call"]:
+  if story.has(flag) and not story[flag] is bool:return false
  var checkpoint:Dictionary=data.get("checkpoint",{})
  if not checkpoint.is_empty():
   if checkpoint.get("kind","") not in ["inn","camp"]:return false
@@ -105,8 +108,9 @@ static func valid_nested(data: Dictionary) -> bool:
   for coordinate in visit.position:
    if not numeric(coordinate):return false
  var campaign:Dictionary=data.get("campaign",{})
+ if campaign.has("version") and (not numeric(campaign.version) or campaign.version<1):return false
  if campaign.has("field_reveal_area") and not campaign.field_reveal_area is String:return false
- for key in ["audience","investigating","sluice_key","reliquary_west","reliquary_east","reliquary_cleared","reported","desert_clue","cache"]:
+ for key in ["audience","investigating","sluice_key","entrance_open","reliquary_west","reliquary_east","reliquary_cleared","reported","desert_clue","cache"]:
   if campaign.has(key) and not campaign[key] is bool:return false
  for key in ["readings","reeds"]:
   if not campaign.has(key):continue
@@ -116,7 +120,7 @@ static func valid_nested(data: Dictionary) -> bool:
  if campaign.has("expedition"):
   var progress=campaign.expedition
   if not progress is Dictionary:return false
-  for field in ["chests","discoveries","inscriptions","briefed","cleared","side_claimed","lifts","rooms","boss_intro","vines","warmth","ice_switches","wind_rods","memory_seals","cooled_channels","echoes_reconciled","court_decrees"]:
+  for field in ["chests","discoveries","inscriptions","briefed","cleared","arrivals","reports","side_claimed","lifts","rooms","boss_intro","vines","warmth","ice_switches","wind_rods","memory_seals","cooled_channels","echoes_reconciled","court_decrees"]:
    if progress.has(field) and not string_array(progress[field]):return false
   if progress.has("anchor_steps"):
    if not progress.anchor_steps is Dictionary:return false
