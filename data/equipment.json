@@ -5134,5 +5134,38 @@
     "visual_id": "sunstone_pendant",
     "theme": "sun",
     "healing": 3
+  },
+  "Copper Waymark": {
+    "slot": "Accessory",
+    "attack": 0,
+    "defense": 2,
+    "style": "gem",
+    "color": "c9a46b",
+    "id": "copper_waymark",
+    "price": 0,
+    "rarity": "Exploration",
+    "classes": [
+      "Paladin",
+      "Ranger",
+      "Druid",
+      "Warrior",
+      "Barbarian",
+      "Wizard",
+      "Sorcerer",
+      "Healer",
+      "Rogue",
+      "Assassin",
+      "Monk",
+      "Necromancer"
+    ],
+    "description": "A small etched compass recovered from the lost caravan, useful to any traveler.",
+    "agility": 0,
+    "dexterity": 0,
+    "max_hp": 18,
+    "max_mp": 6,
+    "hands": 1,
+    "visual_id": "sunstone_pendant",
+    "theme": "sun",
+    "healing": 0
   }
 }

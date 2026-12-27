@@ -135,7 +135,8 @@ func _unhandled_input(event: InputEvent) -> void:
  if not event is InputEventKey or not event.pressed or event.echo: return
  match event.keycode:
   KEY_E: interact()
-  KEY_M: message=mount.toggle(hero,companion,walkable)
+  KEY_M:
+   if not menu.get_parent().get_parent().visible:message=mount.toggle(hero,companion,walkable)
   KEY_TAB: _character("inventory")
   KEY_I: _character("equipment")
   KEY_K: _character("skills")

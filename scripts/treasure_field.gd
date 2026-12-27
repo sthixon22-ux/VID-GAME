@@ -44,11 +44,12 @@ func open_near(pos:Vector3)->bool:
  if p.chests.has(id):return false
  var entry:Dictionary=table[id]
  p.chests.append(id)
- if int(entry.gold)>0:State.award_gold(int(entry.gold),"Treasure")
+ var gold_awarded=0
+ if int(entry.gold)>0:gold_awarded=int(State.award_gold(int(entry.gold),"Treasure").total)
  State.hero.potions+=int(entry.potions)
  State.hero.items.ether+=int(entry.ether)
  if not entry.equipment.is_empty():State.grant_item(entry.equipment)
- State.notice="Treasure: %s gold · %s potions · %s ether%s" % [entry.gold,entry.potions,entry.ether," · "+entry.equipment if not entry.equipment.is_empty() else ""]
+ State.notice="Treasure: %s gold · %s potions · %s ether%s" % [gold_awarded,entry.potions,entry.ether," · "+entry.equipment if not entry.equipment.is_empty() else ""]
  for supply in entry.get("supplies",{}):
   if InventoryBook.data.has(supply):
    var count=maxi(0,int(entry.supplies[supply]))

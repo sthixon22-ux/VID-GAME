@@ -130,11 +130,11 @@ func discover_landmark():
   message=str(landmark[1])+" · already recorded in your travel journal.";return
  var reward=20+int(info.number)*8
  progress().discoveries.append(region_id)
- State.award_gold(reward,"Wayfarer discovery")
+ var paid=State.award_gold(reward,"Wayfarer discovery")
  State.hero.potions+=1
  State.save_game()
  var details={"sahir":"Wind-polished stone reveals an abandoned caravan trail.","kharholt":"Old trail marks point toward a miner's lost camp.","canopy":"The roots shelter a hollow where orchid seeds once rested.","nivehold":"A snow-covered traveler mark keeps the sheltered pass visible.","galecrest":"The cliff marker remembers sailing routes before the storms.","underdeep":"A weathered arch preserves a forgotten passage in the treaty records.","cinderfall":"The old crossing marks a safe place used by displaced travelers.","mournglen":"The cairn remembers those who chose to keep the refuge open.","black_march":"The cliffs preserve marks of the travelers who crossed before the toll.","demon_citadel":"The bridge bears the names of those who sought a free crossing.","aurel":"The palace road bears an old seal of the common petitioners."}
- message=str(landmark[1])+": "+str(details.get(region_id,"A distant marker tells of an old road."))+" +%s gold, 1 potion." % reward
+ message=str(landmark[1])+": "+str(details.get(region_id,"A distant marker tells of an old road."))+" +%s gold, 1 potion." % paid.total
  State.notice=message
  Sound.cue("confirm")
 func terrain(color_:Color)->ShaderMaterial:
