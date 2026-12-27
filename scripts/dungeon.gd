@@ -1,4 +1,6 @@
 extends Node3D
+const EXIT_POSITION=Vector3(0,0,2)
+const EXIT_RADIUS=3.25
 var treasures:TreasureField
 var hero: Node3D
 var wolf: Node3D
@@ -201,7 +203,7 @@ func _process(delta):
  chest.visible=not State.hero.journey.chest
  camera.update_view(hero.position+Vector3.UP,Vector3(sin(yaw)*cos(pitch)*8,-sin(pitch)*8,cos(yaw)*cos(pitch)*8),delta)
  gate.visible=State.hero.journey.seals.size()<2
- var context="[E] Open treasure chest" if not treasures.nearby(hero.position).is_empty() else "[E] Interact · [Esc] Menu"
+ var context="[E] Open treasure chest" if not treasures.nearby(hero.position).is_empty() else ("[E] Leave sanctuary" if hero.position.distance_to(EXIT_POSITION)<EXIT_RADIUS else "[E] Interact · [Esc] Menu")
  if hero.position.distance_to(boss.position)<4 and boss.visible: context="Contact the Hollow Warden · Defend its charged attack"
  hud_layer.update_view(hero.position,"Rootbound Sanctuary · Seals %s/2 · Solve both chamber puzzles" % State.hero.journey.seals.size(),context,State.notice,delta)
  if contact_grace<=0 and not auto_panel.active and not dialogue.active and not options.active and not pause_menu.get_parent().get_parent().visible and not puzzle_panel.get_parent().get_parent().visible and not encounter_busy:
@@ -214,7 +216,7 @@ func _process(delta):
 func interact():
  if auto_panel.active or dialogue.active or options.active or puzzle_panel.get_parent().get_parent().visible or pause_menu.get_parent().get_parent().visible: return
  if treasures.open_near(hero.position):return
- if hero.position.z>-1.0:
+ if hero.position.distance_to(EXIT_POSITION)<EXIT_RADIUS:
   State.hero.journey.region="forest"
   State.remember_position(Forest.SHRINE+Vector3(0,0,3))
   State.save_game()

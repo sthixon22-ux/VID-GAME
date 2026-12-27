@@ -49,6 +49,15 @@ func run():
    check(not node.transitioning and node.puzzle.get_parent().get_parent().visible,"E opens the intended puzzle panel without exiting")
    node.puzzle.get_parent().get_parent().hide()
   check(ExpeditionRules.progress(State.hero).chests.is_empty(),"Checking mechanisms spends or claims no treasure")
+ # The opening sanctuary used a similarly brittle infinite z boundary.
+ # The visible entrance sign should work on a normal approach from below.
+ State.hero.journey.region="dungeon";State.hero.journey.entered=true
+ State.remember_position(Vector3(0,0,-1.1))
+ var sanctuary=await load_area("res://scenes/dungeon.tscn")
+ sanctuary.contact_grace=999
+ sanctuary.interact()
+ for i in 7:await get_tree().process_frame
+ check(get_tree().current_scene.scene_file_path=="res://scenes/world.tscn","Sanctuary entrance accepts a prompt-range approach")
  State.menu_page="companions"
  var record=State.companion_record()
  record.level=3;record.xp=200
