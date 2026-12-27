@@ -61,12 +61,12 @@
       "id": "canopy",
       "name": "Canopy Reach",
       "biome": "jungle",
-      "minimum_level": 31,
-      "maximum_level": 39,
+      "minimum_level": 16,
+      "maximum_level": 22,
       "main_dungeon": "dungeon_5",
       "unlocked_after": "dungeon_4",
       "starting_town": "leafhaven",
-      "implementation": "planning"
+      "implementation": "playable_alpha"
     },
     {
       "id": "nivehold",
@@ -214,12 +214,12 @@
       "name": "Temple of Verdant Fangs",
       "region_id": "canopy",
       "number": 5,
-      "level_min": 31,
-      "level_max": 39,
+      "level_min": 16,
+      "level_max": 22,
       "central_mechanic": "living_vines",
       "boss_id": "fang_keeper",
-      "playable": false,
-      "existing_scene": null,
+      "playable": true,
+      "existing_scene": "res://scenes/verdant_fangs.tscn",
       "requires": [
         "dungeon_4"
       ],
@@ -456,7 +456,7 @@
         ],
         "weapon_families": [
           "staff",
-          "sickle",
+          "scythe",
           "spear"
         ],
         "armor_categories": [
@@ -465,7 +465,7 @@
         ]
       },
       "notes": "Canopy walkways and living-carved workshops",
-      "playable": false
+      "playable": true
     },
     {
       "id": "snowmere",

@@ -153,6 +153,10 @@ func enemy_turn():
   bound-=1
   emit("Goblin","Goblin",0,"Entangled; loses turn")
   return
+ if enemy.has("charge_warning") and turns%int(enemy.get("charge_interval",3))==1 and not charging:
+  charging=true
+  emit("Goblin","Goblin",0,str(enemy.charge_warning))
+  return
  if species in ["glass_sentinel","ironroot_colossus"] and turns%3==1 and not charging:
   charging=true
   emit("Goblin","Goblin",0,"Prismatic wings flare! Glassfall next turn — DEFEND!" if species=="glass_sentinel" else "The furnace bell tolls! Mountainfall next turn — DEFEND!")
@@ -174,6 +178,7 @@ func enemy_turn():
  var power=int(enemy.attack)-(5 if weakened>0 else 0)+rng.randi_range(-3,3)+(22 if heavy else 0)
  if enemy.get("behavior","")=="ambush" and turns==1:power+=6
  var attack_label="Oathbreaker Tide" if heavy and species=="reliquary_keeper" else ("Crushing Canopy" if heavy else str(enemy.get("attack_name","Briar lash" if species!="goblin" else "Goblin club")))
+ if heavy and enemy.has("charge_name"):attack_label=str(enemy.charge_name)
  if heavy and species in ["glass_sentinel","ironroot_colossus"]:attack_label="Glassfall" if species=="glass_sentinel" else "Mountainfall"
  if not heavy and wolf_hp>0 and h.companion.active and rng.randi_range(0,3)==0:
   if demo_rules and h.companion.current=="griffin" and rng.randf()<0.15:

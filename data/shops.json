@@ -248,5 +248,82 @@
       "camp_kit",
       "elixir"
     ]
+  },
+  "canopy_weapons": {
+    "name": "Leafhaven · The Living Bowyer",
+    "equipment": [
+      "Flamebrand",
+      "Dragonbone Greatsword",
+      "Ravager Axe",
+      "Stormcaller Spear",
+      "Moonstring Bow",
+      "Nightfang Daggers",
+      "Dawnwatch Mace",
+      "Runekeeper Staff",
+      "Starseeker Wand",
+      "Tigersteel Claws",
+      "Soulhook Scythe",
+      "Thunderhead Hammer",
+      "Dawnforged Saber",
+      "Wyrmspine Greatblade",
+      "Bloodoak Axe",
+      "Skyfire Spear",
+      "Hawkmoon Bow",
+      "Duskglass Daggers",
+      "Sanctifier Mace",
+      "Astral Staff",
+      "Sunshard Wand",
+      "Razorwind Claws",
+      "Gravesong Scythe",
+      "Anvilbreaker Hammer",
+      "Livingbough Staff",
+      "Briarhook Scythe"
+    ],
+    "supplies": []
+  },
+  "canopy_armor": {
+    "name": "Leafhaven · Rootwoven Cloth",
+    "equipment": [
+      "Knight’s Harness",
+      "Runewoven Robe",
+      "Shadowstalker Leathers",
+      "Wildheart Mantle",
+      "Sunpriest Vestments",
+      "Wayfarer’s Wraps",
+      "Sentinel Shield",
+      "Traveler's Pendant",
+      "Steel Helm",
+      "Ranger Hood",
+      "Steel Gauntlets",
+      "Leather Gloves",
+      "Steel Greaves",
+      "Ranger Trousers",
+      "Steel Sabatons",
+      "Trail Boots",
+      "Sunstone Pendant",
+      "Moonleaf Charm",
+      "Oathkeeper Plate",
+      "Aetherweave Robe",
+      "Nightwarden Leathers",
+      "Thornwarden Mantle",
+      "Daystar Vestments",
+      "Horizonwraps",
+      "Greenward Mantle",
+      "Thornweft Leathers"
+    ],
+    "supplies": []
+  },
+  "canopy_items": {
+    "name": "Leafhaven · Iri’s Herb Shelf",
+    "equipment": [],
+    "supplies": [
+      "potion",
+      "ether",
+      "treat",
+      "escape_rope",
+      "waystone",
+      "camp_kit",
+      "elixir"
+    ]
   }
 }

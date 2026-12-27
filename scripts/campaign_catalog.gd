@@ -1,7 +1,7 @@
 class_name CampaignCatalog
 extends RefCounted
 
-# Campaign registry: four playable regions; later records remain planning.
+# Campaign registry: five playable regions; later records remain planning.
 const PATH := "res://data/campaign.json"
 const CLASSES := ["Warrior", "Barbarian", "Paladin", "Wizard", "Sorcerer", "Healer", "Ranger", "Rogue", "Assassin", "Monk", "Druid", "Necromancer"]
 

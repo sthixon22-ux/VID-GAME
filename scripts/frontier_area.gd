@@ -26,6 +26,7 @@ var rock_footprints:Array=[]
 var boss:Node3D
 var gate:Node3D
 var mechanism_models:Array=[]
+var vine_bridges:Array=[]
 var yaw=0.0
 var pitch=-.5
 var clock=0.0
@@ -109,11 +110,11 @@ func build_region():
   Art.box(self,pair[0],pair[1],Color(info.color).lightened(.13)).material_override=terrain(Color(info.color).lightened(.13))
  for pos in [Vector3(-8,0,5),Vector3(8,0,5),Vector3(-8,0,-3),Vector3(8,0,-3)]:VillageArt.cottage(self,pos)
  TownServices.signs(self,region_id)
- MarshArt.npc(self,GUIDE,info.quest_npc,info.npc_class,"Female" if region_id=="sahir" else "Male")
- MarshArt.npc(self,Vector3(4,0,-8),"Scout Laleh" if region_id=="sahir" else "Miner Tova","Ranger","Female")
+ MarshArt.npc(self,GUIDE,info.quest_npc,info.npc_class,info.npc_sex)
+ MarshArt.npc(self,Vector3(4,0,-8),info.side_npc,"Ranger","Female")
  var reserved=reserved_terrain_points()
  for i in 52:
-  var rng=RandomNumberGenerator.new();rng.seed=1330+i*31+(500 if region_id=="kharholt" else 0)
+  var rng=RandomNumberGenerator.new();rng.seed=1330+i*31+(int(info.number)-3)*500
   var p=Vector3(rng.randf_range(-43,43),0,rng.randf_range(-62,22))
   if absf(p.x)<13 or reserved.any(func(t):return t.distance_to(p)<5):continue
   var size_=Vector3(rng.randf_range(2,5),rng.randf_range(2,6),rng.randf_range(2,5))
@@ -122,6 +123,11 @@ func build_region():
   rock_footprints.append({"center":p,"radius":Vector2(size_.x*.5+.35,size_.z*.5+.35)})
   CameraObstacles.box(self,rock.position,size_*.8)
   if region_id=="kharholt" and i%3==0:Art.tree(self,p,1.0)
+  if info.mechanic=="vines":
+   Art.tree(self,p,1.3+rng.randf()*.65)
+   for j in 4:
+    var leaf=Art.shape(self,p+Vector3(cos(j*1.6)*1.8,.6,sin(j*1.6)*1.8),Vector3(1.4,.25,.45),Color("89b162"))
+    leaf.rotation.y=j*1.6
  for location in info.locations:
   var point=Vector3(location[0],0,location[1])
   Art.sign_(self,point+Vector3(0,3,0),location[2])
@@ -133,14 +139,14 @@ func build_region():
  for i in 3:
   var p=targets()[i]
   var tablet=Art.shape(self,p+Vector3(0,.7,0),Vector3(1.3,1.4,1.3),Color("bfb59a"),"cylinder")
-  Art.sign_(self,p+Vector3(0,2.4,0),("Mirror inscription" if region_id=="sahir" else "Forge song")+" %s [E]" % (i+1))
- Art.sign_(self,BACK+Vector3(0,2.4,0),"Return to "+("Reedcross" if region_id=="sahir" else "Qasira")+" [E]")
+  Art.sign_(self,p+Vector3(0,2.4,0),str(info.inscription)+" %s [E]" % (i+1))
+ Art.sign_(self,BACK+Vector3(0,2.4,0),"Return to "+str(info.back_label)+" [E]")
  Art.sign_(self,TOMB+Vector3(0,3.2,0),info.title+" [E]")
  for side in [-1,1]:Art.box(self,TOMB+Vector3(side*2.8,2,-1),Vector3(1.2,4,1.4),Color.WHITE).material_override=Art.surface(Color(info.rock),"stone",2)
  Art.box(self,TOMB+Vector3(0,4,-1),Vector3(6.8,.7,1.5),Color.WHITE).material_override=Art.surface(Color(info.rock),"stone",3)
- if region_id=="sahir":Art.sign_(self,ONWARD+Vector3(0,3,0),"Kharholt Pass [E]")
+ if not str(info.next).is_empty():Art.sign_(self,ONWARD+Vector3(0,3,0),info.onward_label+" [E]")
  for i in info.mobs.size():
-  var m=info.mobs[i];spawn(Vector3(m[0],0,m[1]),m[2],(3000 if region_id=="sahir" else 4000)+i)
+  var m=info.mobs[i];spawn(Vector3(m[0],0,m[1]),m[2],int(info.number)*1000+i)
 func build_landmarks():
  if region_id=="sahir":
   var pond=Art.shape(self,Vector3(-34,.025,-12),Vector3(8,.05,6),Color("5ba6ae"),"cylinder")
@@ -157,6 +163,16 @@ func build_landmarks():
    var plank=Art.box(self,Vector3(29+i*.3,.4+i*.12,-30),Vector3(2,.16,.25),Color.WHITE)
    plank.rotation.z=.4;plank.material_override=Art.surface(Color("b0926d"),"wood",1)
   VillageArt.piece(self,"Prop_Crate",Vector3(30,0,-32),Vector3(1.2,1.1,1.2))
+ elif info.mechanic=="vines":
+  # Tall canopies outside the walkable boundary frame the tropical valley.
+  for i in 14:
+   var x=-48 if i%2==0 else 48
+   Art.tree(self,Vector3(x,0,-60+i*6),2.3)
+  for point in targets():
+   for i in 6:
+    var a=i*TAU/6
+    var flower=Art.shape(self,point+Vector3(cos(a)*2.5,.35,sin(a)*2.5),Vector3(.55,.3,.55),Color("dfb476"))
+    Art.shape(self,flower.position+Vector3(0,.2,0),Vector3(.23,.18,.23),Color("f0d4aa"))
  else:
   for i in 9:
    var x=-56 if i%2==0 else 56
@@ -167,7 +183,30 @@ func build_landmarks():
    Art.box(self,point+Vector3(0,.9,0),Vector3(2,.1,1.3),Color("8e8b75"))
 func build_dungeon():
  cells=RoomLayout.expedition()
- RoomLayout.build(self,cells,Color("917a65") if region_id=="sahir" else Color("626d72"))
+ if info.mechanic=="vines":
+  # Three actual gaps in the chamber floor: each grown root bridge adds
+  # navigation cells. Walls are built against the full plan so they do
+  # not accidentally block the bridges once the vines appear.
+  var full=cells.duplicate()
+  var gaps:Array=[[],[],[]]
+  for x in [3,4,5]:
+   for z in [-10,-9,-8]:gaps[0].append(Vector2i(x,z))
+  for x in [-6,-5,-4]:
+   for z in [-10,-9,-8]:gaps[1].append(Vector2i(x,z))
+  for x in [-1,0,1]:
+   for z in [-14,-13]:gaps[2].append(Vector2i(x,z))
+  RoomLayout.build(self,full,Color(info.dungeon_color),gaps[0]+gaps[1]+gaps[2])
+  for index in 3:
+   var bridge=Node3D.new();add_child(bridge)
+   for cell in gaps[index]:
+    cells.erase(cell)
+    var pos=Vector3(cell.x*2,0,cell.y*2)
+    Art.box(bridge,pos+Vector3(0,-.15,0),Vector3(2,.3,2),Color("557741")).material_override=Art.surface(Color("6b9653"),"wood",1)
+    for offset in [-.65,.65]:
+     Art.shape(bridge,pos+Vector3(offset,.06,0),Vector3(.32,.24,2.1),Color("83ab55"))
+   vine_bridges.append({"model":bridge,"cells":gaps[index]})
+  refresh_vines()
+ else:RoomLayout.build(self,cells,Color(info.dungeon_color))
  for pos in [Vector3.ZERO,Vector3(-18,0,0),Vector3(0,0,-18),Vector3(18,0,-18),Vector3(-18,0,-36),BOSS]:
   for x in [-4,4]:MarshArt.lantern(self,pos+Vector3(x,0,-3))
   var ring=Art.shape(self,pos+Vector3(0,.03,0),Vector3(5,.05,5),Color("b8a478"),"cylinder")
@@ -181,19 +220,35 @@ func build_dungeon():
    var beam=Art.box(beam_root,Vector3(0,0,-2),Vector3(.045,.045,4),Color("f3d995"))
    beam.material_override=BattleMotion.effect_material(Color("f3d995"),.75)
    mechanism_models.append({"mirror":mirror,"beam":beam_root})
+  elif info.mechanic=="vines":
+   var bloom=Art.shape(self,p+Vector3(0,1.4,0),Vector3(1.35,1.3,1.35),Color("7dab4e"))
+   for j in 6:
+    var a=j*TAU/6
+    Art.shape(self,p+Vector3(cos(a)*.8,1.6,sin(a)*.8),Vector3(.65,.25,.65),Color("c6b276"))
+   mechanism_models.append({"mirror":bloom})
   else:
    var wheel=Art.shape(self,p+Vector3(0,1.6,0),Vector3(1.8,.25,1.8),Color("b78f60"),"cylinder")
    mechanism_models.append({"mirror":wheel})
-  Art.sign_(self,p+Vector3(0,3,0),("Sun mirror" if region_id=="sahir" else "Steam lift")+" %s [E]" % (i+1))
+  Art.sign_(self,p+Vector3(0,3,0),("Sun mirror" if region_id=="sahir" else ("Living root altar" if info.mechanic=="vines" else "Steam lift"))+" %s [E]" % (i+1))
  Art.sign_(self,Vector3(0,2.4,3),"[E] Return to "+info.name)
- Art.sign_(self,Vector3(0,2.4,-18),"DAWN faces EAST · DUSK faces WEST · MOON faces SOUTH" if region_id=="sahir" else "Cool the west anvil, then vent the east. Watchers carry the valve keys.")
+ Art.sign_(self,Vector3(0,2.4,-18),"DAWN faces EAST · DUSK faces WEST · MOON faces SOUTH" if region_id=="sahir" else ("Water first · Light next · Join the roots" if info.mechanic=="vines" else "Cool the west anvil, then vent the east. Watchers carry the valve keys."))
  gate=Art.box(self,Vector3(0,1.5,-28),Vector3(5.5,3,.5),Color("a38d67"));gate.material_override=Art.surface(Color("a38d67"),"metal",2)
- boss=Art.actor("GlassSovereign" if region_id=="sahir" else "IronrootColossus")
+ boss=Art.actor(info.boss_model)
  add_child(boss);boss.position=BOSS
- Art.sign_(self,BOSS+Vector3(0,5,0),"NAMARRA · GLASSWING SOVEREIGN" if region_id=="sahir" else "VORR · THE MOUNTAIN THAT KNEELS")
- var foes=["dune_scarab","glass_wisp","sand_drake","dune_scarab","glass_wisp"] if region_id=="sahir" else ["forge_sentinel","crag_hound","forge_sentinel","storm_roc","forge_sentinel"]
+ Art.sign_(self,BOSS+Vector3(0,5,0),info.boss_title)
+ var foes:Array=info.dungeon_mobs
  var homes=[Vector3(-12,0,0),Vector3(12,0,-18),Vector3(0,0,-16),Vector3(-18,0,-29),Vector3(-18,0,-38)]
- for i in foes.size():spawn(homes[i],foes[i],(3100 if region_id=="sahir" else 4100)+i)
+ if info.mechanic=="vines":homes[2]=Vector3(-18,0,-29);homes[3]=Vector3(0,0,-16)
+ for i in foes.size():spawn(homes[i],foes[i],int(info.number)*1000+100+i)
+func refresh_vines():
+ for i in vine_bridges.size():
+  var bridge=vine_bridges[i]
+  var grown=progress().vines.has(region_id+str(i))
+  bridge.model.visible=grown
+  for cell in bridge.cells:
+   if grown:cells[cell]=true
+   else:cells.erase(cell)
+ if is_instance_valid(hud):hud.map.floor_cells=cells;hud.map.queue_redraw()
 func spawn(point:Vector3,species:String,id:int):
  var data:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/enemies.json"))[species]
  var model=Art.actor(data.model);add_child(model);model.position=point
@@ -233,6 +288,8 @@ func _process(delta):
    if region_id=="sahir":
     mechanism_models[i].mirror.rotation.y=int(progress().mirrors[i])*PI/2
     mechanism_models[i].beam.rotation.y=int(progress().mirrors[i])*PI/2
+   elif info.mechanic=="vines":
+    mechanism_models[i].mirror.scale=Vector3.ONE*(1.35 if progress().vines.has(region_id+str(i)) else .75)
    else:mechanism_models[i].mirror.rotation.y=PI/2 if progress().lifts.has("west" if i==0 else "east") else 0
   gate.visible=not ExpeditionRules.can_open(State.hero,region_id)
   boss.visible=not progress().cleared.has(region_id);Art.animate(boss,clock,false)
@@ -252,7 +309,7 @@ func prompt()->String:
  if not door.is_empty():return "[E] Enter "+door[2]
  if hero.position.distance_to(TOMB)<3:return "[E] Enter "+info.title
  if hero.position.distance_to(BACK)<3:return "[E] Return along the road"
- if region_id=="sahir" and hero.position.distance_to(ONWARD)<3:return "[E] Kharholt Pass"
+ if not str(info.next).is_empty() and hero.position.distance_to(ONWARD)<3:return "[E] "+info.onward_label
  for p in targets():
   if hero.position.distance_to(p)<2.5:return "[E] Read the ancient inscription"
  return "Explore the paths, ruins and wilderness · Arrow keys / RMB orbit"
@@ -285,9 +342,9 @@ func interact():
   if progress().briefed.has(region_id):travel(info.dungeon,Vector3(0,0,3))
   else:message="Find the three inscriptions and speak with "+info.quest_npc+"."
  elif hero.position.distance_to(BACK)<3:travel(info.prior,Vector3(0,0,-16) if region_id=="sahir" else ONWARD+Vector3(0,0,3))
- elif region_id=="sahir" and hero.position.distance_to(ONWARD)<3:
-  if progress().cleared.has("sahir"):travel("kharholt",Vector3(0,0,10))
-  else:message="Glass storms close the pass. Quiet the tomb's guardian first."
+ elif not str(info.next).is_empty() and hero.position.distance_to(ONWARD)<3:
+  if progress().cleared.has(region_id):travel(info.next,Vector3(0,0,10))
+  else:message="The trail is closed until the guardian is restored."
 func mechanism(index:int):
  if index<0 or index>=MECHANISMS.size():return
  TravelRules.breadcrumb(area,"mechanism "+str(index))
@@ -299,6 +356,18 @@ func mechanism(index:int):
   UI.label(puzzle,"Facing: "+["North","East","South","West"][progress().mirrors[index]])
   UI.button(puzzle,"Rotate mirror clockwise",func():progress().mirrors[index]=(int(progress().mirrors[index])+1)%4;State.save_game();mechanism(index))
   UI.label(puzzle,"All three beams align. The guardian chamber is open." if ExpeditionRules.can_open(State.hero,region_id) else "A beam waits for the other chambers.")
+ elif info.mechanic=="vines":
+  var labels=["Water the nursery","Open the sunwell","Wake the heartroot"]
+  var grown=progress().vines.has(region_id+str(index))
+  var previous=index==0 or progress().vines.has(region_id+str(index-1))
+  var guarded=not progress().rooms.has(str(int(info.number)*1000+100+index))
+  UI.label(puzzle,"LIVING WARDS — "+labels[index].to_upper())
+  UI.label(puzzle,"A living bridge will grow across the next ravine." if not grown else "The bridge has grown and is safe to cross.")
+  if guarded:UI.label(puzzle,"Quiet the nearby chamber protector first.")
+  elif not previous:UI.label(puzzle,"Follow the wardstone sequence from the nursery.")
+  UI.button(puzzle,labels[index],func():
+   if not grown:
+    progress().vines.append(region_id+str(index));refresh_vines();State.save_game();mechanism(index)).disabled=grown or guarded or not previous
  else:
   UI.label(puzzle,"STEAMWORKS — "+["Western anvil","Eastern vent","Miner’s memorial"][index])
   var key="west" if index==0 else "east"
@@ -311,12 +380,12 @@ func mechanism(index:int):
     State.save_game();mechanism(index)).disabled=not ready or progress().lifts.has(key)
  UI.button(puzzle,"Return to chamber",func():puzzle.get_parent().get_parent().hide())
 func side_quest():
- var species="sand_drake" if region_id=="sahir" else "crag_hound"
+ var species:String=info.side_species
  var n=int(State.hero.side_quests.get(species,0))
- if n>=3 and not progress().side_claimed.has(region_id):
-  progress().side_claimed.append(region_id);State.award_gold(180 if region_id=="sahir" else 280,"Trail bounty");State.award_xp(260 if region_id=="sahir" else 400);State.hero.potions+=2;State.save_game()
+ if n>=int(info.side_count) and not progress().side_claimed.has(region_id):
+  progress().side_claimed.append(region_id);State.award_gold(int(info.side_gold),"Trail bounty");State.award_xp(int(info.side_xp));State.hero.potions+=2;State.save_game()
   message="Bounty paid. Two potions, gold and experience received."
- else:message=("Bounty already paid. Safe travels." if progress().side_claimed.has(region_id) else "Trail bounty: defeat three "+("Sandglass Drakes" if region_id=="sahir" else "Ironfang Hounds")+". Progress: %s/3. Return here for gold, XP and supplies." % n)
+ else:message=("Bounty already paid. Safe travels." if progress().side_claimed.has(region_id) else "Trail bounty: defeat three "+str(JSON.parse_string(FileAccess.get_file_as_string("res://data/enemies.json"))[species].name)+"s"+". Progress: %s/3. Return here for gold, XP and supplies." % n)
 func start_battle(index:int,force=false):
  if modal() or State.hero.hp<=0:return
  pending=index

@@ -93,7 +93,7 @@ static func valid_nested(data: Dictionary) -> bool:
    if not numeric(value) or value<0 or value>(3 if field=="dials" else 2): return false
  var visit:Dictionary=data.get("town_visit",{})
  if not visit.is_empty():
-  if visit.get("region","") not in ["forest","mirefen","sahir","kharholt"]:return false
+  if not TownServices.DOORS.has(visit.get("region","")):return false
   if visit.get("service","") not in ["weapons","armor","items","inn"]:return false
   if not visit.get("name","") is String:return false
   if not visit.get("position") is Array or visit.position.size()!=3:return false
@@ -111,7 +111,7 @@ static func valid_nested(data: Dictionary) -> bool:
  if campaign.has("expedition"):
   var progress=campaign.expedition
   if not progress is Dictionary:return false
-  for field in ["chests","inscriptions","briefed","cleared","side_claimed","lifts","rooms","boss_intro"]:
+  for field in ["chests","inscriptions","briefed","cleared","side_claimed","lifts","rooms","boss_intro","vines"]:
    if progress.has(field) and not string_array(progress[field]):return false
   if progress.has("mirrors"):
    if not progress.mirrors is Array or progress.mirrors.size()!=3:return false

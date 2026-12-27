@@ -10,10 +10,10 @@ var clock=0.0
 var orrery:Node3D
 func _init(value:String="SandDrake"):kind=value
 func _ready():
- var base={"SandDrake":"dragon","GlassSovereign":"dragon","Scarab":"bristleback","GlassWisp":"spirit_fox","CragHound":"dire_wolf","StormRoc":"griffin","ForgeSentinel":"golem","IronrootColossus":"golem"}.get(kind,"golem")
+ var base={"SandDrake":"dragon","GlassSovereign":"dragon","Scarab":"bristleback","GlassWisp":"spirit_fox","CragHound":"dire_wolf","StormRoc":"griffin","ForgeSentinel":"golem","IronrootColossus":"golem","Thorncat":"dire_wolf","VenomIdol":"golem","CanopyWisp":"spirit_fox","FangKeeper":"dragon"}.get(kind,"golem")
  native=CompanionActor.new("drake") if kind=="SandDrake" else CompanionVisual.build(base)
  add_child(native)
- var big=kind in ["GlassSovereign","IronrootColossus"]
+ var big=kind in ["GlassSovereign","IronrootColossus","FangKeeper"]
  native.scale=Vector3.ONE*(2.0 if big else 1.0)
  ornaments=Node3D.new();add_child(ornaments)
  if kind=="GlassSovereign":
@@ -36,6 +36,20 @@ func _ready():
   var light=OmniLight3D.new();ornaments.add_child(light);light.position=core.position;light.light_color=Color("ffad66");light.omni_range=5;light.light_energy=1.2
   if big:
    var hammer=GearVisual.item("War Hammer");ornaments.add_child(hammer);hammer.position=Vector3(-1.8,1.9,0);hammer.scale=Vector3.ONE*1.7;hammer.rotation.z=.12
+ elif kind in ["Thorncat","VenomIdol","CanopyWisp","FangKeeper"]:
+  var factor=1.8 if big else .8
+  for i in 7:
+   var offset=Vector3(sin(i*1.7)*.55,1.0+i*.08,cos(i*1.7)*.7)*factor
+   var thorn=Art.shape(ornaments,offset,Vector3(.22,.55,.22)*factor,Color("91bf59") if kind!="VenomIdol" else Color("b7ce79"),"cone")
+   thorn.rotation.z=sin(i)*.7
+   thorn.material_override=Art.surface(Color("739f4a"),"wood",1)
+  if kind=="FangKeeper":
+   for side in [-1,1]:
+    for i in 5:
+     var petal=Art.shape(ornaments,Vector3(side*(.7+i*.28),2.4+i*.17,.1),Vector3(.48,.75,.19),Color("c3a168"))
+     petal.rotation.z=side*(.3+i*.1)
+  elif kind=="CanopyWisp":
+   var light=OmniLight3D.new();ornaments.add_child(light);light.position=Vector3(0,1.3,0);light.light_color=Color("9cdf88");light.omni_range=3
  elif kind=="StormRoc":native.scale=Vector3.ONE*1.3
 func motion(moving:bool,sprint:bool=false):
  if native and native.has_method("motion"):native.motion(moving,sprint)

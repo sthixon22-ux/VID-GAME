@@ -82,7 +82,30 @@
       ]
     ],
     "reward_gold": 260,
-    "reward_xp": 350
+    "reward_xp": 350,
+    "number": 3,
+    "boss_model": "GlassSovereign",
+    "boss_title": "NAMARRA · GLASSWING SOVEREIGN",
+    "boss_reward": "Prismheart Pendant",
+    "npc_sex": "Female",
+    "side_npc": "Scout Laleh",
+    "side_species": "sand_drake",
+    "side_count": 3,
+    "side_gold": 180,
+    "side_xp": 260,
+    "inscription": "Mirror inscription",
+    "back_label": "Reedcross",
+    "onward_label": "Kharholt Pass",
+    "goal_cleared": "Glasswing quieted · the highland pass is open",
+    "dungeon_color": "917a65",
+    "mechanic": "mirrors",
+    "dungeon_mobs": [
+      "dune_scarab",
+      "glass_wisp",
+      "sand_drake",
+      "dune_scarab",
+      "glass_wisp"
+    ]
   },
   "kharholt": {
     "name": "Kharholt Highlands",
@@ -91,7 +114,7 @@
     "rock": "5c6b73",
     "quest_npc": "Forgekeeper Brann",
     "npc_class": "Warrior",
-    "next": "",
+    "next": "canopy",
     "prior": "sahir",
     "dungeon": "ironroot",
     "boss": "ironroot_colossus",
@@ -167,6 +190,137 @@
       ]
     ],
     "reward_gold": 400,
-    "reward_xp": 550
+    "reward_xp": 550,
+    "number": 4,
+    "boss_model": "IronrootColossus",
+    "boss_title": "VORR · THE MOUNTAIN THAT KNEELS",
+    "boss_reward": "Ironroot Signet",
+    "npc_sex": "Male",
+    "side_npc": "Miner Tova",
+    "side_species": "crag_hound",
+    "side_count": 3,
+    "side_gold": 280,
+    "side_xp": 400,
+    "inscription": "Forge song",
+    "back_label": "Qasira",
+    "onward_label": "Canopy Reach Trail",
+    "goal_cleared": "Ironroot restored · the trail to Leafhaven is open",
+    "dungeon_color": "626d72",
+    "mechanic": "lifts",
+    "dungeon_mobs": [
+      "forge_sentinel",
+      "crag_hound",
+      "forge_sentinel",
+      "storm_roc",
+      "forge_sentinel"
+    ]
+  },
+  "canopy": {
+    "name": "Canopy Reach",
+    "town": "Leafhaven",
+    "color": "52734d",
+    "rock": "53664c",
+    "quest_npc": "Warden Elowen",
+    "npc_class": "Druid",
+    "next": "",
+    "prior": "kharholt",
+    "dungeon": "verdant_fangs",
+    "boss": "fang_keeper",
+    "boss_id": 5300,
+    "title": "Temple of Verdant Fangs",
+    "objective": "Find three living wardstones and return to Elowen.",
+    "locations": [
+      [
+        -27,
+        -12,
+        "Rootgate nursery"
+      ],
+      [
+        26,
+        -18,
+        "Broken embassy"
+      ],
+      [
+        -23,
+        -37,
+        "Singing grove"
+      ],
+      [
+        26,
+        -40,
+        "Orchid ravine"
+      ]
+    ],
+    "targets": [
+      [
+        -27,
+        -12
+      ],
+      [
+        26,
+        -18
+      ],
+      [
+        -23,
+        -37
+      ]
+    ],
+    "mobs": [
+      [
+        -18,
+        -6,
+        "thorncat"
+      ],
+      [
+        22,
+        -12,
+        "venom_idol"
+      ],
+      [
+        -19,
+        -29,
+        "canopy_wisp"
+      ],
+      [
+        24,
+        -34,
+        "thorncat"
+      ],
+      [
+        0,
+        -38,
+        "venom_idol"
+      ],
+      [
+        30,
+        7,
+        "thorncat"
+      ]
+    ],
+    "reward_gold": 430,
+    "reward_xp": 690,
+    "number": 5,
+    "boss_model": "FangKeeper",
+    "boss_title": "SILVANA · THE FANG KEEPER",
+    "boss_reward": "Rootheart Amulet",
+    "npc_sex": "Female",
+    "side_npc": "Herbalist Iri",
+    "side_species": "thorncat",
+    "side_count": 3,
+    "side_gold": 300,
+    "side_xp": 470,
+    "inscription": "Living wardstone",
+    "back_label": "Kharholt Forge",
+    "onward_label": "Snowmere trail",
+    "goal_cleared": "Living wards awakened · rest at Leafhaven",
+    "dungeon_color": "567353",
+    "mechanic": "vines",
+    "dungeon_mobs": [
+      "thorncat",
+      "venom_idol",
+      "canopy_wisp",
+      "canopy_wisp",
+      "thorncat"
+    ]
   }
 }

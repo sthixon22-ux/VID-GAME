@@ -221,6 +221,8 @@ func finish():
  if sim.outcome=="Victory":
   log_label.text="Victory! +%s XP · +%s gold · %s\n%s" % [sim.enemy.xp,State.last_reward.get("total",int(sim.enemy.gold)),"Potion found!" if State.hero.potions>previous else "No item drop.","The guardian is free. Bring the living ember to Mira." if sim.species=="warden" else ("The seal is now unguarded. Cleanse it with E." if sim.species=="mossling" else ("The water covenant is restored." if sim.species=="reliquary_keeper" else "%s normal victories: %s/10" % [sim.enemy.name,State.species_wins(sim.species)]))]
  else: log_label.text="Defeat. Retreat to safety and rest at the inn or camp to recover."
+ if sim.outcome=="Victory" and not ExpeditionRules.boss_region(sim.species).is_empty():
+  log_label.text="Victory! +%s XP · +%s gold\nGuardian restored. Return to %s." % [sim.enemy.xp,State.last_reward.get("total",int(sim.enemy.gold)),ExpeditionRules.regions[ExpeditionRules.boss_region(sim.species)].quest_npc]
  if sim.outcome=="Victory" and sim.species=="reliquary_keeper":log_label.text+="\nThe oath is quiet. Return to Iona in Reedcross."
  if sim.outcome=="Victory" and sim.species in ["mire_leech","bog_wisp","reed_stalker","drowned_sentinel"]:log_label.text+="\nSpecies mastery: %s/10" % State.species_wins(sim.species)
  if sim.outcome=="Victory" and int(State.last_reward.get("bonus",0))>0: log_label.text+="\nDexterity bonus: +%s extra gold!" % State.last_reward.bonus
@@ -229,8 +231,8 @@ func finish():
   UI.button(commands,"Return to Willowbrook",return_to_adventure)
  elif sim.species=="warden" and sim.outcome=="Victory":
   UI.button(commands,"Speak to the guardian",func(): dialogue.show_id("boss_win",return_to_adventure))
- elif sim.outcome=="Victory" and sim.species in ["reliquary_keeper","glass_sentinel","ironroot_colossus"]:
-  var key={"reliquary_keeper":"marsh_boss_after","glass_sentinel":"sahir_boss_after","ironroot_colossus":"kharholt_boss_after"}[sim.species]
+ elif sim.outcome=="Victory" and (sim.species=="reliquary_keeper" or not ExpeditionRules.boss_region(sim.species).is_empty()):
+  var key="marsh_boss_after" if sim.species=="reliquary_keeper" else ExpeditionRules.boss_region(sim.species)+"_boss_after"
   UI.button(commands,"Speak with the guardian",func():dialogue.show_id(key,return_to_adventure))
  else: UI.button(commands,"Continue adventure",return_to_adventure)
 func return_to_adventure():

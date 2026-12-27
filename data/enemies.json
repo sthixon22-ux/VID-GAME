@@ -380,5 +380,103 @@
     "boss": true,
     "drop_chance": 3,
     "attack_name": "Anvil fist"
+  },
+  "thorncat": {
+    "name": "Briarclaw Stalker",
+    "model": "Thorncat",
+    "hp": 365,
+    "attack": 51,
+    "defense": 20,
+    "speed": 22,
+    "agility": 22,
+    "dexterity": 4,
+    "xp": 310,
+    "gold": 100,
+    "tags": [
+      "beast"
+    ],
+    "affinities": {
+      "fire": 1.25,
+      "nature": 0.65
+    },
+    "behavior": "ambush",
+    "boss": false,
+    "drop_chance": 3,
+    "attack_name": "Thorn strike"
+  },
+  "venom_idol": {
+    "name": "Venomroot Idol",
+    "model": "VenomIdol",
+    "hp": 380,
+    "attack": 53,
+    "defense": 25,
+    "speed": 13,
+    "agility": 13,
+    "dexterity": 4,
+    "xp": 330,
+    "gold": 115,
+    "tags": [
+      "construct",
+      "armored"
+    ],
+    "affinities": {
+      "fire": 1.35,
+      "nature": 0.6
+    },
+    "behavior": "guard",
+    "boss": false,
+    "drop_chance": 3,
+    "attack_name": "Thorn strike"
+  },
+  "canopy_wisp": {
+    "name": "Lanternseed Wisp",
+    "model": "CanopyWisp",
+    "hp": 305,
+    "attack": 54,
+    "defense": 17,
+    "speed": 23,
+    "agility": 23,
+    "dexterity": 4,
+    "xp": 305,
+    "gold": 110,
+    "tags": [
+      "spirit",
+      "flying"
+    ],
+    "affinities": {
+      "ice": 1.25,
+      "nature": 0.65
+    },
+    "behavior": "mana",
+    "boss": false,
+    "drop_chance": 3,
+    "attack_name": "Thorn strike"
+  },
+  "fang_keeper": {
+    "name": "Silvana, Keeper of Verdant Fangs",
+    "model": "FangKeeper",
+    "hp": 765,
+    "attack": 49,
+    "defense": 20,
+    "speed": 12,
+    "agility": 12,
+    "dexterity": 4,
+    "xp": 1550,
+    "gold": 745,
+    "tags": [
+      "beast",
+      "guardian"
+    ],
+    "affinities": {
+      "fire": 1.25,
+      "nature": 0.55
+    },
+    "behavior": "fangs",
+    "boss": true,
+    "drop_chance": 3,
+    "attack_name": "Rootlash",
+    "charge_warning": "The roots knot around Silvana! Briar Judgement next turn — DEFEND!",
+    "charge_name": "Briar Judgement",
+    "charge_interval": 4
   }
 }

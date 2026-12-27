@@ -474,7 +474,7 @@
     ],
     [
       "Forgekeeper Brann",
-      "Then the next question is who has been feeding the furnace. Rest here. The mountain is open to you, and there are still lost camps worth finding."
+      "Follow the old embassy trail east to Leafhaven. Their living wards remember who first walked through the gates. Rest here before you go."
     ]
   ],
   "kharholt_tablet_0": [
@@ -540,11 +540,103 @@
     ],
     [
       "Vorr",
+      "The human court paid for silver-edged seals. Vaelor’s merchants bought the discarded iron. Both sides sharpened the same grievance."
+    ],
+    [
+      "Vorr",
       "A blade is a defense until someone tells it where to point. Keep asking who holds the hilt."
     ],
     [
       "Hero",
       "I will. But first, Brann owes you a cup of water."
+    ]
+  ],
+  "canopy_intro": [
+    [
+      "Warden Elowen",
+      "The trees remember the sound of footsteps that were forbidden to return."
+    ],
+    [
+      "Hero",
+      "Vorr sent me here. The iron seals were made into weapons."
+    ],
+    [
+      "Warden Elowen",
+      "Then ask the living wards what iron cannot tell you. Find the three wardstones at the nursery, embassy and singing grove."
+    ]
+  ],
+  "canopy_tablet_0": [
+    [
+      "Hero",
+      "The root nursery remembers two delegations planting one tree. Its roots curl toward my footsteps."
+    ]
+  ],
+  "canopy_tablet_1": [
+    [
+      "Hero",
+      "The broken embassy bears two crests, not one. A line reads: “No traveler shall be denied shelter by birth.”"
+    ]
+  ],
+  "canopy_tablet_2": [
+    [
+      "Hero",
+      "A warm pulse answers my touch. The words return: “Water first. Light next. Then let the roots join.”"
+    ]
+  ],
+  "canopy_key": [
+    [
+      "Warden Elowen",
+      "The way opens when the living bridges grow. Water the nursery, open the sunwell, then wake the heartroot. The chambers have their own protectors."
+    ],
+    [
+      "Hero",
+      "Why do the stones answer me?"
+    ],
+    [
+      "Warden Elowen",
+      "I have never seen them answer anyone so quickly. That is worth investigating, not fearing."
+    ]
+  ],
+  "canopy_boss_before": [
+    [
+      "Silvana",
+      "The gate calls and the roots tighten. Who sent you to cut them?"
+    ],
+    [
+      "Hero",
+      "Nobody. I followed the path they grew."
+    ],
+    [
+      "Silvana",
+      "Then prove that you will not tear the living promise from the earth."
+    ]
+  ],
+  "canopy_boss_after": [
+    [
+      "Silvana",
+      "The roots recognize a warmth they have not felt in generations."
+    ],
+    [
+      "Hero",
+      "The wardstone did the same. What does it mean?"
+    ],
+    [
+      "Silvana",
+      "Two crowns once planted these trees together. What you carry is not an order from either crown. Seek the frozen records north of here; someone left them for a traveler yet to come."
+    ]
+  ],
+  "canopy_after": [
+    [
+      "Warden Elowen",
+      "The nursery has begun growing again. Iri can gather medicine without leaving the wardstones unattended."
+    ],
+    [
+      "Hero",
+      "Silvana told me to look for frozen records."
+    ],
+    [
+      "Warden Elowen",
+      "Snowmere kept a record of the envoys. When you reach its shelters, ask who arrived before the great closing."
     ]
   ]
 }
