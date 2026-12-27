@@ -70,7 +70,10 @@ func _draw():
  elif region=="mirefen":title="N · REEDCROSS"
  elif region=="mirefen_river":title="N · MIREFEN RIVER"
  elif not ExpeditionRules.is_dungeon(region):title="SANCTUARY" if dungeon else "N · WILLOWBROOK TRAIL"
- draw_string(ThemeDB.fallback_font,Vector2(13,18),title,HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("f4e9d2"))
+ var font=UI.readable_font()
+ var short_title=title
+ while font.get_string_size(short_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x>size.x-24 and short_title.length()>4:short_title=short_title.substr(0,short_title.length()-2)+"…"
+ draw_string(font,Vector2(12,21),short_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("fff0d6"))
 func frame()->StyleBoxFlat:
  var style=StyleBoxFlat.new()
  style.bg_color=Color(0.04,0.07,0.09,0.92)

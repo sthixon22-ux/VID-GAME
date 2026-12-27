@@ -336,11 +336,11 @@ func refresh_weapon_info():
  for prerequisite in node.prerequisites:
   if not State.hero.weapon_skills[weapon_family].has(prerequisite): missing.append(prerequisite)
  paragraph(info,"Cost %s SP · available %s\n%s" % [int(node.cost),State.hero.points,"Prerequisites: "+", ".join(missing) if not missing.is_empty() else "Prerequisites met"])
- var button=UI.button(info,"Learn technique" if not learned else "Already learned",func():
+ var button=UI.button(info,("Learn new move" if not node.get("grants",[]).is_empty() else "Learn passive") if not learned else "Already learned",func():
   State.learn_weapon(weapon_family,weapon_node)
   show_page("weapons"))
  button.disabled=learned or not missing.is_empty() or State.hero.points<int(node.cost)
- paragraph(info,"Any weapon tree may be studied. Bonuses apply while using that weapon family. The final Freedom node permanently grants its proficiency regardless of class. Physical two-handed restrictions still apply.")
+ paragraph(info,"Move nodes unlock an attack only; passive nodes improve stats while using that weapon family. Any weapon tree may be studied. The final Freedom node permanently grants its proficiency regardless of class. Physical two-handed restrictions still apply.")
  constrain_page(info)
 func build_companions():
  var left=content_panel(Vector2(20,0),Vector2(390,565))

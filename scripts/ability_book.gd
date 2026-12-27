@@ -30,15 +30,20 @@ static func available(hero: Dictionary) -> Array:
 static func spells(hero: Dictionary) -> Array:
  return available(hero).filter(func(id): return data[id].kind in ["spell","mythic"])
 static func techniques(hero: Dictionary) -> Array:
- var result: Array=["sword_slash","shield_bash"]
+ var result:Array=[]
  var family=weapon_type(hero)
- if data.has(family+"_technique"): result.append(family+"_technique")
- for type_ in [family,"shield" if hero.equipment.Shield!="None" else ""]:
+ var shield=hero.equipment.Shield!="None" and not GameRules.TWO_HANDED.has(family) and proficient(hero,"shield")
+ if family=="sword" and proficient(hero,"sword"):result.append("sword_slash")
+ if shield:result.append("shield_bash")
+ if data.has(family+"_technique") and proficient(hero,family):result.append(family+"_technique")
+ for type_ in [family,"shield" if shield else ""]:
+  if not proficient(hero,type_):continue
   for node in weapon_data.get(type_,[]):
    if hero.weapon_skills.get(type_,[]).has(node.id):
-    for id in node.get("grants",[]): result.append(id)
+    for id in node.get("grants",[]):
+     if not result.has(id):result.append(id)
  for id in available(hero):
-  if data[id].kind=="technique": result.append(id)
+  if data[id].kind=="technique" and data[id].get("weapon_types",[]).has(family) and proficient(hero,family) and not result.has(id):result.append(id)
  return result
 static func weapon_type(hero: Dictionary) -> String:
  return gear_data.get(hero.equipment.Weapon,{}).get("weapon_type","unarmed")

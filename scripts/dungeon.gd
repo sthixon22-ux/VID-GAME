@@ -14,6 +14,8 @@ var puzzle_panel:VBoxContainer
 var puzzle_index=0
 var contact_grace=1.5
 var encounter_busy=false
+var leaving=false
+var first_live_frame=false
 var gate:Node3D
 var hud: Label
 var objective: Label
@@ -30,6 +32,7 @@ var chest: Node3D
 var pause_menu: VBoxContainer
 var enemy_homes=[Vector3(-8,0,-10),Vector3(8,0,-10),Vector3(-14,0,-10),Vector3(-20,0,-12),Vector3(12,0,-18),Vector3(19,0,-18)]
 func _ready():
+ TravelRules.breadcrumb("dungeon","sanctuary load begin")
  auto_panel=AutoBattlePanel.new()
  add_child(auto_panel)
  auto_panel.fight_requested.connect(func(): start_battle(State.enemy_id,State.encounter_id,true))
@@ -39,6 +42,7 @@ func _ready():
  options=OptionsPanel.new()
  add_child(options)
  build_dungeon()
+ TravelRules.breadcrumb("dungeon","sanctuary geometry ready")
  hero=Art.actor("Hero",State.hero.equipment)
  add_child(hero)
  hero.position=State.return_position
@@ -75,6 +79,7 @@ func _ready():
   get_tree().change_scene_to_file("res://scenes/title.tscn"))
  treasures=TreasureField.new("dungeon");add_child(treasures)
  Sound.theme_("sanctuary")
+ TravelRules.breadcrumb("dungeon","sanctuary actors and UI ready")
  if not State.hero.journey.entered:
   State.hero.journey.entered=true
   State.save_game()
@@ -115,10 +120,14 @@ func build_dungeon():
   Art.sign_(seal,Vector3(0,2.5,0),"Root Seal · [E]")
   seals.append(seal)
  for i in range(enemy_homes.size()):
-  var enemy=Art.actor("Mossling")
+  # Permanent cleared encounter slots remain index-addressable without
+  # rebuilding all their procedural meshes on every healing round trip.
+  var cleared=State.hero.journey.guards.has(i)
+  var enemy=Node3D.new() if cleared else Art.actor("Mossling")
   add_child(enemy)
   enemy.position=enemy_homes[i]
-  Art.sign_(enemy,Vector3(0,1.8,0),"Briar Mossling · [E]")
+  enemy.visible=not cleared
+  if not cleared:Art.sign_(enemy,Vector3(0,1.8,0),"Briar Mossling · [E]")
   enemies.append(enemy)
  chest=Node3D.new()
  add_child(chest)
@@ -126,10 +135,11 @@ func build_dungeon():
  Art.box(chest,Vector3(0,0.4,0),Vector3(1,0.8,0.7),Color("916846")).material_override=Art.surface(Color("ad8555"),"wood")
  Art.box(chest,Vector3(0,0.4,-0.38),Vector3(0.15,0.4,0.05),Color("e5c57d"))
  Art.sign_(chest,Vector3(0,1.5,0),"Pilgrim's cache · [E]")
- boss=Art.actor("Warden")
+ boss=Node3D.new() if State.hero.journey.boss else Art.actor("Warden")
  add_child(boss)
  boss.position=Vector3(0,0,-29)
- Art.sign_(boss,Vector3(0,4.5,0),"THE HOLLOW WARDEN")
+ boss.visible=not State.hero.journey.boss
+ if boss.visible:Art.sign_(boss,Vector3(0,4.5,0),"THE HOLLOW WARDEN")
  gate=Art.box(self,Vector3(0,1.3,-22),Vector3(6.1,2.6,0.35),Color("506966"))
  gate.material_override=Art.surface(Color("8ea693"),"metal",2)
  Art.sign_(gate,Vector3(0,1.9,0),"Two seals bind this door")
@@ -146,7 +156,7 @@ func can_walk(pos: Vector3) -> bool:
  if pos.z< -22 and absf(pos.x)<7.05 and State.hero.journey.seals.size()<2: return false
  return floor_cells.has(Vector2i(floori((pos.x+1)/2),floori((pos.z+1)/2)))
 func _unhandled_input(event):
- if auto_panel.active or options.active or dialogue.active: return
+ if leaving or encounter_busy or auto_panel.active or options.active or dialogue.active: return
  if puzzle_panel.get_parent().get_parent().visible:
   if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE: puzzle_panel.get_parent().get_parent().hide()
   return
@@ -164,6 +174,7 @@ func _unhandled_input(event):
    KEY_ESCAPE: pause_menu.get_parent().get_parent().visible=not pause_menu.get_parent().get_parent().visible
    KEY_F5: State.save_game()
 func _process(delta):
+ if leaving or encounter_busy:return
  if is_instance_valid(auto_panel) and auto_panel.defeated:return
  if not auto_panel.active and not options.active and not dialogue.active and not pause_menu.get_parent().get_parent().visible and not puzzle_panel.get_parent().get_parent().visible and not encounter_busy:
   var orbit=CameraOrbit.step(yaw,pitch,delta)
@@ -199,6 +210,9 @@ func _process(delta):
  var context="[E] Open treasure chest" if not treasures.nearby(hero.position).is_empty() else ("[E] Leave sanctuary" if hero.position.distance_to(EXIT_POSITION)<EXIT_RADIUS else "[E] Interact · [Esc] Menu")
  if hero.position.distance_to(boss.position)<4 and boss.visible: context="Contact the Hollow Warden · Defend its charged attack"
  hud_layer.update_view(hero.position,"Rootbound Sanctuary · Seals %s/2 · Solve both chamber puzzles" % State.hero.journey.seals.size(),context,State.notice,delta)
+ if not first_live_frame:
+  first_live_frame=true
+  TravelRules.breadcrumb("dungeon","sanctuary first camera and HUD update completed")
  if contact_grace<=0 and not auto_panel.active and not dialogue.active and not options.active and not pause_menu.get_parent().get_parent().visible and not puzzle_panel.get_parent().get_parent().visible and not encounter_busy:
   for index in range(enemies.size()):
    if enemies[index].visible and hero.position.distance_to(enemies[index].position)<1.25:
@@ -207,13 +221,15 @@ func _process(delta):
   if boss.visible and State.hero.journey.seals.size()==2 and hero.position.distance_to(boss.position)<2.5:
    dialogue.show_id("boss",func():start_battle("warden",200))
 func interact():
- if auto_panel.active or dialogue.active or options.active or puzzle_panel.get_parent().get_parent().visible or pause_menu.get_parent().get_parent().visible: return
+ if leaving or encounter_busy or auto_panel.active or dialogue.active or options.active or puzzle_panel.get_parent().get_parent().visible or pause_menu.get_parent().get_parent().visible: return
  if treasures.open_near(hero.position):return
  if hero.position.distance_to(EXIT_POSITION)<EXIT_RADIUS:
+  leaving=true
+  TravelRules.breadcrumb("dungeon","exit to woodland")
   State.hero.journey.region="forest"
   State.remember_position(Forest.SHRINE+Vector3(0,0,3))
   State.save_game()
-  get_tree().change_scene_to_file("res://scenes/world.tscn")
+  get_tree().change_scene_to_file.call_deferred("res://scenes/world.tscn")
   return
  if chest.visible and hero.position.distance_to(chest.position)<2:
   State.hero.journey.chest=true
@@ -247,7 +263,7 @@ func interact():
   if State.hero.journey.seals.size()<2: dialogue.show_id("boss_locked")
   else: dialogue.show_id("boss",func(): start_battle("warden",200))
 func start_battle(species: String, id: int, force_normal:bool=false):
- if State.hero.hp<=0 or encounter_busy or auto_panel.active: return
+ if leaving or State.hero.hp<=0 or encounter_busy or auto_panel.active: return
  State.enemy_id=species
  State.encounter_id=id
  State.remember_position(hero.position)
@@ -258,6 +274,8 @@ func start_battle(species: String, id: int, force_normal:bool=false):
  get_tree().change_scene_to_file.call_deferred("res://scenes/battle.tscn")
 
 func open_character(page: String):
+ if leaving or encounter_busy:return
+ leaving=true
  State.menu_page=page
  State.remember_position(hero.position)
  get_tree().change_scene_to_file("res://scenes/character.tscn")

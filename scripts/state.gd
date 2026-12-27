@@ -16,6 +16,9 @@ var return_position=Vector3.ZERO
 var enemy_id="goblin"
 var encounter_id=-1
 var cleared_until: Dictionary={}
+var tour_active=false
+var tour_original:Dictionary={}
+var tour_badge:CanvasLayer
 
 func _ready():
  QuestBook.add_marsh_quests()
@@ -180,11 +183,14 @@ func reward(normal: bool, species: String="goblin"):
   hero.points+=GameRules.POINTS_PER_LEVEL
   notice="Level up! Two skill points earned; class stats increased."
 func save_game() -> bool:
+ # Developer tour is disposable, in-memory only. Never touch normal save or backup.
+ if tour_active:return true
  if save_blocked: return false
  var success=SaveStore.write_hero(hero,SAVE)
  if not success: save_notice="Save failed. Your previous file has been preserved."
  return success
 func load_game():
+ if tour_active:return
  var result=SaveStore.load_hero(SAVE)
  save_notice=result.notice
  save_blocked=result.blocked
@@ -321,6 +327,7 @@ func remember_position(pos: Vector3):
  hero.journey.position=[pos.x,pos.y,pos.z]
 
 func new_adventure():
+ if tour_active:return
  reset()
  cleared_until.clear()
  encounter_id=-1
@@ -580,3 +587,39 @@ func record_encounter_clear():
  cleared_until[encounter_id]=Time.get_ticks_msec()+45000
  if encounter_id>=300 and encounter_id<=302 and not hero.demo.field_guards.has(encounter_id-300): hero.demo.field_guards.append(encounter_id-300)
  if encounter_id in [100,101,102,103,104,105] and not hero.journey.guards.has(encounter_id-100): hero.journey.guards.append(encounter_id-100)
+
+func tour_available()->bool:
+ return OS.is_debug_build()
+func begin_tour()->bool:
+ if tour_active or not tour_available():return false
+ tour_original={}
+ for key in ["hero","field_reveal_area","last_reward","notice","save_notice","save_blocked","menu_page","shop_id","return_position","enemy_id","encounter_id","cleared_until"]:
+  var value=get(key)
+  tour_original[key]=value.duplicate(true) if value is Dictionary else value
+ tour_active=true
+ reset()
+ cleared_until.clear()
+ DeveloperTour.setup()
+ tour_badge=CanvasLayer.new();tour_badge.layer=100;add_child(tour_badge)
+ UI.dark_panel(tour_badge,Vector2(20,2),Vector2(740,28))
+ var badge=Label.new();badge.text="DEVELOPER WORLD TOUR · F8 destinations / exit · no normal saves"
+ badge.position=Vector2(30,2);badge.size=Vector2(720,28);UI.readable_label(badge,18)
+ badge.mouse_filter=Control.MOUSE_FILTER_IGNORE
+ tour_badge.add_child(badge)
+ return true
+func end_tour()->bool:
+ if not tour_active:return false
+ for key in tour_original:set(key,tour_original[key])
+ tour_original.clear()
+ tour_active=false
+ if is_instance_valid(tour_badge):tour_badge.queue_free()
+ return true
+func _input(event):
+ if not tour_active or not event is InputEventKey or not event.pressed or event.echo or event.keycode!=KEY_F8:return
+ var scene=get_tree().current_scene
+ if not is_instance_valid(scene):return
+ if scene.scene_file_path=="res://scenes/developer_tour.tscn":return
+ for flag in ["busy","transitioning","encounter_busy","shrine_entering","stable_entering","reedcross_entering","leaving"]:
+  if flag in scene and bool(scene.get(flag)):return
+ get_viewport().set_input_as_handled()
+ get_tree().change_scene_to_file.call_deferred("res://scenes/developer_tour.tscn")

@@ -8,6 +8,10 @@ static func show(host:Node3D,actor:Node3D,target:Node3D,label:String)->bool:
  var at=target.position+Vector3.UP
  var color_=Color(SkillEffects.COLORS.get(entry.get("damage_type","physical"),"e4bc89"))
  var effect=Node3D.new();effect.name="FX_"+id;host.add_child(effect);effect.set_meta("ability",id)
+ if entry.has("visual"):
+  weapon_art(effect,actor,target,entry,color_)
+  var cleanup=UserSettings.tween(host);cleanup.tween_interval(1.15);cleanup.tween_callback(effect.queue_free)
+  return true
  match id:
   "dragon_slash":
    var spirit=CompanionVisual.build("dragon");effect.add_child(spirit);spirit.scale=Vector3.ONE*.6;spirit.position=actor.position+Vector3(0,.7,0)
@@ -53,3 +57,40 @@ static func show(host:Node3D,actor:Node3D,target:Node3D,label:String)->bool:
      if entry.has("sunder"):BattleMotion.ring(effect,target.position+Vector3(0,.1,0),Color("df926a"),1.2)
  var cleanup=UserSettings.tween(host);cleanup.tween_interval(1.15);cleanup.tween_callback(effect.queue_free)
  return id in ["dragon_slash","sacred_strike","dawn_avatar","paladin_master","barbarian_adept","assassin_adept","nightfall"]
+
+# Bounded original geometry; no material/rig duplication in these attack FX.
+static func weapon_art(effect:Node3D,actor:Node3D,target:Node3D,entry:Dictionary,color_:Color):
+ var point=target.position+Vector3.UP
+ var start=actor.position+Vector3.UP
+ var style=String(entry.visual)
+ var count=int(entry.get("hits",1))
+ match style:
+  "cross":
+   for i in maxi(2,count):BattleMotion.arc(effect,point+Vector3(0,i*.14,0),color_,false)
+  "wide":
+   BattleMotion.arc(effect,point+Vector3(0,.28,0),color_,true)
+   BattleMotion.ring(effect,target.position+Vector3(0,.12,0),color_,1.2)
+  "pierce","mark":
+   for i in 5:BattleMotion.mote(effect,start,point+Vector3(sin(i)*.13,.05,cos(i)*.13),color_,.25,.11)
+   if style=="mark":
+    var seal=BattleMotion.ring(effect,point,Color("f0d68c"),.55);seal.rotation.x=PI/2
+  "break","impact":
+   for i in 6:
+    var a=float(i)*TAU/6.0
+    BattleMotion.mote(effect,point,point+Vector3(cos(a)*.85,sin(a)*.8,.2),color_,.45,.14)
+   BattleMotion.ring(effect,target.position+Vector3.UP*.12,color_,1.1)
+  "guard","counter":
+   var shield=BattleMotion.ring(effect,start,Color("8acddd"),.7);shield.rotation.x=PI/2
+   BattleMotion.arc(effect,point,color_,true)
+  "pin":
+   for i in 4:BattleMotion.mote(effect,start, target.position+Vector3(sin(i*1.6)*.5,.15,cos(i*1.6)*.5),color_,.35,.1)
+   BattleMotion.ring(effect,target.position+Vector3.UP*.08,color_,.66)
+  "bleed":
+   BattleMotion.arc(effect,point,Color("d77d69") if not entry.has("damage_type") else color_,false)
+   for i in 6:BattleMotion.mote(effect,point,point+Vector3(sin(i*1.6)*.45,-.65,cos(i*1.6)*.45),color_,.5,.10)
+  "drain":
+   for i in 7:BattleMotion.mote(effect,point+Vector3(sin(i)*.3,cos(i)*.3,0),start,Color("9edcbe"),.5,.12)
+  "finish":
+   BattleMotion.arc(effect,point,color_,true)
+   for i in 7:BattleMotion.mote(effect,point+Vector3(0,.4,0),point+Vector3(sin(i*1.6)*.95,cos(i*1.6)*.95,0),color_,.5,.15)
+   BattleMotion.ring(effect,point,color_,.9).rotation.x=PI/2

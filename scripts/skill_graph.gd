@@ -39,7 +39,9 @@ func build():
   var prerequisites:Array=node.get("prerequisites",node.get("requires",[]))
   var budget=point_budget if point_budget>=0 else int(State.hero.points)
   var locked=int(node.cost)>budget or not prerequisites.all(func(id_):return learned.has(id_))
-  button.text=node.name+"\n"+("LEARNED" if learned.has(id) else "%s %s" % [int(node.cost),"BP" if family=="companion" else "SP"])
+  var badge=""
+  if not family.is_empty() and family!="companion":badge="MOVE · " if not node.get("grants",[]).is_empty() else "PASSIVE · "
+  button.text=node.name+"\n"+badge+("LEARNED" if learned.has(id) else "%s %s" % [int(node.cost),"BP" if family=="companion" else "SP"])
   button.tooltip_text=node.description
   var style=StyleBoxFlat.new()
   style.bg_color=Color("544a32") if learned.has(id) else (Color("172334") if locked else Color("1d3048"))
@@ -47,7 +49,9 @@ func build():
   style.set_border_width_all(2)
   style.set_corner_radius_all(8)
   button.add_theme_stylebox_override("normal",style)
-  button.add_theme_font_size_override("font_size",14)
+  button.add_theme_font_override("font",UI.readable_font())
+  button.add_theme_font_size_override("font_size",16)
+  button.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
   button.pressed.connect(func():
    selected_id=id
    selected.emit(id)

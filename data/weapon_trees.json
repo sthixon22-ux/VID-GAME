@@ -19,16 +19,14 @@
     {
       "id": "flow",
       "name": "Dragon Slayer",
-      "description": "Attack +1. Dragon Slash: Sword strike: attack +9 physical power. Double damage against draconic enemies. Requires a sword.",
+      "description": "Unlocks Dragon Slash. 5 MP. Sword strike: attack +9 physical power. Double damage against draconic enemies. Requires a sword.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "edge"
       ],
-      "bonus": {
-        "attack": 1
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.87
@@ -39,26 +37,27 @@
     },
     {
       "id": "focus",
-      "name": "Precision",
-      "description": "While using sword: critical chance (%) +3.",
+      "name": "Crosscut",
+      "description": "Unlocks Crosscut. 4 MP. Physical hit: attack +7 power. 2 strikes at 63% power each; defense applies per strike.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "flow"
       ],
-      "bonus": {
-        "critical": 3
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.87
+      ],
+      "grants": [
+        "sword_focus_art"
       ]
     },
     {
       "id": "vitality",
       "name": "Sword Conditioning",
-      "description": "HP +12 while this weapon is equipped.",
+      "description": "While using sword: HP +12, attack +1, critical chance (%) +3.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
@@ -66,7 +65,9 @@
         "focus"
       ],
       "bonus": {
-        "max_hp": 12
+        "max_hp": 12,
+        "attack": 1,
+        "critical": 3
       },
       "position": [
         0.15,
@@ -75,26 +76,27 @@
     },
     {
       "id": "reserve",
-      "name": "Sword Focus",
-      "description": "attack +3 while this weapon is equipped.",
+      "name": "Armor Notch",
+      "description": "Unlocks Armor Notch. 5 MP. Physical hit: attack +9 power. Armor break: enemy defense -7 for 3 rounds.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "vitality"
       ],
-      "bonus": {
-        "attack": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.62
+      ],
+      "grants": [
+        "sword_reserve_art"
       ]
     },
     {
       "id": "control",
       "name": "Sword Control",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using sword: defense +3, attack +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -102,7 +104,8 @@
         "reserve"
       ],
       "bonus": {
-        "defense": 3
+        "defense": 3,
+        "attack": 3
       },
       "position": [
         0.85,
@@ -112,7 +115,7 @@
     {
       "id": "fortitude",
       "name": "Sword Guard",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using sword: defense +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -130,16 +133,14 @@
     {
       "id": "technique",
       "name": "Thunder Strike",
-      "description": "Attack +4. Thunder Strike: Lightning damage; base power +24. 40% chance to stun for one turn (bosses resist half).",
+      "description": "Unlocks Thunder Strike. 8 MP. Lightning damage; base power +24. 40% chance to stun for one turn (bosses resist half). Requires sword.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "fortitude"
       ],
-      "bonus": {
-        "attack": 4
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.37
@@ -150,26 +151,27 @@
     },
     {
       "id": "reflex",
-      "name": "Sword Reflexes",
-      "description": "dexterity +4 while this weapon is equipped.",
+      "name": "Guardbreaker",
+      "description": "Unlocks Guardbreaker. 7 MP. Physical hit: attack +13 power. Ignores 50% defense. +12 power against weakened/armor-broken foes.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "technique"
       ],
-      "bonus": {
-        "dexterity": 4
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.37
+      ],
+      "grants": [
+        "sword_reflex_art"
       ]
     },
     {
       "id": "veteran",
       "name": "Sword Instinct",
-      "description": "critical chance (%) +4 while this weapon is equipped.",
+      "description": "While using sword: critical chance (%) +4, attack +4, dexterity +4.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
@@ -177,7 +179,9 @@
         "reflex"
       ],
       "bonus": {
-        "critical": 4
+        "critical": 4,
+        "attack": 4,
+        "dexterity": 4
       },
       "position": [
         0.15,
@@ -186,27 +190,27 @@
     },
     {
       "id": "legend",
-      "name": "Sword Legendary Form",
-      "description": "attack +5, critical chance (%) +3 while this weapon is equipped.",
+      "name": "Oathblade Finish",
+      "description": "Unlocks Oathblade Finish. 12 MP. Physical hit: attack +28 power. +26 power when foe HP <35%. 2 round cooldown.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "veteran"
       ],
-      "bonus": {
-        "attack": 5,
-        "critical": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.12
+      ],
+      "grants": [
+        "sword_legend_art"
       ]
     },
     {
       "id": "master",
       "name": "Sword Freedom",
-      "description": "Permanently use sword equipment regardless of your classes. Two-handed rules still apply.",
+      "description": "Permanent sword proficiency for any class. While using sword: attack +11, dexterity +3, critical chance (%) +3.",
       "cost": 8,
       "requires": 0,
       "level_required": 1,
@@ -214,8 +218,9 @@
         "legend"
       ],
       "bonus": {
-        "attack": 6,
-        "dexterity": 3
+        "attack": 11,
+        "dexterity": 3,
+        "critical": 3
       },
       "position": [
         0.85,
@@ -243,44 +248,46 @@
     },
     {
       "id": "impact",
-      "name": "Shield Impact",
-      "description": "Defense +1 while a shield is equipped. Shield Bash stun chance increases by 20 percentage points (45% to 65%).",
+      "name": "Shield Check",
+      "description": "Unlocks Shield Check. 3 MP. Physical hit: attack +5 power. 35% chance to stun (bosses resist half). Raises guard immediately, even if the blow misses.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "brace"
       ],
-      "bonus": {
-        "defense": 1
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.87
+      ],
+      "grants": [
+        "shield_impact_art"
       ]
     },
     {
       "id": "focus",
-      "name": "Precision",
-      "description": "While using shield: dexterity +3.",
+      "name": "Rim Strike",
+      "description": "Unlocks Rim Strike. 4 MP. Physical hit: attack +8 power. Armor break: enemy defense -5 for 2 rounds.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "impact"
       ],
-      "bonus": {
-        "dexterity": 3
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.87
+      ],
+      "grants": [
+        "shield_focus_art"
       ]
     },
     {
       "id": "vitality",
       "name": "Shield Conditioning",
-      "description": "HP +12 while this weapon is equipped.",
+      "description": "While using shield: HP +12, defense +1, dexterity +3.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
@@ -288,7 +295,9 @@
         "focus"
       ],
       "bonus": {
-        "max_hp": 12
+        "max_hp": 12,
+        "defense": 1,
+        "dexterity": 3
       },
       "position": [
         0.15,
@@ -297,26 +306,27 @@
     },
     {
       "id": "reserve",
-      "name": "Shield Focus",
-      "description": "attack +3 while this weapon is equipped.",
+      "name": "Shield Rush",
+      "description": "Unlocks Shield Rush. 5 MP. Physical hit: attack +12 power. +14 power against a telegraphed charged attack. Raises guard immediately, even if the blow misses.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "vitality"
       ],
-      "bonus": {
-        "attack": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.62
+      ],
+      "grants": [
+        "shield_reserve_art"
       ]
     },
     {
       "id": "control",
       "name": "Shield Control",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using shield: defense +3, attack +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -324,7 +334,8 @@
         "reserve"
       ],
       "bonus": {
-        "defense": 3
+        "defense": 3,
+        "attack": 3
       },
       "position": [
         0.85,
@@ -334,7 +345,7 @@
     {
       "id": "fortitude",
       "name": "Shield Guard",
-      "description": "defense +5 while this weapon is equipped.",
+      "description": "While using shield: defense +5.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -351,17 +362,15 @@
     },
     {
       "id": "technique",
-      "name": "Shield Combat Art",
-      "description": "Attack +4. Guardian Reprisal: Physical damage; base power +20. Defense +8 for 3 rounds.",
+      "name": "Guardian Reprisal",
+      "description": "Unlocks Guardian Reprisal. 8 MP. Physical damage; base power +20. Defense +8 for 3 rounds.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "fortitude"
       ],
-      "bonus": {
-        "attack": 4
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.37
@@ -372,26 +381,27 @@
     },
     {
       "id": "reflex",
-      "name": "Shield Reflexes",
-      "description": "dexterity +4 while this weapon is equipped.",
+      "name": "Iron Rebound",
+      "description": "Unlocks Iron Rebound. 6 MP. Physical hit: attack +9 power. 2 strikes at 62% power each; defense applies per strike. Raises guard immediately, even if the blow misses.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "technique"
       ],
-      "bonus": {
-        "dexterity": 4
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.37
+      ],
+      "grants": [
+        "shield_reflex_art"
       ]
     },
     {
       "id": "veteran",
       "name": "Shield Instinct",
-      "description": "defense +4 while this weapon is equipped.",
+      "description": "While using shield: defense +4, attack +4, dexterity +4.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
@@ -399,7 +409,9 @@
         "reflex"
       ],
       "bonus": {
-        "defense": 4
+        "defense": 4,
+        "attack": 4,
+        "dexterity": 4
       },
       "position": [
         0.15,
@@ -408,27 +420,27 @@
     },
     {
       "id": "legend",
-      "name": "Shield Legendary Form",
-      "description": "HP +25, defense +5 while this weapon is equipped.",
+      "name": "Bastion Slam",
+      "description": "Unlocks Bastion Slam. 11 MP. Physical hit: attack +22 power. Raises guard immediately, even if the blow misses. Defense +10 for 2 rounds. 2 round cooldown.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "veteran"
       ],
-      "bonus": {
-        "max_hp": 25,
-        "defense": 5
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.12
+      ],
+      "grants": [
+        "shield_legend_art"
       ]
     },
     {
       "id": "master",
       "name": "Shield Freedom",
-      "description": "Permanently use shield equipment regardless of your classes. Two-handed rules still apply.",
+      "description": "Permanent shield proficiency for any class. While using shield: defense +10, HP +25.",
       "cost": 8,
       "requires": 0,
       "level_required": 1,
@@ -436,7 +448,8 @@
         "legend"
       ],
       "bonus": {
-        "defense": 5
+        "defense": 10,
+        "max_hp": 25
       },
       "position": [
         0.85,
@@ -464,44 +477,46 @@
     },
     {
       "id": "flow",
-      "name": "Axe Rhythm",
-      "description": "While equipped: attack +1; weapon techniques gain +4 power.",
+      "name": "Timber Hook",
+      "description": "Unlocks Timber Hook. 3 MP. Physical hit: attack +6 power. Armor break: enemy defense -5 for 2 rounds.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "edge"
       ],
-      "bonus": {
-        "attack": 1
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.87
+      ],
+      "grants": [
+        "axe_flow_art"
       ]
     },
     {
       "id": "focus",
-      "name": "Precision",
-      "description": "While using axe: critical chance (%) +3.",
+      "name": "Splinter Cut",
+      "description": "Unlocks Splinter Cut. 4 MP. Physical hit: attack +8 power. Bleed: 5 damage for 3 rounds.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "flow"
       ],
-      "bonus": {
-        "critical": 3
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.87
+      ],
+      "grants": [
+        "axe_focus_art"
       ]
     },
     {
       "id": "vitality",
       "name": "Axe Conditioning",
-      "description": "HP +18 while this weapon is equipped.",
+      "description": "While using axe: HP +18, attack +1, critical chance (%) +3.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
@@ -509,7 +524,9 @@
         "focus"
       ],
       "bonus": {
-        "max_hp": 18
+        "max_hp": 18,
+        "attack": 1,
+        "critical": 3
       },
       "position": [
         0.15,
@@ -518,26 +535,27 @@
     },
     {
       "id": "reserve",
-      "name": "Axe Focus",
-      "description": "attack +3 while this weapon is equipped.",
+      "name": "Hatchet Sweep",
+      "description": "Unlocks Hatchet Sweep. 5 MP. Physical hit: attack +10 power. 2 strikes at 65% power each; defense applies per strike.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "vitality"
       ],
-      "bonus": {
-        "attack": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.62
+      ],
+      "grants": [
+        "axe_reserve_art"
       ]
     },
     {
       "id": "control",
       "name": "Axe Control",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using axe: defense +3, attack +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -545,7 +563,8 @@
         "reserve"
       ],
       "bonus": {
-        "defense": 3
+        "defense": 3,
+        "attack": 3
       },
       "position": [
         0.85,
@@ -555,7 +574,7 @@
     {
       "id": "fortitude",
       "name": "Axe Guard",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using axe: defense +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -572,17 +591,15 @@
     },
     {
       "id": "technique",
-      "name": "Axe Combat Art",
-      "description": "Attack +4. Rupturing Cleave: Physical damage; base power +20. Enemy defense -9 for 3 rounds. Bleed: 5 damage for 3 rounds.",
+      "name": "Rupturing Cleave",
+      "description": "Unlocks Rupturing Cleave. 8 MP. Physical damage; base power +20. Enemy defense -9 for 3 rounds. Bleed: 5 damage for 3 rounds. Requires axe.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "fortitude"
       ],
-      "bonus": {
-        "attack": 4
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.37
@@ -593,26 +610,27 @@
     },
     {
       "id": "reflex",
-      "name": "Axe Reflexes",
-      "description": "dexterity +4 while this weapon is equipped.",
+      "name": "Felling Stroke",
+      "description": "Unlocks Felling Stroke. 7 MP. Physical hit: attack +15 power. +18 power against weakened/armor-broken foes.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "technique"
       ],
-      "bonus": {
-        "dexterity": 4
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.37
+      ],
+      "grants": [
+        "axe_reflex_art"
       ]
     },
     {
       "id": "veteran",
       "name": "Axe Instinct",
-      "description": "critical chance (%) +4 while this weapon is equipped.",
+      "description": "While using axe: critical chance (%) +4, attack +4, dexterity +4.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
@@ -620,7 +638,9 @@
         "reflex"
       ],
       "bonus": {
-        "critical": 4
+        "critical": 4,
+        "attack": 4,
+        "dexterity": 4
       },
       "position": [
         0.15,
@@ -629,27 +649,27 @@
     },
     {
       "id": "legend",
-      "name": "Axe Legendary Form",
-      "description": "attack +5, critical chance (%) +3 while this weapon is equipped.",
+      "name": "Oakbreaker",
+      "description": "Unlocks Oakbreaker. 12 MP. Physical hit: attack +30 power. Ignores 65% defense. 2 round cooldown.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "veteran"
       ],
-      "bonus": {
-        "attack": 5,
-        "critical": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.12
+      ],
+      "grants": [
+        "axe_legend_art"
       ]
     },
     {
       "id": "master",
       "name": "Axe Freedom",
-      "description": "Permanently use axe equipment regardless of your classes. Two-handed rules still apply.",
+      "description": "Permanent axe proficiency for any class. While using axe: attack +11, dexterity +3, critical chance (%) +3.",
       "cost": 8,
       "requires": 0,
       "level_required": 1,
@@ -657,8 +677,9 @@
         "legend"
       ],
       "bonus": {
-        "attack": 6,
-        "dexterity": 3
+        "attack": 11,
+        "dexterity": 3,
+        "critical": 3
       },
       "position": [
         0.85,
@@ -686,44 +707,46 @@
     },
     {
       "id": "flow",
-      "name": "Greatsword Rhythm",
-      "description": "While equipped: attack +1; weapon techniques gain +4 power.",
+      "name": "Wide Cleave",
+      "description": "Unlocks Wide Cleave. 3 MP. Physical hit: attack +7 power. 2 strikes at 60% power each; defense applies per strike.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "edge"
       ],
-      "bonus": {
-        "attack": 1
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.87
+      ],
+      "grants": [
+        "greatsword_flow_art"
       ]
     },
     {
       "id": "focus",
-      "name": "Precision",
-      "description": "While using greatsword: dexterity +3.",
+      "name": "Half-Sword Thrust",
+      "description": "Unlocks Half-Sword Thrust. 4 MP. Physical hit: attack +10 power. Ignores 45% defense.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "flow"
       ],
-      "bonus": {
-        "dexterity": 3
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.87
+      ],
+      "grants": [
+        "greatsword_focus_art"
       ]
     },
     {
       "id": "vitality",
       "name": "Greatsword Conditioning",
-      "description": "HP +18 while this weapon is equipped.",
+      "description": "While using greatsword: HP +18, attack +1, dexterity +3.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
@@ -731,7 +754,9 @@
         "focus"
       ],
       "bonus": {
-        "max_hp": 18
+        "max_hp": 18,
+        "attack": 1,
+        "dexterity": 3
       },
       "position": [
         0.15,
@@ -740,26 +765,27 @@
     },
     {
       "id": "reserve",
-      "name": "Greatsword Focus",
-      "description": "attack +3 while this weapon is equipped.",
+      "name": "Hilt Counter",
+      "description": "Unlocks Hilt Counter. 5 MP. Physical hit: attack +8 power. +15 power against a telegraphed charged attack. Raises guard immediately, even if the blow misses.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "vitality"
       ],
-      "bonus": {
-        "attack": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.62
+      ],
+      "grants": [
+        "greatsword_reserve_art"
       ]
     },
     {
       "id": "control",
       "name": "Greatsword Control",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using greatsword: defense +3, attack +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -767,7 +793,8 @@
         "reserve"
       ],
       "bonus": {
-        "defense": 3
+        "defense": 3,
+        "attack": 3
       },
       "position": [
         0.85,
@@ -777,7 +804,7 @@
     {
       "id": "fortitude",
       "name": "Greatsword Guard",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using greatsword: defense +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -794,17 +821,15 @@
     },
     {
       "id": "technique",
-      "name": "Greatsword Combat Art",
-      "description": "Attack +4. Cyclone Blade: Physical damage; base power +20. 2 strikes at 70% power each; defense applies per strike.",
+      "name": "Cyclone Blade",
+      "description": "Unlocks Cyclone Blade. 8 MP. Physical damage; base power +20. 2 strikes at 70% power each; defense applies per strike. Requires greatsword.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "fortitude"
       ],
-      "bonus": {
-        "attack": 4
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.37
@@ -815,26 +840,27 @@
     },
     {
       "id": "reflex",
-      "name": "Greatsword Reflexes",
-      "description": "dexterity +4 while this weapon is equipped.",
+      "name": "Falling Execution",
+      "description": "Unlocks Falling Execution. 8 MP. Physical hit: attack +18 power. +22 power when foe HP <35%.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "technique"
       ],
-      "bonus": {
-        "dexterity": 4
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.37
+      ],
+      "grants": [
+        "greatsword_reflex_art"
       ]
     },
     {
       "id": "veteran",
       "name": "Greatsword Instinct",
-      "description": "critical chance (%) +4 while this weapon is equipped.",
+      "description": "While using greatsword: critical chance (%) +4, attack +4, dexterity +4.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
@@ -842,7 +868,9 @@
         "reflex"
       ],
       "bonus": {
-        "critical": 4
+        "critical": 4,
+        "attack": 4,
+        "dexterity": 4
       },
       "position": [
         0.15,
@@ -851,27 +879,27 @@
     },
     {
       "id": "legend",
-      "name": "Greatsword Legendary Form",
-      "description": "attack +5, critical chance (%) +3 while this weapon is equipped.",
+      "name": "Titanfall Edge",
+      "description": "Unlocks Titanfall Edge. 12 MP. Physical hit: attack +30 power. Armor break: enemy defense -10 for 3 rounds. 2 round cooldown.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "veteran"
       ],
-      "bonus": {
-        "attack": 5,
-        "critical": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.12
+      ],
+      "grants": [
+        "greatsword_legend_art"
       ]
     },
     {
       "id": "master",
       "name": "Greatsword Freedom",
-      "description": "Permanently use greatsword equipment regardless of your classes. Two-handed rules still apply.",
+      "description": "Permanent greatsword proficiency for any class. While using greatsword: attack +11, dexterity +3, critical chance (%) +3.",
       "cost": 8,
       "requires": 0,
       "level_required": 1,
@@ -879,8 +907,9 @@
         "legend"
       ],
       "bonus": {
-        "attack": 6,
-        "dexterity": 3
+        "attack": 11,
+        "dexterity": 3,
+        "critical": 3
       },
       "position": [
         0.85,
@@ -908,44 +937,46 @@
     },
     {
       "id": "flow",
-      "name": "Hammer Rhythm",
-      "description": "While equipped: attack +1; weapon techniques gain +4 power.",
+      "name": "Bell Ringer",
+      "description": "Unlocks Bell Ringer. 3 MP. Physical hit: attack +6 power. 35% chance to stun (bosses resist half).",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "edge"
       ],
-      "bonus": {
-        "attack": 1
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.87
+      ],
+      "grants": [
+        "hammer_flow_art"
       ]
     },
     {
       "id": "focus",
-      "name": "Precision",
-      "description": "While using hammer: dexterity +3.",
+      "name": "Crushing Peen",
+      "description": "Unlocks Crushing Peen. 4 MP. Physical hit: attack +10 power. Armor break: enemy defense -7 for 2 rounds.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "flow"
       ],
-      "bonus": {
-        "dexterity": 3
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.87
+      ],
+      "grants": [
+        "hammer_focus_art"
       ]
     },
     {
       "id": "vitality",
       "name": "Hammer Conditioning",
-      "description": "HP +18 while this weapon is equipped.",
+      "description": "While using hammer: HP +18, attack +1, dexterity +3.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
@@ -953,7 +984,9 @@
         "focus"
       ],
       "bonus": {
-        "max_hp": 18
+        "max_hp": 18,
+        "attack": 1,
+        "dexterity": 3
       },
       "position": [
         0.15,
@@ -962,26 +995,27 @@
     },
     {
       "id": "reserve",
-      "name": "Hammer Focus",
-      "description": "attack +3 while this weapon is equipped.",
+      "name": "Rising Maul",
+      "description": "Unlocks Rising Maul. 5 MP. Physical hit: attack +12 power. Deals 1.5× against flying enemies.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "vitality"
       ],
-      "bonus": {
-        "attack": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.62
+      ],
+      "grants": [
+        "hammer_reserve_art"
       ]
     },
     {
       "id": "control",
       "name": "Hammer Control",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using hammer: defense +3, attack +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -989,7 +1023,8 @@
         "reserve"
       ],
       "bonus": {
-        "defense": 3
+        "defense": 3,
+        "attack": 3
       },
       "position": [
         0.85,
@@ -999,7 +1034,7 @@
     {
       "id": "fortitude",
       "name": "Hammer Guard",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using hammer: defense +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -1016,17 +1051,15 @@
     },
     {
       "id": "technique",
-      "name": "Hammer Combat Art",
-      "description": "Attack +4. Seismic Smash: Physical damage; base power +20. 75% chance to stun for one turn (bosses resist half).",
+      "name": "Seismic Smash",
+      "description": "Unlocks Seismic Smash. 8 MP. Physical damage; base power +20. 75% chance to stun for one turn (bosses resist half). Requires hammer.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "fortitude"
       ],
-      "bonus": {
-        "attack": 4
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.37
@@ -1037,26 +1070,27 @@
     },
     {
       "id": "reflex",
-      "name": "Hammer Reflexes",
-      "description": "dexterity +4 while this weapon is equipped.",
+      "name": "Ironbreaker",
+      "description": "Unlocks Ironbreaker. 7 MP. Physical hit: attack +14 power. Ignores 65% defense.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "technique"
       ],
-      "bonus": {
-        "dexterity": 4
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.37
+      ],
+      "grants": [
+        "hammer_reflex_art"
       ]
     },
     {
       "id": "veteran",
       "name": "Hammer Instinct",
-      "description": "critical chance (%) +4 while this weapon is equipped.",
+      "description": "While using hammer: critical chance (%) +4, attack +4, dexterity +4.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
@@ -1064,7 +1098,9 @@
         "reflex"
       ],
       "bonus": {
-        "critical": 4
+        "critical": 4,
+        "attack": 4,
+        "dexterity": 4
       },
       "position": [
         0.15,
@@ -1073,27 +1109,27 @@
     },
     {
       "id": "legend",
-      "name": "Hammer Legendary Form",
-      "description": "attack +5, critical chance (%) +3 while this weapon is equipped.",
+      "name": "Faultline",
+      "description": "Unlocks Faultline. 12 MP. Physical hit: attack +28 power. Bleed: 8 damage for 3 rounds. 45% chance to stun (bosses resist half). 2 round cooldown.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "veteran"
       ],
-      "bonus": {
-        "attack": 5,
-        "critical": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.12
+      ],
+      "grants": [
+        "hammer_legend_art"
       ]
     },
     {
       "id": "master",
       "name": "Hammer Freedom",
-      "description": "Permanently use hammer equipment regardless of your classes. Two-handed rules still apply.",
+      "description": "Permanent hammer proficiency for any class. While using hammer: attack +11, dexterity +3, critical chance (%) +3.",
       "cost": 8,
       "requires": 0,
       "level_required": 1,
@@ -1101,8 +1137,9 @@
         "legend"
       ],
       "bonus": {
-        "attack": 6,
-        "dexterity": 3
+        "attack": 11,
+        "dexterity": 3,
+        "critical": 3
       },
       "position": [
         0.85,
@@ -1130,44 +1167,46 @@
     },
     {
       "id": "flow",
-      "name": "Spear Rhythm",
-      "description": "While equipped: attack +1; weapon techniques gain +4 power.",
+      "name": "Twin Jabs",
+      "description": "Unlocks Twin Jabs. 3 MP. Physical hit: attack +7 power. 2 strikes at 66% power each; defense applies per strike.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "edge"
       ],
-      "bonus": {
-        "attack": 1
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.87
+      ],
+      "grants": [
+        "spear_flow_art"
       ]
     },
     {
       "id": "focus",
-      "name": "Precision",
-      "description": "While using spear: dexterity +3.",
+      "name": "Pinning Thrust",
+      "description": "Unlocks Pinning Thrust. 4 MP. Physical hit: attack +9 power. 55% chance to bind for one turn (bosses resist half).",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "flow"
       ],
-      "bonus": {
-        "dexterity": 3
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.87
+      ],
+      "grants": [
+        "spear_focus_art"
       ]
     },
     {
       "id": "vitality",
       "name": "Spear Conditioning",
-      "description": "HP +12 while this weapon is equipped.",
+      "description": "While using spear: HP +12, attack +1, dexterity +3.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
@@ -1175,7 +1214,9 @@
         "focus"
       ],
       "bonus": {
-        "max_hp": 12
+        "max_hp": 12,
+        "attack": 1,
+        "dexterity": 3
       },
       "position": [
         0.15,
@@ -1184,26 +1225,27 @@
     },
     {
       "id": "reserve",
-      "name": "Spear Focus",
-      "description": "attack +3 while this weapon is equipped.",
+      "name": "Set Spear",
+      "description": "Unlocks Set Spear. 5 MP. Physical hit: attack +10 power. +17 power against a telegraphed charged attack. Raises guard immediately, even if the blow misses.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "vitality"
       ],
-      "bonus": {
-        "attack": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.62
+      ],
+      "grants": [
+        "spear_reserve_art"
       ]
     },
     {
       "id": "control",
       "name": "Spear Control",
-      "description": "dexterity +3 while this weapon is equipped.",
+      "description": "While using spear: dexterity +3, attack +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -1211,7 +1253,8 @@
         "reserve"
       ],
       "bonus": {
-        "dexterity": 3
+        "dexterity": 3,
+        "attack": 3
       },
       "position": [
         0.85,
@@ -1221,7 +1264,7 @@
     {
       "id": "fortitude",
       "name": "Spear Guard",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using spear: defense +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -1238,17 +1281,15 @@
     },
     {
       "id": "technique",
-      "name": "Spear Combat Art",
-      "description": "Attack +4. Dragon Thrust: Physical damage; base power +20. Deals 2x damage to draconic enemies.",
+      "name": "Dragon Thrust",
+      "description": "Unlocks Dragon Thrust. 8 MP. Physical damage; base power +20. Deals 2x damage to draconic enemies. Requires spear.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "fortitude"
       ],
-      "bonus": {
-        "attack": 4
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.37
@@ -1259,26 +1300,27 @@
     },
     {
       "id": "reflex",
-      "name": "Spear Reflexes",
-      "description": "agility +4 while this weapon is equipped.",
+      "name": "Needlepoint",
+      "description": "Unlocks Needlepoint. 7 MP. Physical hit: attack +15 power. Ignores 60% defense.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "technique"
       ],
-      "bonus": {
-        "agility": 4
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.37
+      ],
+      "grants": [
+        "spear_reflex_art"
       ]
     },
     {
       "id": "veteran",
       "name": "Spear Instinct",
-      "description": "critical chance (%) +4 while this weapon is equipped.",
+      "description": "While using spear: critical chance (%) +4, attack +4, agility +4.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
@@ -1286,7 +1328,9 @@
         "reflex"
       ],
       "bonus": {
-        "critical": 4
+        "critical": 4,
+        "attack": 4,
+        "agility": 4
       },
       "position": [
         0.15,
@@ -1295,27 +1339,27 @@
     },
     {
       "id": "legend",
-      "name": "Spear Legendary Form",
-      "description": "attack +5, critical chance (%) +3 while this weapon is equipped.",
+      "name": "Skyward Lance",
+      "description": "Unlocks Skyward Lance. 12 MP. Physical hit: attack +27 power. Deals 1.75× against flying enemies. 2 round cooldown.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "veteran"
       ],
-      "bonus": {
-        "attack": 5,
-        "critical": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.12
+      ],
+      "grants": [
+        "spear_legend_art"
       ]
     },
     {
       "id": "master",
       "name": "Spear Freedom",
-      "description": "Permanently use spear equipment regardless of your classes. Two-handed rules still apply.",
+      "description": "Permanent spear proficiency for any class. While using spear: attack +11, dexterity +3, critical chance (%) +3.",
       "cost": 8,
       "requires": 0,
       "level_required": 1,
@@ -1323,8 +1367,9 @@
         "legend"
       ],
       "bonus": {
-        "attack": 6,
-        "dexterity": 3
+        "attack": 11,
+        "dexterity": 3,
+        "critical": 3
       },
       "position": [
         0.85,
@@ -1352,44 +1397,46 @@
     },
     {
       "id": "flow",
-      "name": "Bow Rhythm",
-      "description": "While equipped: attack +1; weapon techniques gain +4 power.",
+      "name": "Tracing Shot",
+      "description": "Unlocks Tracing Shot. 3 MP. Physical hit: attack +6 power. Cannot be dodged. Marks foe for 3 rounds; hits deal +6 damage.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "edge"
       ],
-      "bonus": {
-        "attack": 1
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.87
+      ],
+      "grants": [
+        "bow_flow_art"
       ]
     },
     {
       "id": "focus",
-      "name": "Precision",
-      "description": "While using bow: critical chance (%) +3.",
+      "name": "Barbed Arrow",
+      "description": "Unlocks Barbed Arrow. 4 MP. Physical hit: attack +8 power. Bleed: 5 damage for 3 rounds.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "flow"
       ],
-      "bonus": {
-        "critical": 3
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.87
+      ],
+      "grants": [
+        "bow_focus_art"
       ]
     },
     {
       "id": "vitality",
       "name": "Bow Conditioning",
-      "description": "HP +12 while this weapon is equipped.",
+      "description": "While using bow: HP +12, attack +1, critical chance (%) +3.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
@@ -1397,7 +1444,9 @@
         "focus"
       ],
       "bonus": {
-        "max_hp": 12
+        "max_hp": 12,
+        "attack": 1,
+        "critical": 3
       },
       "position": [
         0.15,
@@ -1406,26 +1455,27 @@
     },
     {
       "id": "reserve",
-      "name": "Bow Focus",
-      "description": "attack +3 while this weapon is equipped.",
+      "name": "Pinning Arrow",
+      "description": "Unlocks Pinning Arrow. 5 MP. Physical hit: attack +10 power. 55% chance to bind for one turn (bosses resist half).",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "vitality"
       ],
-      "bonus": {
-        "attack": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.62
+      ],
+      "grants": [
+        "bow_reserve_art"
       ]
     },
     {
       "id": "control",
       "name": "Bow Control",
-      "description": "dexterity +3 while this weapon is equipped.",
+      "description": "While using bow: dexterity +3, attack +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -1433,7 +1483,8 @@
         "reserve"
       ],
       "bonus": {
-        "dexterity": 3
+        "dexterity": 3,
+        "attack": 3
       },
       "position": [
         0.85,
@@ -1443,7 +1494,7 @@
     {
       "id": "fortitude",
       "name": "Bow Guard",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using bow: defense +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -1460,17 +1511,15 @@
     },
     {
       "id": "technique",
-      "name": "Bow Combat Art",
-      "description": "Attack +4. Piercing Volley: Physical damage; base power +20. 3 strikes at 55% power each; defense applies per strike. Cannot be dodged.",
+      "name": "Piercing Volley",
+      "description": "Unlocks Piercing Volley. 8 MP. Physical damage; base power +20. 3 strikes at 55% power each; defense applies per strike. Cannot be dodged. Requires bow.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "fortitude"
       ],
-      "bonus": {
-        "attack": 4
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.37
@@ -1481,26 +1530,27 @@
     },
     {
       "id": "reflex",
-      "name": "Bow Reflexes",
-      "description": "agility +4 while this weapon is equipped.",
+      "name": "Ambush Shot",
+      "description": "Unlocks Ambush Shot. 7 MP. Physical hit: attack +14 power. +18 power against marked, poisoned, bleeding or burning foes.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "technique"
       ],
-      "bonus": {
-        "agility": 4
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.37
+      ],
+      "grants": [
+        "bow_reflex_art"
       ]
     },
     {
       "id": "veteran",
       "name": "Bow Instinct",
-      "description": "critical chance (%) +4 while this weapon is equipped.",
+      "description": "While using bow: critical chance (%) +4, attack +4, agility +4.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
@@ -1508,7 +1558,9 @@
         "reflex"
       ],
       "bonus": {
-        "critical": 4
+        "critical": 4,
+        "attack": 4,
+        "agility": 4
       },
       "position": [
         0.15,
@@ -1517,27 +1569,27 @@
     },
     {
       "id": "legend",
-      "name": "Bow Legendary Form",
-      "description": "attack +5, critical chance (%) +3 while this weapon is equipped.",
+      "name": "Heartseeker",
+      "description": "Unlocks Heartseeker. 12 MP. Physical hit: attack +26 power. Ignores 65% defense. Cannot be dodged. 2 round cooldown.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "veteran"
       ],
-      "bonus": {
-        "attack": 5,
-        "critical": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.12
+      ],
+      "grants": [
+        "bow_legend_art"
       ]
     },
     {
       "id": "master",
       "name": "Bow Freedom",
-      "description": "Permanently use bow equipment regardless of your classes. Two-handed rules still apply.",
+      "description": "Permanent bow proficiency for any class. While using bow: attack +11, dexterity +3, critical chance (%) +3.",
       "cost": 8,
       "requires": 0,
       "level_required": 1,
@@ -1545,8 +1597,9 @@
         "legend"
       ],
       "bonus": {
-        "attack": 6,
-        "dexterity": 3
+        "attack": 11,
+        "dexterity": 3,
+        "critical": 3
       },
       "position": [
         0.85,
@@ -1574,44 +1627,46 @@
     },
     {
       "id": "flow",
-      "name": "Dagger Rhythm",
-      "description": "While equipped: attack +1; weapon techniques gain +4 power.",
+      "name": "Nerve Prick",
+      "description": "Unlocks Nerve Prick. 3 MP. Physical hit: attack +6 power. 32% chance to stun (bosses resist half).",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "edge"
       ],
-      "bonus": {
-        "attack": 1
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.87
+      ],
+      "grants": [
+        "dagger_flow_art"
       ]
     },
     {
       "id": "focus",
-      "name": "Precision",
-      "description": "While using dagger: critical chance (%) +3.",
+      "name": "Serrated Cut",
+      "description": "Unlocks Serrated Cut. 4 MP. Physical hit: attack +7 power. Bleed: 5 damage for 3 rounds.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "flow"
       ],
-      "bonus": {
-        "critical": 3
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.87
+      ],
+      "grants": [
+        "dagger_focus_art"
       ]
     },
     {
       "id": "vitality",
       "name": "Dagger Conditioning",
-      "description": "HP +12 while this weapon is equipped.",
+      "description": "While using dagger: HP +12, attack +1, critical chance (%) +3.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
@@ -1619,7 +1674,9 @@
         "focus"
       ],
       "bonus": {
-        "max_hp": 12
+        "max_hp": 12,
+        "attack": 1,
+        "critical": 3
       },
       "position": [
         0.15,
@@ -1628,26 +1685,27 @@
     },
     {
       "id": "reserve",
-      "name": "Dagger Focus",
-      "description": "attack +3 while this weapon is equipped.",
+      "name": "Feint and Slice",
+      "description": "Unlocks Feint and Slice. 5 MP. Physical hit: attack +10 power. Cannot be dodged. Dexterity +5 for 2 rounds.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "vitality"
       ],
-      "bonus": {
-        "attack": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.62
+      ],
+      "grants": [
+        "dagger_reserve_art"
       ]
     },
     {
       "id": "control",
       "name": "Dagger Control",
-      "description": "dexterity +3 while this weapon is equipped.",
+      "description": "While using dagger: dexterity +3, attack +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -1655,7 +1713,8 @@
         "reserve"
       ],
       "bonus": {
-        "dexterity": 3
+        "dexterity": 3,
+        "attack": 3
       },
       "position": [
         0.85,
@@ -1665,7 +1724,7 @@
     {
       "id": "fortitude",
       "name": "Dagger Guard",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using dagger: defense +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -1682,17 +1741,15 @@
     },
     {
       "id": "technique",
-      "name": "Dagger Combat Art",
-      "description": "Attack +4. Twin Crescents: Physical damage; base power +20. 2 strikes at 70% power each; defense applies per strike. Bonus damage +8 against marked, poisoned, bleeding or burning targets.",
+      "name": "Twin Crescents",
+      "description": "Unlocks Twin Crescents. 8 MP. Physical damage; base power +20. 2 strikes at 70% power each; defense applies per strike. Bonus damage +8 against marked, poisoned, bleeding or burning targets. Requires dagger.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "fortitude"
       ],
-      "bonus": {
-        "attack": 4
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.37
@@ -1703,26 +1760,27 @@
     },
     {
       "id": "reflex",
-      "name": "Dagger Reflexes",
-      "description": "agility +4 while this weapon is equipped.",
+      "name": "Gutterstrike",
+      "description": "Unlocks Gutterstrike. 7 MP. Physical hit: attack +14 power. +20 power against marked, poisoned, bleeding or burning foes.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "technique"
       ],
-      "bonus": {
-        "agility": 4
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.37
+      ],
+      "grants": [
+        "dagger_reflex_art"
       ]
     },
     {
       "id": "veteran",
       "name": "Dagger Instinct",
-      "description": "critical chance (%) +4 while this weapon is equipped.",
+      "description": "While using dagger: critical chance (%) +4, attack +4, agility +4.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
@@ -1730,7 +1788,9 @@
         "reflex"
       ],
       "bonus": {
-        "critical": 4
+        "critical": 4,
+        "attack": 4,
+        "agility": 4
       },
       "position": [
         0.15,
@@ -1739,27 +1799,27 @@
     },
     {
       "id": "legend",
-      "name": "Dagger Legendary Form",
-      "description": "attack +5, critical chance (%) +3 while this weapon is equipped.",
+      "name": "Last Whisper",
+      "description": "Unlocks Last Whisper. 12 MP. Physical hit: attack +28 power. Ignores 25% defense. +25 power when foe HP <35%. 2 round cooldown.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "veteran"
       ],
-      "bonus": {
-        "attack": 5,
-        "critical": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.12
+      ],
+      "grants": [
+        "dagger_legend_art"
       ]
     },
     {
       "id": "master",
       "name": "Dagger Freedom",
-      "description": "Permanently use dagger equipment regardless of your classes. Two-handed rules still apply.",
+      "description": "Permanent dagger proficiency for any class. While using dagger: attack +11, dexterity +3, critical chance (%) +3.",
       "cost": 8,
       "requires": 0,
       "level_required": 1,
@@ -1767,8 +1827,9 @@
         "legend"
       ],
       "bonus": {
-        "attack": 6,
-        "dexterity": 3
+        "attack": 11,
+        "dexterity": 3,
+        "critical": 3
       },
       "position": [
         0.85,
@@ -1796,44 +1857,46 @@
     },
     {
       "id": "flow",
-      "name": "Staff Rhythm",
-      "description": "While equipped: attack +1; weapon techniques gain +4 power.",
+      "name": "Staff Sweep",
+      "description": "Unlocks Staff Sweep. 3 MP. Physical hit: attack +7 power. 40% chance to bind for one turn (bosses resist half).",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "edge"
       ],
-      "bonus": {
-        "attack": 1
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.87
+      ],
+      "grants": [
+        "staff_flow_art"
       ]
     },
     {
       "id": "focus",
-      "name": "Precision",
-      "description": "While using staff: dexterity +3.",
+      "name": "Siphoning Tap",
+      "description": "Unlocks Siphoning Tap. 4 MP. Physical hit: attack +7 power. Restores 3 MP on hit.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "flow"
       ],
-      "bonus": {
-        "dexterity": 3
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.87
+      ],
+      "grants": [
+        "staff_focus_art"
       ]
     },
     {
       "id": "vitality",
       "name": "Staff Conditioning",
-      "description": "MP +10 while this weapon is equipped.",
+      "description": "While using staff: MP +10, attack +1, dexterity +3.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
@@ -1841,7 +1904,9 @@
         "focus"
       ],
       "bonus": {
-        "max_mp": 10
+        "max_mp": 10,
+        "attack": 1,
+        "dexterity": 3
       },
       "position": [
         0.15,
@@ -1850,26 +1915,27 @@
     },
     {
       "id": "reserve",
-      "name": "Staff Focus",
-      "description": "MP +10 while this weapon is equipped.",
+      "name": "Rib Jab",
+      "description": "Unlocks Rib Jab. 5 MP. Physical hit: attack +10 power. Ignores 50% defense.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "vitality"
       ],
-      "bonus": {
-        "max_mp": 10
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.62
+      ],
+      "grants": [
+        "staff_reserve_art"
       ]
     },
     {
       "id": "control",
       "name": "Staff Control",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using staff: defense +3, MP +10.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -1877,7 +1943,8 @@
         "reserve"
       ],
       "bonus": {
-        "defense": 3
+        "defense": 3,
+        "max_mp": 10
       },
       "position": [
         0.85,
@@ -1887,7 +1954,7 @@
     {
       "id": "fortitude",
       "name": "Staff Guard",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using staff: defense +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -1904,17 +1971,15 @@
     },
     {
       "id": "technique",
-      "name": "Staff Combat Art",
-      "description": "MP +10. Runic Rupture: Arcane damage; base power +20. Recover 6 MP on a hit.",
+      "name": "Runic Rupture",
+      "description": "Unlocks Runic Rupture. 8 MP. Arcane damage; base power +20. Recover 6 MP on a hit. Requires staff.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "fortitude"
       ],
-      "bonus": {
-        "max_mp": 10
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.37
@@ -1925,26 +1990,27 @@
     },
     {
       "id": "reflex",
-      "name": "Staff Reflexes",
-      "description": "dexterity +4 while this weapon is equipped.",
+      "name": "Warden Staff",
+      "description": "Unlocks Warden Staff. 7 MP. Physical hit: attack +12 power. Raises guard immediately, even if the blow misses. Defense +6 for 2 rounds.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "technique"
       ],
-      "bonus": {
-        "dexterity": 4
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.37
+      ],
+      "grants": [
+        "staff_reflex_art"
       ]
     },
     {
       "id": "veteran",
       "name": "Staff Instinct",
-      "description": "MP +12 while this weapon is equipped.",
+      "description": "While using staff: MP +22, dexterity +4.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
@@ -1952,7 +2018,8 @@
         "reflex"
       ],
       "bonus": {
-        "max_mp": 12
+        "max_mp": 22,
+        "dexterity": 4
       },
       "position": [
         0.15,
@@ -1961,27 +2028,27 @@
     },
     {
       "id": "legend",
-      "name": "Staff Legendary Form",
-      "description": "MP +20, healing power +4 while this weapon is equipped.",
+      "name": "Leyline Strike",
+      "description": "Unlocks Leyline Strike. 12 MP. Arcane hit: attack +26 power. Armor break: enemy defense -8 for 2 rounds. Restores 5 MP on hit. 2 round cooldown.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "veteran"
       ],
-      "bonus": {
-        "max_mp": 20,
-        "healing": 4
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.12
+      ],
+      "grants": [
+        "staff_legend_art"
       ]
     },
     {
       "id": "master",
       "name": "Staff Freedom",
-      "description": "Permanently use staff equipment regardless of your classes. Two-handed rules still apply.",
+      "description": "Permanent staff proficiency for any class. While using staff: attack +6, dexterity +3, MP +20, healing +4.",
       "cost": 8,
       "requires": 0,
       "level_required": 1,
@@ -1990,7 +2057,9 @@
       ],
       "bonus": {
         "attack": 6,
-        "dexterity": 3
+        "dexterity": 3,
+        "max_mp": 20,
+        "healing": 4
       },
       "position": [
         0.85,
@@ -2018,44 +2087,46 @@
     },
     {
       "id": "flow",
-      "name": "Wand Rhythm",
-      "description": "While equipped: attack +1; weapon techniques gain +4 power.",
+      "name": "Ember Spark",
+      "description": "Unlocks Ember Spark. 3 MP. Fire hit: attack +7 power. Burn: 4 damage for 2 rounds.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "edge"
       ],
-      "bonus": {
-        "attack": 1
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.87
+      ],
+      "grants": [
+        "wand_flow_art"
       ]
     },
     {
       "id": "focus",
-      "name": "Precision",
-      "description": "While using wand: dexterity +3.",
+      "name": "Frost Pin",
+      "description": "Unlocks Frost Pin. 4 MP. Ice hit: attack +8 power. 50% chance to bind for one turn (bosses resist half).",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "flow"
       ],
-      "bonus": {
-        "dexterity": 3
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.87
+      ],
+      "grants": [
+        "wand_focus_art"
       ]
     },
     {
       "id": "vitality",
       "name": "Wand Conditioning",
-      "description": "MP +10 while this weapon is equipped.",
+      "description": "While using wand: MP +10, attack +1, dexterity +3.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
@@ -2063,7 +2134,9 @@
         "focus"
       ],
       "bonus": {
-        "max_mp": 10
+        "max_mp": 10,
+        "attack": 1,
+        "dexterity": 3
       },
       "position": [
         0.15,
@@ -2072,26 +2145,27 @@
     },
     {
       "id": "reserve",
-      "name": "Wand Focus",
-      "description": "MP +10 while this weapon is equipped.",
+      "name": "Arcane Needle",
+      "description": "Unlocks Arcane Needle. 5 MP. Arcane hit: attack +10 power. Ignores 55% defense.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "vitality"
       ],
-      "bonus": {
-        "max_mp": 10
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.62
+      ],
+      "grants": [
+        "wand_reserve_art"
       ]
     },
     {
       "id": "control",
       "name": "Wand Control",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using wand: defense +3, MP +10.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -2099,7 +2173,8 @@
         "reserve"
       ],
       "bonus": {
-        "defense": 3
+        "defense": 3,
+        "max_mp": 10
       },
       "position": [
         0.85,
@@ -2109,7 +2184,7 @@
     {
       "id": "fortitude",
       "name": "Wand Guard",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using wand: defense +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -2126,17 +2201,15 @@
     },
     {
       "id": "technique",
-      "name": "Wand Combat Art",
-      "description": "MP +10. Prismatic Ray: Holy damage; base power +20. Ignores 100% defense.",
+      "name": "Prismatic Ray",
+      "description": "Unlocks Prismatic Ray. 8 MP. Holy damage; base power +20. Ignores 100% defense. Requires wand.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "fortitude"
       ],
-      "bonus": {
-        "max_mp": 10
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.37
@@ -2147,26 +2220,27 @@
     },
     {
       "id": "reflex",
-      "name": "Wand Reflexes",
-      "description": "dexterity +4 while this weapon is equipped.",
+      "name": "Echo Bolt",
+      "description": "Unlocks Echo Bolt. 7 MP. Sonic hit: attack +13 power. 2 strikes at 65% power each; defense applies per strike.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "technique"
       ],
-      "bonus": {
-        "dexterity": 4
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.37
+      ],
+      "grants": [
+        "wand_reflex_art"
       ]
     },
     {
       "id": "veteran",
       "name": "Wand Instinct",
-      "description": "MP +12 while this weapon is equipped.",
+      "description": "While using wand: MP +22, dexterity +4.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
@@ -2174,7 +2248,8 @@
         "reflex"
       ],
       "bonus": {
-        "max_mp": 12
+        "max_mp": 22,
+        "dexterity": 4
       },
       "position": [
         0.15,
@@ -2183,27 +2258,27 @@
     },
     {
       "id": "legend",
-      "name": "Wand Legendary Form",
-      "description": "MP +20, healing power +4 while this weapon is equipped.",
+      "name": "Prismatic Flare",
+      "description": "Unlocks Prismatic Flare. 12 MP. Lightning hit: attack +26 power. 55% chance to stun (bosses resist half). 2 round cooldown.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "veteran"
       ],
-      "bonus": {
-        "max_mp": 20,
-        "healing": 4
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.12
+      ],
+      "grants": [
+        "wand_legend_art"
       ]
     },
     {
       "id": "master",
       "name": "Wand Freedom",
-      "description": "Permanently use wand equipment regardless of your classes. Two-handed rules still apply.",
+      "description": "Permanent wand proficiency for any class. While using wand: attack +6, dexterity +3, MP +20, healing +4.",
       "cost": 8,
       "requires": 0,
       "level_required": 1,
@@ -2212,7 +2287,9 @@
       ],
       "bonus": {
         "attack": 6,
-        "dexterity": 3
+        "dexterity": 3,
+        "max_mp": 20,
+        "healing": 4
       },
       "position": [
         0.85,
@@ -2240,44 +2317,46 @@
     },
     {
       "id": "flow",
-      "name": "Scythe Rhythm",
-      "description": "While equipped: attack +1; weapon techniques gain +4 power.",
+      "name": "Reaper Hook",
+      "description": "Unlocks Reaper Hook. 3 MP. Physical hit: attack +7 power. Bleed: 4 damage for 3 rounds.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "edge"
       ],
-      "bonus": {
-        "attack": 1
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.87
+      ],
+      "grants": [
+        "scythe_flow_art"
       ]
     },
     {
       "id": "focus",
-      "name": "Precision",
-      "description": "While using scythe: dexterity +3.",
+      "name": "Harvest Arc",
+      "description": "Unlocks Harvest Arc. 4 MP. Physical hit: attack +9 power. Heals 25% of damage dealt.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "flow"
       ],
-      "bonus": {
-        "dexterity": 3
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.87
+      ],
+      "grants": [
+        "scythe_focus_art"
       ]
     },
     {
       "id": "vitality",
       "name": "Scythe Conditioning",
-      "description": "HP +18 while this weapon is equipped.",
+      "description": "While using scythe: HP +18, attack +1, dexterity +3.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
@@ -2285,7 +2364,9 @@
         "focus"
       ],
       "bonus": {
-        "max_hp": 18
+        "max_hp": 18,
+        "attack": 1,
+        "dexterity": 3
       },
       "position": [
         0.15,
@@ -2294,26 +2375,27 @@
     },
     {
       "id": "reserve",
-      "name": "Scythe Focus",
-      "description": "attack +3 while this weapon is equipped.",
+      "name": "Hamstring Sweep",
+      "description": "Unlocks Hamstring Sweep. 5 MP. Physical hit: attack +10 power. 55% chance to bind for one turn (bosses resist half).",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "vitality"
       ],
-      "bonus": {
-        "attack": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.62
+      ],
+      "grants": [
+        "scythe_reserve_art"
       ]
     },
     {
       "id": "control",
       "name": "Scythe Control",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using scythe: defense +3, attack +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -2321,7 +2403,8 @@
         "reserve"
       ],
       "bonus": {
-        "defense": 3
+        "defense": 3,
+        "attack": 3
       },
       "position": [
         0.85,
@@ -2331,7 +2414,7 @@
     {
       "id": "fortitude",
       "name": "Scythe Guard",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using scythe: defense +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -2348,17 +2431,15 @@
     },
     {
       "id": "technique",
-      "name": "Scythe Combat Art",
-      "description": "Attack +4. Soul Reaping: Shadow damage; base power +20. Restore 60% of damage dealt as HP.",
+      "name": "Soul Reaping",
+      "description": "Unlocks Soul Reaping. 8 MP. Shadow damage; base power +20. Restore 60% of damage dealt as HP. Requires scythe.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "fortitude"
       ],
-      "bonus": {
-        "attack": 4
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.37
@@ -2369,26 +2450,27 @@
     },
     {
       "id": "reflex",
-      "name": "Scythe Reflexes",
-      "description": "dexterity +4 while this weapon is equipped.",
+      "name": "Dusk Reap",
+      "description": "Unlocks Dusk Reap. 7 MP. Physical hit: attack +14 power. +17 power against marked, poisoned, bleeding or burning foes.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "technique"
       ],
-      "bonus": {
-        "dexterity": 4
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.37
+      ],
+      "grants": [
+        "scythe_reflex_art"
       ]
     },
     {
       "id": "veteran",
       "name": "Scythe Instinct",
-      "description": "critical chance (%) +4 while this weapon is equipped.",
+      "description": "While using scythe: critical chance (%) +4, attack +4, dexterity +4.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
@@ -2396,7 +2478,9 @@
         "reflex"
       ],
       "bonus": {
-        "critical": 4
+        "critical": 4,
+        "attack": 4,
+        "dexterity": 4
       },
       "position": [
         0.15,
@@ -2405,27 +2489,27 @@
     },
     {
       "id": "legend",
-      "name": "Scythe Legendary Form",
-      "description": "attack +5, critical chance (%) +3 while this weapon is equipped.",
+      "name": "Final Harvest",
+      "description": "Unlocks Final Harvest. 12 MP. Physical hit: attack +27 power. +20 power when foe HP <35%. Heals 35% of damage dealt. 2 round cooldown.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "veteran"
       ],
-      "bonus": {
-        "attack": 5,
-        "critical": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.12
+      ],
+      "grants": [
+        "scythe_legend_art"
       ]
     },
     {
       "id": "master",
       "name": "Scythe Freedom",
-      "description": "Permanently use scythe equipment regardless of your classes. Two-handed rules still apply.",
+      "description": "Permanent scythe proficiency for any class. While using scythe: attack +11, dexterity +3, critical chance (%) +3.",
       "cost": 8,
       "requires": 0,
       "level_required": 1,
@@ -2433,8 +2517,9 @@
         "legend"
       ],
       "bonus": {
-        "attack": 6,
-        "dexterity": 3
+        "attack": 11,
+        "dexterity": 3,
+        "critical": 3
       },
       "position": [
         0.85,
@@ -2462,44 +2547,46 @@
     },
     {
       "id": "flow",
-      "name": "Claws Rhythm",
-      "description": "While equipped: attack +1; weapon techniques gain +4 power.",
+      "name": "Raking Cut",
+      "description": "Unlocks Raking Cut. 3 MP. Physical hit: attack +6 power. Bleed: 4 damage for 3 rounds.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "edge"
       ],
-      "bonus": {
-        "attack": 1
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.87
+      ],
+      "grants": [
+        "claws_flow_art"
       ]
     },
     {
       "id": "focus",
-      "name": "Precision",
-      "description": "While using claws: critical chance (%) +3.",
+      "name": "Pounce Scratch",
+      "description": "Unlocks Pounce Scratch. 4 MP. Physical hit: attack +8 power. 2 strikes at 65% power each; defense applies per strike.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "flow"
       ],
-      "bonus": {
-        "critical": 3
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.87
+      ],
+      "grants": [
+        "claws_focus_art"
       ]
     },
     {
       "id": "vitality",
       "name": "Claws Conditioning",
-      "description": "HP +12 while this weapon is equipped.",
+      "description": "While using claws: HP +12, attack +1, critical chance (%) +3.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
@@ -2507,7 +2594,9 @@
         "focus"
       ],
       "bonus": {
-        "max_hp": 12
+        "max_hp": 12,
+        "attack": 1,
+        "critical": 3
       },
       "position": [
         0.15,
@@ -2516,26 +2605,27 @@
     },
     {
       "id": "reserve",
-      "name": "Claws Focus",
-      "description": "attack +3 while this weapon is equipped.",
+      "name": "Predator Feint",
+      "description": "Unlocks Predator Feint. 5 MP. Physical hit: attack +9 power. Dexterity +6 for 2 rounds.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "vitality"
       ],
-      "bonus": {
-        "attack": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.62
+      ],
+      "grants": [
+        "claws_reserve_art"
       ]
     },
     {
       "id": "control",
       "name": "Claws Control",
-      "description": "dexterity +3 while this weapon is equipped.",
+      "description": "While using claws: dexterity +3, attack +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -2543,7 +2633,8 @@
         "reserve"
       ],
       "bonus": {
-        "dexterity": 3
+        "dexterity": 3,
+        "attack": 3
       },
       "position": [
         0.85,
@@ -2553,7 +2644,7 @@
     {
       "id": "fortitude",
       "name": "Claws Guard",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using claws: defense +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -2570,17 +2661,15 @@
     },
     {
       "id": "technique",
-      "name": "Claws Combat Art",
-      "description": "Attack +4. Tiger Flurry: Physical damage; base power +20. 3 strikes at 55% power each; defense applies per strike. Bleed: 7 damage for 3 rounds.",
+      "name": "Tiger Flurry",
+      "description": "Unlocks Tiger Flurry. 8 MP. Physical damage; base power +20. 3 strikes at 55% power each; defense applies per strike. Bleed: 7 damage for 3 rounds. Requires claws.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "fortitude"
       ],
-      "bonus": {
-        "attack": 4
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.37
@@ -2591,26 +2680,27 @@
     },
     {
       "id": "reflex",
-      "name": "Claws Reflexes",
-      "description": "agility +4 while this weapon is equipped.",
+      "name": "Open Vein",
+      "description": "Unlocks Open Vein. 7 MP. Physical hit: attack +13 power. +19 power against marked, poisoned, bleeding or burning foes.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "technique"
       ],
-      "bonus": {
-        "agility": 4
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.37
+      ],
+      "grants": [
+        "claws_reflex_art"
       ]
     },
     {
       "id": "veteran",
       "name": "Claws Instinct",
-      "description": "critical chance (%) +4 while this weapon is equipped.",
+      "description": "While using claws: critical chance (%) +4, attack +4, agility +4.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
@@ -2618,7 +2708,9 @@
         "reflex"
       ],
       "bonus": {
-        "critical": 4
+        "critical": 4,
+        "attack": 4,
+        "agility": 4
       },
       "position": [
         0.15,
@@ -2627,27 +2719,27 @@
     },
     {
       "id": "legend",
-      "name": "Claws Legendary Form",
-      "description": "attack +5, critical chance (%) +3 while this weapon is equipped.",
+      "name": "Feral Rend",
+      "description": "Unlocks Feral Rend. 12 MP. Physical hit: attack +26 power. 3 strikes at 53% power each; defense applies per strike. Ignores 35% defense. 2 round cooldown.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "veteran"
       ],
-      "bonus": {
-        "attack": 5,
-        "critical": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.12
+      ],
+      "grants": [
+        "claws_legend_art"
       ]
     },
     {
       "id": "master",
       "name": "Claws Freedom",
-      "description": "Permanently use claws equipment regardless of your classes. Two-handed rules still apply.",
+      "description": "Permanent claws proficiency for any class. While using claws: attack +11, dexterity +3, critical chance (%) +3.",
       "cost": 8,
       "requires": 0,
       "level_required": 1,
@@ -2655,8 +2747,9 @@
         "legend"
       ],
       "bonus": {
-        "attack": 6,
-        "dexterity": 3
+        "attack": 11,
+        "dexterity": 3,
+        "critical": 3
       },
       "position": [
         0.85,
@@ -2684,44 +2777,46 @@
     },
     {
       "id": "flow",
-      "name": "Unarmed Rhythm",
-      "description": "While equipped: attack +1; weapon techniques gain +4 power.",
+      "name": "Jab Cross",
+      "description": "Unlocks Jab Cross. 3 MP. Physical hit: attack +6 power. 2 strikes at 62% power each; defense applies per strike.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "edge"
       ],
-      "bonus": {
-        "attack": 1
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.87
+      ],
+      "grants": [
+        "unarmed_flow_art"
       ]
     },
     {
       "id": "focus",
-      "name": "Precision",
-      "description": "While using unarmed: dexterity +3.",
+      "name": "Body Blow",
+      "description": "Unlocks Body Blow. 4 MP. Physical hit: attack +9 power. Ignores 45% defense.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "flow"
       ],
-      "bonus": {
-        "dexterity": 3
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.87
+      ],
+      "grants": [
+        "unarmed_focus_art"
       ]
     },
     {
       "id": "vitality",
       "name": "Unarmed Conditioning",
-      "description": "HP +12 while this weapon is equipped.",
+      "description": "While using unarmed: HP +12, attack +1, dexterity +3.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
@@ -2729,7 +2824,9 @@
         "focus"
       ],
       "bonus": {
-        "max_hp": 12
+        "max_hp": 12,
+        "attack": 1,
+        "dexterity": 3
       },
       "position": [
         0.15,
@@ -2738,26 +2835,27 @@
     },
     {
       "id": "reserve",
-      "name": "Unarmed Focus",
-      "description": "attack +3 while this weapon is equipped.",
+      "name": "Parry Kick",
+      "description": "Unlocks Parry Kick. 5 MP. Physical hit: attack +10 power. +12 power against a telegraphed charged attack. Raises guard immediately, even if the blow misses.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "vitality"
       ],
-      "bonus": {
-        "attack": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.62
+      ],
+      "grants": [
+        "unarmed_reserve_art"
       ]
     },
     {
       "id": "control",
       "name": "Unarmed Control",
-      "description": "dexterity +3 while this weapon is equipped.",
+      "description": "While using unarmed: dexterity +3, attack +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -2765,7 +2863,8 @@
         "reserve"
       ],
       "bonus": {
-        "dexterity": 3
+        "dexterity": 3,
+        "attack": 3
       },
       "position": [
         0.85,
@@ -2775,7 +2874,7 @@
     {
       "id": "fortitude",
       "name": "Unarmed Guard",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using unarmed: defense +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -2792,17 +2891,15 @@
     },
     {
       "id": "technique",
-      "name": "Unarmed Combat Art",
-      "description": "Attack +4. Rising Knee: Physical damage; base power +20. Ignores 75% defense. 50% chance to stun for one turn (bosses resist half).",
+      "name": "Rising Knee",
+      "description": "Unlocks Rising Knee. 8 MP. Physical damage; base power +20. Ignores 75% defense. 50% chance to stun for one turn (bosses resist half). Requires unarmed.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "fortitude"
       ],
-      "bonus": {
-        "attack": 4
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.37
@@ -2813,26 +2910,27 @@
     },
     {
       "id": "reflex",
-      "name": "Unarmed Reflexes",
-      "description": "agility +4 while this weapon is equipped.",
+      "name": "Spinning Heel",
+      "description": "Unlocks Spinning Heel. 7 MP. Physical hit: attack +13 power. 45% chance to stun (bosses resist half).",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "technique"
       ],
-      "bonus": {
-        "agility": 4
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.37
+      ],
+      "grants": [
+        "unarmed_reflex_art"
       ]
     },
     {
       "id": "veteran",
       "name": "Unarmed Instinct",
-      "description": "critical chance (%) +4 while this weapon is equipped.",
+      "description": "While using unarmed: critical chance (%) +4, attack +4, agility +4.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
@@ -2840,7 +2938,9 @@
         "reflex"
       ],
       "bonus": {
-        "critical": 4
+        "critical": 4,
+        "attack": 4,
+        "agility": 4
       },
       "position": [
         0.15,
@@ -2849,27 +2949,27 @@
     },
     {
       "id": "legend",
-      "name": "Unarmed Legendary Form",
-      "description": "attack +5, critical chance (%) +3 while this weapon is equipped.",
+      "name": "Mountain Fist",
+      "description": "Unlocks Mountain Fist. 12 MP. Physical hit: attack +27 power. Armor break: enemy defense -9 for 3 rounds. Ignores 40% defense. 2 round cooldown.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "veteran"
       ],
-      "bonus": {
-        "attack": 5,
-        "critical": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.12
+      ],
+      "grants": [
+        "unarmed_legend_art"
       ]
     },
     {
       "id": "master",
       "name": "Unarmed Freedom",
-      "description": "Permanently use unarmed equipment regardless of your classes. Two-handed rules still apply.",
+      "description": "Permanent unarmed proficiency for any class. While using unarmed: attack +11, dexterity +3, critical chance (%) +3.",
       "cost": 8,
       "requires": 0,
       "level_required": 1,
@@ -2877,8 +2977,9 @@
         "legend"
       ],
       "bonus": {
-        "attack": 6,
-        "dexterity": 3
+        "attack": 11,
+        "dexterity": 3,
+        "critical": 3
       },
       "position": [
         0.85,
@@ -2906,44 +3007,46 @@
     },
     {
       "id": "flow",
-      "name": "Mace Rhythm",
-      "description": "While equipped: attack +1; weapon techniques gain +4 power.",
+      "name": "Knuckle Smite",
+      "description": "Unlocks Knuckle Smite. 3 MP. Physical hit: attack +6 power. 32% chance to stun (bosses resist half).",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "edge"
       ],
-      "bonus": {
-        "attack": 1
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.87
+      ],
+      "grants": [
+        "mace_flow_art"
       ]
     },
     {
       "id": "focus",
-      "name": "Precision",
-      "description": "While using mace: dexterity +3.",
+      "name": "Wardbreaker",
+      "description": "Unlocks Wardbreaker. 4 MP. Physical hit: attack +9 power. Armor break: enemy defense -6 for 3 rounds.",
       "cost": 3,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "flow"
       ],
-      "bonus": {
-        "dexterity": 3
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.87
+      ],
+      "grants": [
+        "mace_focus_art"
       ]
     },
     {
       "id": "vitality",
       "name": "Mace Conditioning",
-      "description": "HP +18 while this weapon is equipped.",
+      "description": "While using mace: HP +18, attack +1, dexterity +3.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
@@ -2951,7 +3054,9 @@
         "focus"
       ],
       "bonus": {
-        "max_hp": 18
+        "max_hp": 18,
+        "attack": 1,
+        "dexterity": 3
       },
       "position": [
         0.15,
@@ -2960,26 +3065,27 @@
     },
     {
       "id": "reserve",
-      "name": "Mace Focus",
-      "description": "attack +3 while this weapon is equipped.",
+      "name": "Sanctified Tap",
+      "description": "Unlocks Sanctified Tap. 5 MP. Holy hit: attack +10 power. Deals 1.55× against undead enemies.",
       "cost": 4,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "vitality"
       ],
-      "bonus": {
-        "attack": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.62
+      ],
+      "grants": [
+        "mace_reserve_art"
       ]
     },
     {
       "id": "control",
       "name": "Mace Control",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using mace: defense +3, attack +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -2987,7 +3093,8 @@
         "reserve"
       ],
       "bonus": {
-        "defense": 3
+        "defense": 3,
+        "attack": 3
       },
       "position": [
         0.85,
@@ -2997,7 +3104,7 @@
     {
       "id": "fortitude",
       "name": "Mace Guard",
-      "description": "defense +3 while this weapon is equipped.",
+      "description": "While using mace: defense +3.",
       "cost": 5,
       "requires": 0,
       "level_required": 1,
@@ -3014,17 +3121,15 @@
     },
     {
       "id": "technique",
-      "name": "Mace Combat Art",
-      "description": "Consecrated Blow: Holy mace strike, attack +20 power; ignores half defense and deals 1.8x against undead. Requires a mace.",
+      "name": "Consecrated Blow",
+      "description": "Unlocks Consecrated Blow. 8 MP. Holy mace strike, attack +20 power; ignores half defense and deals 1.8x against undead. Requires a mace.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "fortitude"
       ],
-      "bonus": {
-        "attack": 4
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.37
@@ -3035,26 +3140,27 @@
     },
     {
       "id": "reflex",
-      "name": "Mace Reflexes",
-      "description": "dexterity +4 while this weapon is equipped.",
+      "name": "Mercy Guard",
+      "description": "Unlocks Mercy Guard. 7 MP. Physical hit: attack +13 power. Raises guard immediately, even if the blow misses. Defense +6 for 2 rounds.",
       "cost": 6,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "technique"
       ],
-      "bonus": {
-        "dexterity": 4
-      },
+      "bonus": {},
       "position": [
         0.85,
         0.37
+      ],
+      "grants": [
+        "mace_reflex_art"
       ]
     },
     {
       "id": "veteran",
       "name": "Mace Instinct",
-      "description": "critical chance (%) +4 while this weapon is equipped.",
+      "description": "While using mace: critical chance (%) +4, attack +4, dexterity +4.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
@@ -3062,7 +3168,9 @@
         "reflex"
       ],
       "bonus": {
-        "critical": 4
+        "critical": 4,
+        "attack": 4,
+        "dexterity": 4
       },
       "position": [
         0.15,
@@ -3071,27 +3179,27 @@
     },
     {
       "id": "legend",
-      "name": "Mace Legendary Form",
-      "description": "attack +5, critical chance (%) +3 while this weapon is equipped.",
+      "name": "Sunfall Mace",
+      "description": "Unlocks Sunfall Mace. 12 MP. Holy hit: attack +24 power. Ignores 50% defense. +16 power against weakened/armor-broken foes. 2 round cooldown.",
       "cost": 7,
       "requires": 0,
       "level_required": 1,
       "prerequisites": [
         "veteran"
       ],
-      "bonus": {
-        "attack": 5,
-        "critical": 3
-      },
+      "bonus": {},
       "position": [
         0.5,
         0.12
+      ],
+      "grants": [
+        "mace_legend_art"
       ]
     },
     {
       "id": "master",
       "name": "Mace Freedom",
-      "description": "Permanently use mace equipment regardless of your classes. Two-handed rules still apply.",
+      "description": "Permanent mace proficiency for any class. While using mace: attack +11, dexterity +3, critical chance (%) +3.",
       "cost": 8,
       "requires": 0,
       "level_required": 1,
@@ -3099,8 +3207,9 @@
         "legend"
       ],
       "bonus": {
-        "attack": 6,
-        "dexterity": 3
+        "attack": 11,
+        "dexterity": 3,
+        "critical": 3
       },
       "position": [
         0.85,

@@ -12,6 +12,10 @@ var leaving=false
 var dialogue: Dialogue
 var hero_bar: ProgressBar
 var enemy_bar: ProgressBar
+var hero_hp_meter:Dictionary={}
+var hero_mp_meter:Dictionary={}
+var companion_hp_meter:Dictionary={}
+var enemy_hp_meter:Dictionary={}
 var breath=0.0
 var camera_home=Vector3(-4.8,3.4,6.4)
 func _ready():
@@ -48,33 +52,32 @@ func _ready():
  camera.current=true
  UI.button(UI.panel(self,Vector2(1080,20),Vector2(180,65)),"Settings",func():
   if not busy: options.open())
- var panel=UI.panel(self,Vector2(20,20),Vector2(860,225))
+ var panel=UI.panel(self,Vector2(20,20),Vector2(960,287))
  status=UI.label(panel,"")
- status.add_theme_font_size_override("font_size",18)
- hero_bar=ProgressBar.new()
- panel.add_child(hero_bar)
- hero_bar.custom_minimum_size=Vector2(0,14)
- hero_bar.show_percentage=false
- hero_bar.max_value=sim.stats.max_hp
- var green=StyleBoxFlat.new()
- green.bg_color=Color("71b789")
- green.set_corner_radius_all(4)
- hero_bar.add_theme_stylebox_override("fill",green)
- enemy_bar=ProgressBar.new()
- panel.add_child(enemy_bar)
- enemy_bar.custom_minimum_size=Vector2(0,14)
- enemy_bar.show_percentage=false
- enemy_bar.max_value=sim.enemy.hp
+ UI.readable_label(status,18)
+ # Present separate HP/MP and party/target vitals with two lines of large
+ # high-contrast gauges; no tiny yellow glyphs. Keep old public bar refs
+ # for battle scripts/tests.
+ var gauge_grid=GridContainer.new()
+ gauge_grid.columns=2
+ gauge_grid.add_theme_constant_override("h_separation",12)
+ gauge_grid.add_theme_constant_override("v_separation",6)
+ panel.add_child(gauge_grid)
+ hero_hp_meter=UI.vital_meter(gauge_grid,440,29,Color("347a56"))
+ companion_hp_meter=UI.vital_meter(gauge_grid,440,29,Color("407a66"))
+ hero_mp_meter=UI.vital_meter(gauge_grid,440,29,Color("365e92"))
+ enemy_hp_meter=UI.vital_meter(gauge_grid,440,29,Color("8a4145"))
+ hero_bar=hero_hp_meter.bar
+ enemy_bar=enemy_hp_meter.bar
+ enemy_bar.mouse_filter=Control.MOUSE_FILTER_PASS
  var matchups=[]
  for element in sim.enemy.get("affinities",{}):matchups.append(element.capitalize()+" x"+str(sim.enemy.affinities[element]))
  enemy_bar.tooltip_text="Families: "+", ".join(sim.enemy.get("tags",[]))+"\nDamage multipliers: "+(", ".join(matchups) if not matchups.is_empty() else "All neutral")
- var red=StyleBoxFlat.new()
- red.bg_color=Color("bd7771")
- red.set_corner_radius_all(4)
- enemy_bar.add_theme_stylebox_override("fill",red)
- UI.label(panel,"Enemy: "+", ".join(sim.enemy.get("tags",[]))+" · Hover techniques/spells for effects").add_theme_font_size_override("font_size",14)
+ var family_label=UI.label(panel,"Enemy family: "+", ".join(sim.enemy.get("tags",[]))+" · Hover skills for effects")
+ UI.readable_label(family_label,18)
  log_label=UI.label(panel,"%s approaches!" % sim.enemy.name)
  log_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+ UI.readable_label(log_label,18)
  commands=UI.panel(self,Vector2(20,390),Vector2(350,300))
  main_menu()
  refresh()
@@ -89,9 +92,13 @@ func refresh(snapshot: Dictionary={}):
  if wolf_hp<=0 and actors.has("Wolf") and actors.Wolf is CompanionActor and not actors.Wolf.locked_pose:
   actors.Wolf.play_action("Defeat")
  var enemy_hp=int(snapshot.get("enemy_hp",sim.enemy_hp))
- hero_bar.value=hp
- enemy_bar.value=enemy_hp
- status.text="%s HP %s/%s · MP %s/%s\n%s HP %s · %s HP %s · Round %s" % [State.hero.profile.name,hp,sim.stats.max_hp,mp,sim.stats.max_mp,State.companion_name(),wolf_hp,sim.enemy.name,enemy_hp,sim.turns]
+ var pet=UI.companion_vitals(sim.h)
+ UI.set_meter(hero_hp_meter,State.hero.profile.name+" HP",hp,int(sim.stats.max_hp),true)
+ UI.set_meter(hero_mp_meter,"MP",mp,int(sim.stats.max_mp))
+ UI.set_meter(companion_hp_meter,pet.name+" HP",wolf_hp,int(pet.max_hp),true)
+ UI.set_meter(enemy_hp_meter,sim.enemy.name+" HP",enemy_hp,int(sim.enemy.hp))
+ companion_hp_meter.bar.modulate=Color(1,1,1,.72) if not pet.active else Color.WHITE
+ status.text="Round %s · %s" % [sim.turns,"Companion active" if pet.active else "Companion resting"]
  if sim.demo_rules:
   status.text+="\n"+str(snapshot.get("statuses",sim.status_summary()))+"\nAgility: hero %s · companion %s · enemy %s" % [sim.current_stat("agility"),sim.companion_speed(),int(sim.enemy.agility)]
 func clear_menu():

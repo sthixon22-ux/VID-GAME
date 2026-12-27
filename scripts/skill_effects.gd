@@ -8,6 +8,7 @@ static func conditional(sim,entry:Dictionary)->bool:
   "weakened":return sim.weakened>0 or sim.sunder_rounds>0
   "low_hp":return sim.enemy_hp<float(sim.enemy.hp)*.35
   "healthy":return sim.enemy_hp>float(sim.enemy.hp)*.7
+  "charging":return sim.charging or sim.was_charging
  return false
 static func cast(sim,action:String,entry:Dictionary,power:int):
  var magic=entry.get("damage_type","physical")!="physical" and entry.kind in ["spell","mythic"]
@@ -36,10 +37,14 @@ static func cast(sim,action:String,entry:Dictionary,power:int):
   var resist=.5 if sim.enemy.get("boss",false) else 1.0
   if entry.has("stun_chance") and sim.rng.randf()<float(entry.stun_chance)*resist:sim.enemy_stun=1;sim.emit("Hero","Goblin",0,"Stunned for one turn")
   if entry.has("root_chance") and sim.rng.randf()<float(entry.root_chance)*resist:sim.bound=1;sim.emit("Hero","Goblin",0,"Rooted for one turn")
+  if entry.has("mark_turns"):
+   sim.marked=int(entry.mark_turns)+1
+   sim.emit("Hero","Goblin",0,"Target marked")
   if entry.has("mp_drain"):
    var amount=mini(int(entry.mp_drain),int(sim.stats.max_mp)-int(sim.h.mp))
    sim.h.mp+=amount;sim.emit("Hero","Hero",0,"Siphon · MP +%s" % amount)
   if entry.has("life_steal"):sim.heal(int((before-sim.enemy_hp)*float(entry.life_steal)),action+" · leech")
+ if entry.get("guard_strike",false):sim.guarding=true
  after(sim,entry,action)
 static func after(sim,entry:Dictionary,action:String):
  if entry.get("smite_undead",0)>0 and sim.enemy.get("tags",[]).has("undead"):sim.hit_enemy("Hero",int(entry.smite_undead),action)
@@ -61,4 +66,5 @@ static func tooltip(value:String)->String:
  var e=AbilityBook.entry(value)
  if e.is_empty():return ""
  var requirements="\nRequired weapons: "+", ".join(e.weapon_types) if not e.get("weapon_types",[]).is_empty() else ""
+ if e.get("shield",false):requirements+="\nRequires an equipped shield."
  return "%s · %s MP\n%s%s" % [e.name,e.mp,e.description,requirements]

@@ -224,6 +224,17 @@ func play_action(action:String)->float:
    "claws","unarmed":clip="Punch_Jab"
    "wand":clip="Spell_Simple_Shoot"
    _:clip="Sword_Attack" if action=="Attack" else clip
+ # Shield arts must animate the shield arm, not swing the main-hand weapon.
+ if entry.get("shield",false) and player.has_animation("Shield_OneShot"):
+  clip="Shield_OneShot"
+ elif entry.has("visual") and weapon_action and weapon_family=="sword":
+  var style_clips={"cross":"Sword_Regular_Combo","break":"Sword_Regular_B","counter":"Sword_Regular_C","finish":"Sword_Regular_A","pierce":"Sword_Attack"}
+  var authored_clip=String(style_clips.get(entry.visual,clip))
+  if player.has_animation(authored_clip):clip=authored_clip
+ elif entry.has("visual") and weapon_family in ["unarmed","claws"]:
+  var style_clips={"cross":"Punch_Jab","counter":"Kick","wide":"Kick","impact":"Punch_Cross"}
+  var authored_clip=String(style_clips.get(entry.visual,clip))
+  if player.has_animation(authored_clip):clip=authored_clip
  var animation=player.get_animation(clip)
  var duration=1.25 if weapon_action and weapon_family=="bow" else clampf(animation.length,.7,1.8)
  action_duration=duration

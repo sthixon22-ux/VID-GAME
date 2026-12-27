@@ -5,6 +5,12 @@ var objective:Label
 var prompt:Label
 var notification:Label
 var map:TrailMap
+var companion_name:Label
+var control_hint:Label
+var gold_hint:Label
+var hp_meter:Dictionary={}
+var mp_meter:Dictionary={}
+var companion_meter:Dictionary={}
 var elapsed=0.0
 var last_notice=""
 func _ready():
@@ -13,15 +19,22 @@ func _ready():
  root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  root.mouse_filter=Control.MOUSE_FILTER_IGNORE
  add_child(root)
- var backing=ColorRect.new()
- backing.position=Vector2(20,636)
- backing.size=Vector2(970,66)
- backing.color=Color(0.025,0.04,0.055,0.76)
- backing.mouse_filter=Control.MOUSE_FILTER_IGNORE
- root.add_child(backing)
- status=make_label(root,Vector2(34,641),Vector2(950,26),18)
- objective=make_label(root,Vector2(34,670),Vector2(930,22),14)
- prompt=make_label(root,Vector2(240,595),Vector2(800,30),18)
+ # Two visually distinct panels: current quest above the party, and
+ # current vitals below. Meters remain readable over bright terrain.
+ UI.dark_panel(root,Vector2(20,594),Vector2(1010,112))
+ UI.dark_panel(root,Vector2(20,536),Vector2(1010,52))
+ status=make_label(root,Vector2(34,602),Vector2(490,28),20)
+ companion_name=make_label(root,Vector2(552,602),Vector2(292,28),20)
+ gold_hint=make_label(root,Vector2(855,602),Vector2(160,28),18)
+ gold_hint.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+ hp_meter=UI.vital_meter(root,244,29,Color("347a56"));hp_meter.bar.position=Vector2(34,634)
+ mp_meter=UI.vital_meter(root,244,29,Color("365e92"));mp_meter.bar.position=Vector2(292,634)
+ companion_meter=UI.vital_meter(root,300,29,Color("407a66"));companion_meter.bar.position=Vector2(552,634)
+ control_hint=make_label(root,Vector2(34,671),Vector2(980,30),18)
+ objective=make_label(root,Vector2(34,538),Vector2(980,48),18)
+ objective.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+ objective.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+ prompt=make_label(root,Vector2(20,499),Vector2(1010,32),18)
  prompt.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
  notification=make_label(root,Vector2(210,30),Vector2(860,56),20)
  notification.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -34,19 +47,26 @@ func make_label(root:Node,pos:Vector2,size_:Vector2,font_size:int)->Label:
  var label=Label.new()
  label.position=pos
  label.size=size_
- label.add_theme_font_size_override("font_size",font_size)
- label.add_theme_color_override("font_color",Color("f4e9d2"))
- label.add_theme_color_override("font_shadow_color",Color.BLACK)
- label.add_theme_constant_override("shadow_offset_x",1)
- label.add_theme_constant_override("shadow_offset_y",2)
+ UI.readable_label(label,font_size)
  label.mouse_filter=Control.MOUSE_FILTER_IGNORE
  label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
  root.add_child(label)
  return label
 func update_view(hero_pos:Vector3,goal:String,context:String,notice:String,delta:float):
  var stats=State.stats()
- status.text="%s · Lv %s     HP %s / %s     MP %s / %s     %s gold     [Esc] Menu · [Tab] Inventory" % [State.hero.profile.name,State.hero.level,State.hero.hp,stats.max_hp,State.hero.mp,stats.max_mp,State.hero.gold]
- objective.text=goal+"   ·   [J] Journal"+(" · [M] Mount / dismount" if MountTravel.outdoor(str(State.hero.journey.region)) and MountTravel.eligible(State.hero) else "")
+ var pet=UI.companion_vitals(State.hero)
+ status.text="%s · Lv %s" % [State.hero.profile.name,State.hero.level]
+ gold_hint.text="%s gold"%State.hero.gold
+ var pet_state=" · Resting" if not pet.active else (" · Down" if pet.hp<=0 else "")
+ companion_name.text=pet.name+(" · Bond Lv %s"%pet.level if not pet.loan else "")+pet_state
+ UI.set_meter(hp_meter,"HP",int(State.hero.hp),int(stats.max_hp),true)
+ UI.set_meter(mp_meter,"MP",int(State.hero.mp),int(stats.max_mp))
+ # Companions in Verdant Oath use HP and ability cooldowns, not a mana
+ # pool. Display true companion health; don't invent an MP resource.
+ UI.set_meter(companion_meter,"HP",int(pet.hp),int(pet.max_hp),true)
+ companion_meter.bar.modulate=Color(1,1,1,.72) if not pet.active else Color.WHITE
+ objective.text=goal
+ control_hint.text="[Esc] Menu   [Tab] Inventory   [J] Journal"+("   [M] Mount / dismount" if MountTravel.outdoor(str(State.hero.journey.region)) and MountTravel.eligible(State.hero) else "")
  prompt.text=context
  if notice!=last_notice:
   last_notice=notice

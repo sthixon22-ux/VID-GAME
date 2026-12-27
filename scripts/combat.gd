@@ -6,6 +6,7 @@ var stats: Dictionary
 var enemy: Dictionary
 var species="goblin"
 var charging=false
+var was_charging=false
 var phase_changed=false
 var chemistry: Array=JSON.parse_string(FileAccess.get_file_as_string("res://data/chemistry.json"))
 var companion_data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/companions.json"))
@@ -70,7 +71,7 @@ func legal(action: String) -> bool:
   if entry.has("weapon_node") and not AbilityBook.techniques(h).has(AbilityBook.id_for(action)): return false
   if not entry.get("weapon_types",[]).is_empty() and (not entry.weapon_types.has(family) or not AbilityBook.proficient(h,family)): return false
   if entry.get("weapon","")=="sword" and (family!="sword" or not AbilityBook.proficient(h,"sword")): return false
-  if entry.get("shield",false) and (h.equipment.Shield=="None" or not AbilityBook.proficient(h,"shield")): return false
+  if entry.get("shield",false) and (h.equipment.Shield=="None" or GameRules.TWO_HANDED.has(family) or not AbilityBook.proficient(h,"shield")): return false
   if entry.kind in ["spell","mythic","technique"] and not AbilityBook.available(h).has(AbilityBook.id_for(action)): return false
   return entry.effect!="potion" or h.potions>0
  if h.mp<cost(action): return false
@@ -225,7 +226,8 @@ func round_(action: String) -> Array:
  events=[]
  regeneration_cast=false
  if outcome!="" or not legal(action): return events
- guarding=action=="Defend"
+ was_charging=charging
+ guarding=action=="Defend" or (demo_rules and AbilityBook.entry(action).get("guard_strike",false))
  wolf_guard=false
  turns+=1
  var order=[{"id":"Hero","speed":current_stat("agility")},{"id":"Wolf","speed":companion_speed()},{"id":"Goblin","speed":int(enemy.get("agility",enemy.get("speed",1)))}]
@@ -312,7 +314,6 @@ func demo_hero_turn(action: String):
  var blessing=consume_blessing(id)
  var power=current_stat("attack")+int(entry.get("power",0))+blessing
  if h.equipment.Weapon=="None" and not AbilityBook.proficient(h,"unarmed"): power-=8
- if entry.kind in ["weapon","technique"] and h.weapon_skills.get(AbilityBook.weapon_type(h),[]).has("flow"): power+=4
  if entry.effect in ["magic","drain","pierce","execute"] and (entry.has("hits") or entry.has("life_steal") or entry.has("ward") or entry.has("conditional") or entry.has("sunder") or entry.has("burn")):
   SkillEffects.cast(self,action,entry,power)
   return
@@ -329,7 +330,9 @@ func demo_hero_turn(action: String):
    var max_pet=55 if h.companion.current=="intro_wolf" else int(companion_data[h.companion.current].hp)+int(record.get("level",1))*3+CompanionRules.pet_bonus(h,"max_hp")
    var amount=mini(35,maxi(0,max_pet-wolf_hp));wolf_hp+=amount
    emit("Hero","Wolf",-amount,action)
-  "special":SkillEffects.cast(self,action,entry,power)
+  "special":
+   if entry.has("cooldown"):cooldowns[id]=int(entry.cooldown)+1
+   SkillEffects.cast(self,action,entry,power)
   "buff":
    buffs[entry.stat]={"amount":int(entry.power),"rounds":int(entry.duration)+1}
    emit("Hero","Hero",0,action+" · "+str(entry.stat)+" increased")
@@ -378,7 +381,7 @@ func demo_hero_turn(action: String):
   "bash":
    var landed=hit_enemy("Hero",power,action)
    guarding=true
-   var chance=float(entry.chance)+(0.2 if h.weapon_skills.shield.has("impact") else 0.0)
+   var chance=float(entry.chance)
    if landed and rng.randf()<chance: enemy_stun=1
    emit("Hero","Goblin",0,"Stunned for one turn" if enemy_stun else "Stun resisted")
   _:

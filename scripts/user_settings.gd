@@ -11,6 +11,18 @@ var reduced_camera_motion=false
 var camera_sensitivity=1.0
 func _ready():
  reload()
+ # Local-only diagnostics survive a native engine exit. No telemetry or
+ # machine identifiers beyond the graphics adapter and engine configuration.
+ TravelRules.breadcrumb("startup","graphics "+JSON.stringify({
+  "os":OS.get_name(),"architecture":Engine.get_architecture_name(),
+  "engine":Engine.get_version_info().string,
+  "method":RenderingServer.get_current_rendering_method(),
+  "driver":RenderingServer.get_current_rendering_driver_name(),
+  "adapter":RenderingServer.get_video_adapter_name(),
+  "vendor":RenderingServer.get_video_adapter_vendor(),
+  "api":RenderingServer.get_video_adapter_api_version(),
+  "msaa_3d":ProjectSettings.get_setting_with_override("rendering/anti_aliasing/quality/msaa_3d")
+ }))
 func reload():
  config=ConfigFile.new()
  config.load(PATH)

@@ -28,19 +28,29 @@ func clear():
   c.queue_free()
 func main_menu():
  clear()
+ if State.tour_active:
+  UI.label(menu,"DEVELOPER WORLD TOUR · disposable adventure")
+  UI.button(menu,"Tour destinations",func():get_tree().change_scene_to_file("res://scenes/developer_tour.tscn"))
+  UI.button(menu,"Resume tour",func():get_tree().change_scene_to_file(State.travel_scene()))
+  UI.button(menu,"Exit tour · restore normal adventure",func():State.end_tour();main_menu())
+  return
  if not FileAccess.file_exists(State.SAVE): State.new_adventure()
  var title=UI.label(menu,"VERDANT OATH")
  title.add_theme_font_size_override("font_size",36)
- UI.label(menu,"The Bell Beneath the Woods\nTwelve-chapter campaign · two endings\n")
+ UI.label(menu,"The Bell Beneath the Woods\nTwelve-chapter campaign · two endings\nHUD, Weapon Arts & World Tour update\n")
  UI.button(menu,"Continue adventure",func(): get_tree().change_scene_to_file(State.travel_scene())).disabled=State.save_blocked
  if not State.save_notice.is_empty(): UI.label(menu,State.save_notice)
  UI.button(menu,"Settings",options.open)
  UI.button(menu,"New adventure",confirm_new)
+ if State.tour_available():
+  UI.button(menu,"Developer World Tour · no save changes",func():
+   if State.begin_tour():get_tree().change_scene_to_file("res://scenes/developer_tour.tscn"))
  UI.button(menu,"Music / sound: %s" % ("Off" if Sound.muted else "On"),func():
   Sound.toggle()
   main_menu())
  UI.label(menu,"\nWASD move · Arrow keys / Right mouse orbit · E interact\nShift sprint · Escape menu\n\nAn original turn-based fantasy adventure.")
 func confirm_new():
+ if State.tour_active:return
  clear()
  UI.label(menu,"Begin a new adventure?\nYour current save will be copied to hero.backup.json.")
  UI.button(menu,"Start new adventure",func():

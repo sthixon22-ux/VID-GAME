@@ -1195,5 +1195,1257 @@
     "slayer_multiplier": 1.8,
     "damage_type": "holy",
     "description": "Holy mace strike, attack +20 power; ignores half defense and deals 1.8x against undead. Requires a mace."
+  },
+  "sword_focus_art": {
+    "name": "Crosscut",
+    "kind": "weapon",
+    "mp": 4,
+    "effect": "special",
+    "power": 7,
+    "weapon_node": {
+      "family": "sword",
+      "id": "focus"
+    },
+    "visual": "cross",
+    "hits": 2,
+    "hit_scale": 0.63,
+    "weapon_types": [
+      "sword"
+    ],
+    "description": "Physical hit: attack +7 power. 2 strikes at 63% power each; defense applies per strike."
+  },
+  "sword_reserve_art": {
+    "name": "Armor Notch",
+    "kind": "weapon",
+    "mp": 5,
+    "effect": "special",
+    "power": 9,
+    "weapon_node": {
+      "family": "sword",
+      "id": "reserve"
+    },
+    "visual": "break",
+    "sunder": 7,
+    "duration": 3,
+    "weapon_types": [
+      "sword"
+    ],
+    "description": "Physical hit: attack +9 power. Armor break: enemy defense -7 for 3 rounds."
+  },
+  "sword_reflex_art": {
+    "name": "Guardbreaker",
+    "kind": "weapon",
+    "mp": 7,
+    "effect": "special",
+    "power": 13,
+    "weapon_node": {
+      "family": "sword",
+      "id": "reflex"
+    },
+    "visual": "counter",
+    "ignore_defense": 0.5,
+    "conditional": "weakened",
+    "conditional_bonus": 12,
+    "weapon_types": [
+      "sword"
+    ],
+    "description": "Physical hit: attack +13 power. Ignores 50% defense. +12 power against weakened/armor-broken foes."
+  },
+  "sword_legend_art": {
+    "name": "Oathblade Finish",
+    "kind": "weapon",
+    "mp": 12,
+    "effect": "special",
+    "power": 28,
+    "weapon_node": {
+      "family": "sword",
+      "id": "legend"
+    },
+    "visual": "finish",
+    "conditional": "low_hp",
+    "conditional_bonus": 26,
+    "cooldown": 2,
+    "weapon_types": [
+      "sword"
+    ],
+    "description": "Physical hit: attack +28 power. +26 power when foe HP <35%. 2 round cooldown."
+  },
+  "shield_impact_art": {
+    "name": "Shield Check",
+    "kind": "weapon",
+    "mp": 3,
+    "effect": "special",
+    "power": 5,
+    "weapon_node": {
+      "family": "shield",
+      "id": "impact"
+    },
+    "visual": "guard",
+    "guard_strike": true,
+    "stun_chance": 0.35,
+    "shield": true,
+    "description": "Physical hit: attack +5 power. 35% chance to stun (bosses resist half). Raises guard immediately, even if the blow misses."
+  },
+  "shield_focus_art": {
+    "name": "Rim Strike",
+    "kind": "weapon",
+    "mp": 4,
+    "effect": "special",
+    "power": 8,
+    "weapon_node": {
+      "family": "shield",
+      "id": "focus"
+    },
+    "visual": "break",
+    "sunder": 5,
+    "duration": 2,
+    "shield": true,
+    "description": "Physical hit: attack +8 power. Armor break: enemy defense -5 for 2 rounds."
+  },
+  "shield_reserve_art": {
+    "name": "Shield Rush",
+    "kind": "weapon",
+    "mp": 5,
+    "effect": "special",
+    "power": 12,
+    "weapon_node": {
+      "family": "shield",
+      "id": "reserve"
+    },
+    "visual": "counter",
+    "guard_strike": true,
+    "conditional": "charging",
+    "conditional_bonus": 14,
+    "shield": true,
+    "description": "Physical hit: attack +12 power. +14 power against a telegraphed charged attack. Raises guard immediately, even if the blow misses."
+  },
+  "shield_reflex_art": {
+    "name": "Iron Rebound",
+    "kind": "weapon",
+    "mp": 6,
+    "effect": "special",
+    "power": 9,
+    "weapon_node": {
+      "family": "shield",
+      "id": "reflex"
+    },
+    "visual": "cross",
+    "guard_strike": true,
+    "hits": 2,
+    "hit_scale": 0.62,
+    "shield": true,
+    "description": "Physical hit: attack +9 power. 2 strikes at 62% power each; defense applies per strike. Raises guard immediately, even if the blow misses."
+  },
+  "shield_legend_art": {
+    "name": "Bastion Slam",
+    "kind": "weapon",
+    "mp": 11,
+    "effect": "special",
+    "power": 22,
+    "weapon_node": {
+      "family": "shield",
+      "id": "legend"
+    },
+    "visual": "impact",
+    "guard_strike": true,
+    "ward": 10,
+    "duration": 2,
+    "cooldown": 2,
+    "shield": true,
+    "description": "Physical hit: attack +22 power. Raises guard immediately, even if the blow misses. Defense +10 for 2 rounds. 2 round cooldown."
+  },
+  "axe_flow_art": {
+    "name": "Timber Hook",
+    "kind": "weapon",
+    "mp": 3,
+    "effect": "special",
+    "power": 6,
+    "weapon_node": {
+      "family": "axe",
+      "id": "flow"
+    },
+    "visual": "break",
+    "sunder": 5,
+    "duration": 2,
+    "weapon_types": [
+      "axe"
+    ],
+    "description": "Physical hit: attack +6 power. Armor break: enemy defense -5 for 2 rounds."
+  },
+  "axe_focus_art": {
+    "name": "Splinter Cut",
+    "kind": "weapon",
+    "mp": 4,
+    "effect": "special",
+    "power": 8,
+    "weapon_node": {
+      "family": "axe",
+      "id": "focus"
+    },
+    "visual": "bleed",
+    "wound": 5,
+    "duration": 3,
+    "weapon_types": [
+      "axe"
+    ],
+    "description": "Physical hit: attack +8 power. Bleed: 5 damage for 3 rounds."
+  },
+  "axe_reserve_art": {
+    "name": "Hatchet Sweep",
+    "kind": "weapon",
+    "mp": 5,
+    "effect": "special",
+    "power": 10,
+    "weapon_node": {
+      "family": "axe",
+      "id": "reserve"
+    },
+    "visual": "cross",
+    "hits": 2,
+    "hit_scale": 0.65,
+    "weapon_types": [
+      "axe"
+    ],
+    "description": "Physical hit: attack +10 power. 2 strikes at 65% power each; defense applies per strike."
+  },
+  "axe_reflex_art": {
+    "name": "Felling Stroke",
+    "kind": "weapon",
+    "mp": 7,
+    "effect": "special",
+    "power": 15,
+    "weapon_node": {
+      "family": "axe",
+      "id": "reflex"
+    },
+    "visual": "counter",
+    "conditional": "weakened",
+    "conditional_bonus": 18,
+    "weapon_types": [
+      "axe"
+    ],
+    "description": "Physical hit: attack +15 power. +18 power against weakened/armor-broken foes."
+  },
+  "axe_legend_art": {
+    "name": "Oakbreaker",
+    "kind": "weapon",
+    "mp": 12,
+    "effect": "special",
+    "power": 30,
+    "weapon_node": {
+      "family": "axe",
+      "id": "legend"
+    },
+    "visual": "impact",
+    "ignore_defense": 0.65,
+    "cooldown": 2,
+    "weapon_types": [
+      "axe"
+    ],
+    "description": "Physical hit: attack +30 power. Ignores 65% defense. 2 round cooldown."
+  },
+  "greatsword_flow_art": {
+    "name": "Wide Cleave",
+    "kind": "weapon",
+    "mp": 3,
+    "effect": "special",
+    "power": 7,
+    "weapon_node": {
+      "family": "greatsword",
+      "id": "flow"
+    },
+    "visual": "wide",
+    "hits": 2,
+    "hit_scale": 0.6,
+    "weapon_types": [
+      "greatsword"
+    ],
+    "description": "Physical hit: attack +7 power. 2 strikes at 60% power each; defense applies per strike."
+  },
+  "greatsword_focus_art": {
+    "name": "Half-Sword Thrust",
+    "kind": "weapon",
+    "mp": 4,
+    "effect": "special",
+    "power": 10,
+    "weapon_node": {
+      "family": "greatsword",
+      "id": "focus"
+    },
+    "visual": "pierce",
+    "ignore_defense": 0.45,
+    "weapon_types": [
+      "greatsword"
+    ],
+    "description": "Physical hit: attack +10 power. Ignores 45% defense."
+  },
+  "greatsword_reserve_art": {
+    "name": "Hilt Counter",
+    "kind": "weapon",
+    "mp": 5,
+    "effect": "special",
+    "power": 8,
+    "weapon_node": {
+      "family": "greatsword",
+      "id": "reserve"
+    },
+    "visual": "counter",
+    "guard_strike": true,
+    "conditional": "charging",
+    "conditional_bonus": 15,
+    "weapon_types": [
+      "greatsword"
+    ],
+    "description": "Physical hit: attack +8 power. +15 power against a telegraphed charged attack. Raises guard immediately, even if the blow misses."
+  },
+  "greatsword_reflex_art": {
+    "name": "Falling Execution",
+    "kind": "weapon",
+    "mp": 8,
+    "effect": "special",
+    "power": 18,
+    "weapon_node": {
+      "family": "greatsword",
+      "id": "reflex"
+    },
+    "visual": "finish",
+    "conditional": "low_hp",
+    "conditional_bonus": 22,
+    "weapon_types": [
+      "greatsword"
+    ],
+    "description": "Physical hit: attack +18 power. +22 power when foe HP <35%."
+  },
+  "greatsword_legend_art": {
+    "name": "Titanfall Edge",
+    "kind": "weapon",
+    "mp": 12,
+    "effect": "special",
+    "power": 30,
+    "weapon_node": {
+      "family": "greatsword",
+      "id": "legend"
+    },
+    "visual": "impact",
+    "sunder": 10,
+    "duration": 3,
+    "cooldown": 2,
+    "weapon_types": [
+      "greatsword"
+    ],
+    "description": "Physical hit: attack +30 power. Armor break: enemy defense -10 for 3 rounds. 2 round cooldown."
+  },
+  "hammer_flow_art": {
+    "name": "Bell Ringer",
+    "kind": "weapon",
+    "mp": 3,
+    "effect": "special",
+    "power": 6,
+    "weapon_node": {
+      "family": "hammer",
+      "id": "flow"
+    },
+    "visual": "impact",
+    "stun_chance": 0.35,
+    "weapon_types": [
+      "hammer"
+    ],
+    "description": "Physical hit: attack +6 power. 35% chance to stun (bosses resist half)."
+  },
+  "hammer_focus_art": {
+    "name": "Crushing Peen",
+    "kind": "weapon",
+    "mp": 4,
+    "effect": "special",
+    "power": 10,
+    "weapon_node": {
+      "family": "hammer",
+      "id": "focus"
+    },
+    "visual": "break",
+    "sunder": 7,
+    "duration": 2,
+    "weapon_types": [
+      "hammer"
+    ],
+    "description": "Physical hit: attack +10 power. Armor break: enemy defense -7 for 2 rounds."
+  },
+  "hammer_reserve_art": {
+    "name": "Rising Maul",
+    "kind": "weapon",
+    "mp": 5,
+    "effect": "special",
+    "power": 12,
+    "weapon_node": {
+      "family": "hammer",
+      "id": "reserve"
+    },
+    "visual": "wide",
+    "slayer": "flying",
+    "slayer_multiplier": 1.5,
+    "weapon_types": [
+      "hammer"
+    ],
+    "description": "Physical hit: attack +12 power. Deals 1.5× against flying enemies."
+  },
+  "hammer_reflex_art": {
+    "name": "Ironbreaker",
+    "kind": "weapon",
+    "mp": 7,
+    "effect": "special",
+    "power": 14,
+    "weapon_node": {
+      "family": "hammer",
+      "id": "reflex"
+    },
+    "visual": "pierce",
+    "ignore_defense": 0.65,
+    "weapon_types": [
+      "hammer"
+    ],
+    "description": "Physical hit: attack +14 power. Ignores 65% defense."
+  },
+  "hammer_legend_art": {
+    "name": "Faultline",
+    "kind": "weapon",
+    "mp": 12,
+    "effect": "special",
+    "power": 28,
+    "weapon_node": {
+      "family": "hammer",
+      "id": "legend"
+    },
+    "visual": "impact",
+    "wound": 8,
+    "duration": 3,
+    "stun_chance": 0.45,
+    "cooldown": 2,
+    "weapon_types": [
+      "hammer"
+    ],
+    "description": "Physical hit: attack +28 power. Bleed: 8 damage for 3 rounds. 45% chance to stun (bosses resist half). 2 round cooldown."
+  },
+  "spear_flow_art": {
+    "name": "Twin Jabs",
+    "kind": "weapon",
+    "mp": 3,
+    "effect": "special",
+    "power": 7,
+    "weapon_node": {
+      "family": "spear",
+      "id": "flow"
+    },
+    "visual": "pierce",
+    "hits": 2,
+    "hit_scale": 0.66,
+    "weapon_types": [
+      "spear"
+    ],
+    "description": "Physical hit: attack +7 power. 2 strikes at 66% power each; defense applies per strike."
+  },
+  "spear_focus_art": {
+    "name": "Pinning Thrust",
+    "kind": "weapon",
+    "mp": 4,
+    "effect": "special",
+    "power": 9,
+    "weapon_node": {
+      "family": "spear",
+      "id": "focus"
+    },
+    "visual": "pin",
+    "root_chance": 0.55,
+    "weapon_types": [
+      "spear"
+    ],
+    "description": "Physical hit: attack +9 power. 55% chance to bind for one turn (bosses resist half)."
+  },
+  "spear_reserve_art": {
+    "name": "Set Spear",
+    "kind": "weapon",
+    "mp": 5,
+    "effect": "special",
+    "power": 10,
+    "weapon_node": {
+      "family": "spear",
+      "id": "reserve"
+    },
+    "visual": "counter",
+    "guard_strike": true,
+    "conditional": "charging",
+    "conditional_bonus": 17,
+    "weapon_types": [
+      "spear"
+    ],
+    "description": "Physical hit: attack +10 power. +17 power against a telegraphed charged attack. Raises guard immediately, even if the blow misses."
+  },
+  "spear_reflex_art": {
+    "name": "Needlepoint",
+    "kind": "weapon",
+    "mp": 7,
+    "effect": "special",
+    "power": 15,
+    "weapon_node": {
+      "family": "spear",
+      "id": "reflex"
+    },
+    "visual": "pierce",
+    "ignore_defense": 0.6,
+    "weapon_types": [
+      "spear"
+    ],
+    "description": "Physical hit: attack +15 power. Ignores 60% defense."
+  },
+  "spear_legend_art": {
+    "name": "Skyward Lance",
+    "kind": "weapon",
+    "mp": 12,
+    "effect": "special",
+    "power": 27,
+    "weapon_node": {
+      "family": "spear",
+      "id": "legend"
+    },
+    "visual": "finish",
+    "slayer": "flying",
+    "slayer_multiplier": 1.75,
+    "cooldown": 2,
+    "weapon_types": [
+      "spear"
+    ],
+    "description": "Physical hit: attack +27 power. Deals 1.75× against flying enemies. 2 round cooldown."
+  },
+  "bow_flow_art": {
+    "name": "Tracing Shot",
+    "kind": "weapon",
+    "mp": 3,
+    "effect": "special",
+    "power": 6,
+    "weapon_node": {
+      "family": "bow",
+      "id": "flow"
+    },
+    "visual": "mark",
+    "mark_turns": 3,
+    "sure_hit": true,
+    "weapon_types": [
+      "bow"
+    ],
+    "description": "Physical hit: attack +6 power. Cannot be dodged. Marks foe for 3 rounds; hits deal +6 damage."
+  },
+  "bow_focus_art": {
+    "name": "Barbed Arrow",
+    "kind": "weapon",
+    "mp": 4,
+    "effect": "special",
+    "power": 8,
+    "weapon_node": {
+      "family": "bow",
+      "id": "focus"
+    },
+    "visual": "bleed",
+    "wound": 5,
+    "duration": 3,
+    "weapon_types": [
+      "bow"
+    ],
+    "description": "Physical hit: attack +8 power. Bleed: 5 damage for 3 rounds."
+  },
+  "bow_reserve_art": {
+    "name": "Pinning Arrow",
+    "kind": "weapon",
+    "mp": 5,
+    "effect": "special",
+    "power": 10,
+    "weapon_node": {
+      "family": "bow",
+      "id": "reserve"
+    },
+    "visual": "pin",
+    "root_chance": 0.55,
+    "weapon_types": [
+      "bow"
+    ],
+    "description": "Physical hit: attack +10 power. 55% chance to bind for one turn (bosses resist half)."
+  },
+  "bow_reflex_art": {
+    "name": "Ambush Shot",
+    "kind": "weapon",
+    "mp": 7,
+    "effect": "special",
+    "power": 14,
+    "weapon_node": {
+      "family": "bow",
+      "id": "reflex"
+    },
+    "visual": "counter",
+    "conditional": "afflicted",
+    "conditional_bonus": 18,
+    "weapon_types": [
+      "bow"
+    ],
+    "description": "Physical hit: attack +14 power. +18 power against marked, poisoned, bleeding or burning foes."
+  },
+  "bow_legend_art": {
+    "name": "Heartseeker",
+    "kind": "weapon",
+    "mp": 12,
+    "effect": "special",
+    "power": 26,
+    "weapon_node": {
+      "family": "bow",
+      "id": "legend"
+    },
+    "visual": "finish",
+    "ignore_defense": 0.65,
+    "sure_hit": true,
+    "cooldown": 2,
+    "weapon_types": [
+      "bow"
+    ],
+    "description": "Physical hit: attack +26 power. Ignores 65% defense. Cannot be dodged. 2 round cooldown."
+  },
+  "dagger_flow_art": {
+    "name": "Nerve Prick",
+    "kind": "weapon",
+    "mp": 3,
+    "effect": "special",
+    "power": 6,
+    "weapon_node": {
+      "family": "dagger",
+      "id": "flow"
+    },
+    "visual": "pierce",
+    "stun_chance": 0.32,
+    "weapon_types": [
+      "dagger"
+    ],
+    "description": "Physical hit: attack +6 power. 32% chance to stun (bosses resist half)."
+  },
+  "dagger_focus_art": {
+    "name": "Serrated Cut",
+    "kind": "weapon",
+    "mp": 4,
+    "effect": "special",
+    "power": 7,
+    "weapon_node": {
+      "family": "dagger",
+      "id": "focus"
+    },
+    "visual": "bleed",
+    "wound": 5,
+    "duration": 3,
+    "weapon_types": [
+      "dagger"
+    ],
+    "description": "Physical hit: attack +7 power. Bleed: 5 damage for 3 rounds."
+  },
+  "dagger_reserve_art": {
+    "name": "Feint and Slice",
+    "kind": "weapon",
+    "mp": 5,
+    "effect": "special",
+    "power": 10,
+    "weapon_node": {
+      "family": "dagger",
+      "id": "reserve"
+    },
+    "visual": "cross",
+    "evasion": 5,
+    "duration": 2,
+    "sure_hit": true,
+    "weapon_types": [
+      "dagger"
+    ],
+    "description": "Physical hit: attack +10 power. Cannot be dodged. Dexterity +5 for 2 rounds."
+  },
+  "dagger_reflex_art": {
+    "name": "Gutterstrike",
+    "kind": "weapon",
+    "mp": 7,
+    "effect": "special",
+    "power": 14,
+    "weapon_node": {
+      "family": "dagger",
+      "id": "reflex"
+    },
+    "visual": "counter",
+    "conditional": "afflicted",
+    "conditional_bonus": 20,
+    "weapon_types": [
+      "dagger"
+    ],
+    "description": "Physical hit: attack +14 power. +20 power against marked, poisoned, bleeding or burning foes."
+  },
+  "dagger_legend_art": {
+    "name": "Last Whisper",
+    "kind": "weapon",
+    "mp": 12,
+    "effect": "special",
+    "power": 28,
+    "weapon_node": {
+      "family": "dagger",
+      "id": "legend"
+    },
+    "visual": "finish",
+    "conditional": "low_hp",
+    "conditional_bonus": 25,
+    "ignore_defense": 0.25,
+    "cooldown": 2,
+    "weapon_types": [
+      "dagger"
+    ],
+    "description": "Physical hit: attack +28 power. Ignores 25% defense. +25 power when foe HP <35%. 2 round cooldown."
+  },
+  "staff_flow_art": {
+    "name": "Staff Sweep",
+    "kind": "weapon",
+    "mp": 3,
+    "effect": "special",
+    "power": 7,
+    "weapon_node": {
+      "family": "staff",
+      "id": "flow"
+    },
+    "visual": "wide",
+    "root_chance": 0.4,
+    "weapon_types": [
+      "staff"
+    ],
+    "description": "Physical hit: attack +7 power. 40% chance to bind for one turn (bosses resist half)."
+  },
+  "staff_focus_art": {
+    "name": "Siphoning Tap",
+    "kind": "weapon",
+    "mp": 4,
+    "effect": "special",
+    "power": 7,
+    "weapon_node": {
+      "family": "staff",
+      "id": "focus"
+    },
+    "visual": "drain",
+    "mp_drain": 3,
+    "weapon_types": [
+      "staff"
+    ],
+    "description": "Physical hit: attack +7 power. Restores 3 MP on hit."
+  },
+  "staff_reserve_art": {
+    "name": "Rib Jab",
+    "kind": "weapon",
+    "mp": 5,
+    "effect": "special",
+    "power": 10,
+    "weapon_node": {
+      "family": "staff",
+      "id": "reserve"
+    },
+    "visual": "pierce",
+    "ignore_defense": 0.5,
+    "weapon_types": [
+      "staff"
+    ],
+    "description": "Physical hit: attack +10 power. Ignores 50% defense."
+  },
+  "staff_reflex_art": {
+    "name": "Warden Staff",
+    "kind": "weapon",
+    "mp": 7,
+    "effect": "special",
+    "power": 12,
+    "weapon_node": {
+      "family": "staff",
+      "id": "reflex"
+    },
+    "visual": "guard",
+    "guard_strike": true,
+    "ward": 6,
+    "duration": 2,
+    "weapon_types": [
+      "staff"
+    ],
+    "description": "Physical hit: attack +12 power. Raises guard immediately, even if the blow misses. Defense +6 for 2 rounds."
+  },
+  "staff_legend_art": {
+    "name": "Leyline Strike",
+    "kind": "weapon",
+    "mp": 12,
+    "effect": "special",
+    "power": 26,
+    "weapon_node": {
+      "family": "staff",
+      "id": "legend"
+    },
+    "visual": "impact",
+    "damage_type": "arcane",
+    "mp_drain": 5,
+    "sunder": 8,
+    "duration": 2,
+    "cooldown": 2,
+    "weapon_types": [
+      "staff"
+    ],
+    "description": "Arcane hit: attack +26 power. Armor break: enemy defense -8 for 2 rounds. Restores 5 MP on hit. 2 round cooldown."
+  },
+  "wand_flow_art": {
+    "name": "Ember Spark",
+    "kind": "weapon",
+    "mp": 3,
+    "effect": "special",
+    "power": 7,
+    "weapon_node": {
+      "family": "wand",
+      "id": "flow"
+    },
+    "visual": "bleed",
+    "damage_type": "fire",
+    "burn": 4,
+    "duration": 2,
+    "weapon_types": [
+      "wand"
+    ],
+    "description": "Fire hit: attack +7 power. Burn: 4 damage for 2 rounds."
+  },
+  "wand_focus_art": {
+    "name": "Frost Pin",
+    "kind": "weapon",
+    "mp": 4,
+    "effect": "special",
+    "power": 8,
+    "weapon_node": {
+      "family": "wand",
+      "id": "focus"
+    },
+    "visual": "pin",
+    "damage_type": "ice",
+    "root_chance": 0.5,
+    "weapon_types": [
+      "wand"
+    ],
+    "description": "Ice hit: attack +8 power. 50% chance to bind for one turn (bosses resist half)."
+  },
+  "wand_reserve_art": {
+    "name": "Arcane Needle",
+    "kind": "weapon",
+    "mp": 5,
+    "effect": "special",
+    "power": 10,
+    "weapon_node": {
+      "family": "wand",
+      "id": "reserve"
+    },
+    "visual": "pierce",
+    "damage_type": "arcane",
+    "ignore_defense": 0.55,
+    "weapon_types": [
+      "wand"
+    ],
+    "description": "Arcane hit: attack +10 power. Ignores 55% defense."
+  },
+  "wand_reflex_art": {
+    "name": "Echo Bolt",
+    "kind": "weapon",
+    "mp": 7,
+    "effect": "special",
+    "power": 13,
+    "weapon_node": {
+      "family": "wand",
+      "id": "reflex"
+    },
+    "visual": "cross",
+    "damage_type": "sonic",
+    "hits": 2,
+    "hit_scale": 0.65,
+    "weapon_types": [
+      "wand"
+    ],
+    "description": "Sonic hit: attack +13 power. 2 strikes at 65% power each; defense applies per strike."
+  },
+  "wand_legend_art": {
+    "name": "Prismatic Flare",
+    "kind": "weapon",
+    "mp": 12,
+    "effect": "special",
+    "power": 26,
+    "weapon_node": {
+      "family": "wand",
+      "id": "legend"
+    },
+    "visual": "finish",
+    "damage_type": "lightning",
+    "stun_chance": 0.55,
+    "cooldown": 2,
+    "weapon_types": [
+      "wand"
+    ],
+    "description": "Lightning hit: attack +26 power. 55% chance to stun (bosses resist half). 2 round cooldown."
+  },
+  "scythe_flow_art": {
+    "name": "Reaper Hook",
+    "kind": "weapon",
+    "mp": 3,
+    "effect": "special",
+    "power": 7,
+    "weapon_node": {
+      "family": "scythe",
+      "id": "flow"
+    },
+    "visual": "bleed",
+    "wound": 4,
+    "duration": 3,
+    "weapon_types": [
+      "scythe"
+    ],
+    "description": "Physical hit: attack +7 power. Bleed: 4 damage for 3 rounds."
+  },
+  "scythe_focus_art": {
+    "name": "Harvest Arc",
+    "kind": "weapon",
+    "mp": 4,
+    "effect": "special",
+    "power": 9,
+    "weapon_node": {
+      "family": "scythe",
+      "id": "focus"
+    },
+    "visual": "drain",
+    "life_steal": 0.25,
+    "weapon_types": [
+      "scythe"
+    ],
+    "description": "Physical hit: attack +9 power. Heals 25% of damage dealt."
+  },
+  "scythe_reserve_art": {
+    "name": "Hamstring Sweep",
+    "kind": "weapon",
+    "mp": 5,
+    "effect": "special",
+    "power": 10,
+    "weapon_node": {
+      "family": "scythe",
+      "id": "reserve"
+    },
+    "visual": "pin",
+    "root_chance": 0.55,
+    "weapon_types": [
+      "scythe"
+    ],
+    "description": "Physical hit: attack +10 power. 55% chance to bind for one turn (bosses resist half)."
+  },
+  "scythe_reflex_art": {
+    "name": "Dusk Reap",
+    "kind": "weapon",
+    "mp": 7,
+    "effect": "special",
+    "power": 14,
+    "weapon_node": {
+      "family": "scythe",
+      "id": "reflex"
+    },
+    "visual": "counter",
+    "conditional": "afflicted",
+    "conditional_bonus": 17,
+    "weapon_types": [
+      "scythe"
+    ],
+    "description": "Physical hit: attack +14 power. +17 power against marked, poisoned, bleeding or burning foes."
+  },
+  "scythe_legend_art": {
+    "name": "Final Harvest",
+    "kind": "weapon",
+    "mp": 12,
+    "effect": "special",
+    "power": 27,
+    "weapon_node": {
+      "family": "scythe",
+      "id": "legend"
+    },
+    "visual": "finish",
+    "conditional": "low_hp",
+    "conditional_bonus": 20,
+    "life_steal": 0.35,
+    "cooldown": 2,
+    "weapon_types": [
+      "scythe"
+    ],
+    "description": "Physical hit: attack +27 power. +20 power when foe HP <35%. Heals 35% of damage dealt. 2 round cooldown."
+  },
+  "claws_flow_art": {
+    "name": "Raking Cut",
+    "kind": "weapon",
+    "mp": 3,
+    "effect": "special",
+    "power": 6,
+    "weapon_node": {
+      "family": "claws",
+      "id": "flow"
+    },
+    "visual": "bleed",
+    "wound": 4,
+    "duration": 3,
+    "weapon_types": [
+      "claws"
+    ],
+    "description": "Physical hit: attack +6 power. Bleed: 4 damage for 3 rounds."
+  },
+  "claws_focus_art": {
+    "name": "Pounce Scratch",
+    "kind": "weapon",
+    "mp": 4,
+    "effect": "special",
+    "power": 8,
+    "weapon_node": {
+      "family": "claws",
+      "id": "focus"
+    },
+    "visual": "cross",
+    "hits": 2,
+    "hit_scale": 0.65,
+    "weapon_types": [
+      "claws"
+    ],
+    "description": "Physical hit: attack +8 power. 2 strikes at 65% power each; defense applies per strike."
+  },
+  "claws_reserve_art": {
+    "name": "Predator Feint",
+    "kind": "weapon",
+    "mp": 5,
+    "effect": "special",
+    "power": 9,
+    "weapon_node": {
+      "family": "claws",
+      "id": "reserve"
+    },
+    "visual": "guard",
+    "evasion": 6,
+    "duration": 2,
+    "weapon_types": [
+      "claws"
+    ],
+    "description": "Physical hit: attack +9 power. Dexterity +6 for 2 rounds."
+  },
+  "claws_reflex_art": {
+    "name": "Open Vein",
+    "kind": "weapon",
+    "mp": 7,
+    "effect": "special",
+    "power": 13,
+    "weapon_node": {
+      "family": "claws",
+      "id": "reflex"
+    },
+    "visual": "counter",
+    "conditional": "afflicted",
+    "conditional_bonus": 19,
+    "weapon_types": [
+      "claws"
+    ],
+    "description": "Physical hit: attack +13 power. +19 power against marked, poisoned, bleeding or burning foes."
+  },
+  "claws_legend_art": {
+    "name": "Feral Rend",
+    "kind": "weapon",
+    "mp": 12,
+    "effect": "special",
+    "power": 26,
+    "weapon_node": {
+      "family": "claws",
+      "id": "legend"
+    },
+    "visual": "finish",
+    "hits": 3,
+    "hit_scale": 0.53,
+    "ignore_defense": 0.35,
+    "cooldown": 2,
+    "weapon_types": [
+      "claws"
+    ],
+    "description": "Physical hit: attack +26 power. 3 strikes at 53% power each; defense applies per strike. Ignores 35% defense. 2 round cooldown."
+  },
+  "unarmed_flow_art": {
+    "name": "Jab Cross",
+    "kind": "weapon",
+    "mp": 3,
+    "effect": "special",
+    "power": 6,
+    "weapon_node": {
+      "family": "unarmed",
+      "id": "flow"
+    },
+    "visual": "cross",
+    "hits": 2,
+    "hit_scale": 0.62,
+    "weapon_types": [
+      "unarmed"
+    ],
+    "description": "Physical hit: attack +6 power. 2 strikes at 62% power each; defense applies per strike."
+  },
+  "unarmed_focus_art": {
+    "name": "Body Blow",
+    "kind": "weapon",
+    "mp": 4,
+    "effect": "special",
+    "power": 9,
+    "weapon_node": {
+      "family": "unarmed",
+      "id": "focus"
+    },
+    "visual": "pierce",
+    "ignore_defense": 0.45,
+    "weapon_types": [
+      "unarmed"
+    ],
+    "description": "Physical hit: attack +9 power. Ignores 45% defense."
+  },
+  "unarmed_reserve_art": {
+    "name": "Parry Kick",
+    "kind": "weapon",
+    "mp": 5,
+    "effect": "special",
+    "power": 10,
+    "weapon_node": {
+      "family": "unarmed",
+      "id": "reserve"
+    },
+    "visual": "counter",
+    "guard_strike": true,
+    "conditional": "charging",
+    "conditional_bonus": 12,
+    "weapon_types": [
+      "unarmed"
+    ],
+    "description": "Physical hit: attack +10 power. +12 power against a telegraphed charged attack. Raises guard immediately, even if the blow misses."
+  },
+  "unarmed_reflex_art": {
+    "name": "Spinning Heel",
+    "kind": "weapon",
+    "mp": 7,
+    "effect": "special",
+    "power": 13,
+    "weapon_node": {
+      "family": "unarmed",
+      "id": "reflex"
+    },
+    "visual": "wide",
+    "stun_chance": 0.45,
+    "weapon_types": [
+      "unarmed"
+    ],
+    "description": "Physical hit: attack +13 power. 45% chance to stun (bosses resist half)."
+  },
+  "unarmed_legend_art": {
+    "name": "Mountain Fist",
+    "kind": "weapon",
+    "mp": 12,
+    "effect": "special",
+    "power": 27,
+    "weapon_node": {
+      "family": "unarmed",
+      "id": "legend"
+    },
+    "visual": "impact",
+    "sunder": 9,
+    "duration": 3,
+    "ignore_defense": 0.4,
+    "cooldown": 2,
+    "weapon_types": [
+      "unarmed"
+    ],
+    "description": "Physical hit: attack +27 power. Armor break: enemy defense -9 for 3 rounds. Ignores 40% defense. 2 round cooldown."
+  },
+  "mace_flow_art": {
+    "name": "Knuckle Smite",
+    "kind": "weapon",
+    "mp": 3,
+    "effect": "special",
+    "power": 6,
+    "weapon_node": {
+      "family": "mace",
+      "id": "flow"
+    },
+    "visual": "impact",
+    "stun_chance": 0.32,
+    "weapon_types": [
+      "mace"
+    ],
+    "description": "Physical hit: attack +6 power. 32% chance to stun (bosses resist half)."
+  },
+  "mace_focus_art": {
+    "name": "Wardbreaker",
+    "kind": "weapon",
+    "mp": 4,
+    "effect": "special",
+    "power": 9,
+    "weapon_node": {
+      "family": "mace",
+      "id": "focus"
+    },
+    "visual": "break",
+    "sunder": 6,
+    "duration": 3,
+    "weapon_types": [
+      "mace"
+    ],
+    "description": "Physical hit: attack +9 power. Armor break: enemy defense -6 for 3 rounds."
+  },
+  "mace_reserve_art": {
+    "name": "Sanctified Tap",
+    "kind": "weapon",
+    "mp": 5,
+    "effect": "special",
+    "power": 10,
+    "weapon_node": {
+      "family": "mace",
+      "id": "reserve"
+    },
+    "visual": "pierce",
+    "damage_type": "holy",
+    "slayer": "undead",
+    "slayer_multiplier": 1.55,
+    "weapon_types": [
+      "mace"
+    ],
+    "description": "Holy hit: attack +10 power. Deals 1.55× against undead enemies."
+  },
+  "mace_reflex_art": {
+    "name": "Mercy Guard",
+    "kind": "weapon",
+    "mp": 7,
+    "effect": "special",
+    "power": 13,
+    "weapon_node": {
+      "family": "mace",
+      "id": "reflex"
+    },
+    "visual": "guard",
+    "guard_strike": true,
+    "ward": 6,
+    "duration": 2,
+    "weapon_types": [
+      "mace"
+    ],
+    "description": "Physical hit: attack +13 power. Raises guard immediately, even if the blow misses. Defense +6 for 2 rounds."
+  },
+  "mace_legend_art": {
+    "name": "Sunfall Mace",
+    "kind": "weapon",
+    "mp": 12,
+    "effect": "special",
+    "power": 24,
+    "weapon_node": {
+      "family": "mace",
+      "id": "legend"
+    },
+    "visual": "finish",
+    "damage_type": "holy",
+    "ignore_defense": 0.5,
+    "conditional": "weakened",
+    "conditional_bonus": 16,
+    "cooldown": 2,
+    "weapon_types": [
+      "mace"
+    ],
+    "description": "Holy hit: attack +24 power. Ignores 50% defense. +16 power against weakened/armor-broken foes. 2 round cooldown."
   }
 }
