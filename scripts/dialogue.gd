@@ -40,6 +40,7 @@ func _ready():
  panel.hide()
 func show_id(id: String, on_finished: Callable=Callable()):
  lines=database.get(id,[]).duplicate(true)
+ lines.append_array(RoadStory.extra(id))
  if id in ["demon_citadel_boss_after","aurel_boss_after"]:
   var wards=ExpeditionRules.progress(State.hero).ward_choices
   var repairs=0
@@ -47,7 +48,10 @@ func show_id(id: String, on_finished: Callable=Callable()):
    if value=="repair":repairs+=1
   var outcome="The repaired wards keep the passages stable. Some families must wait while the crossings reopen under supervision." if repairs>=2 else "The opened wards let displaced families cross sooner, but the wardkeepers must protect exposed roads while the gates are stabilized."
   lines.append(["Hero",outcome])
- if lines.is_empty(): return
+ show_lines(lines,on_finished)
+func show_lines(dialogue_lines:Array,on_finished:Callable=Callable()):
+ if dialogue_lines.is_empty():return
+ lines=dialogue_lines.duplicate(true)
  callback=on_finished
  index=0
  active=true

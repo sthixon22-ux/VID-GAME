@@ -23,7 +23,8 @@ func _ready():
  objective=make_label(root,Vector2(34,670),Vector2(930,22),14)
  prompt=make_label(root,Vector2(240,595),Vector2(800,30),18)
  prompt.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
- notification=make_label(root,Vector2(260,38),Vector2(760,50),22)
+ notification=make_label(root,Vector2(210,30),Vector2(860,56),20)
+ notification.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  notification.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
  map=TrailMap.new()
  map.position=Vector2(1050,510)
@@ -50,7 +51,7 @@ func update_view(hero_pos:Vector3,goal:String,context:String,notice:String,delta
  if notice!=last_notice:
   last_notice=notice
   notification.text=notice
-  elapsed=4.0
+  elapsed=7.0 if notice.begins_with("Gate attendant:") else 4.0
  elapsed=maxf(0,elapsed-delta)
  notification.modulate.a=clampf(elapsed,0,1)
  map.hero_position=hero_pos

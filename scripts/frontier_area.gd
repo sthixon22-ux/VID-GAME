@@ -47,6 +47,9 @@ var grace=2.5
 var message=""
 var pending=0
 var transitioning=false
+var threshold:RegionThreshold
+var exit_threshold:RegionThreshold
+var road_barrier:Node3D
 func progress()->Dictionary:return ExpeditionRules.progress(State.hero)
 func encounter_base()->int:return int(info.get("encounter_base",int(info.number)*1000))
 func _ready():
@@ -93,6 +96,12 @@ func _ready():
   hud.map.routes=region_trails()
   hud.map.houses=[Vector3(-8,0,5),Vector3(8,0,5),Vector3(-8,0,-3),Vector3(8,0,-3)]
  for pos in (MECHANISMS if dungeon else targets()):hud.map.markers.append({"position":pos,"color":Color("e9cf88")})
+ if not dungeon:
+  hud.map.markers.append({"position":GUIDE,"color":Color("f6e4a8")})
+  hud.map.markers.append({"position":RoadStory.GREETER,"color":Color("f6e4a8")})
+  hud.map.markers.append({"position":TOMB,"color":Color("86cad0")})
+  hud.map.markers.append({"position":BACK,"color":Color("d7b77a")})
+  if not str(info.next).is_empty() or region_id=="black_march":hud.map.markers.append({"position":ONWARD,"color":Color("d7b77a")})
  dialogue=Dialogue.new();add_child(dialogue)
  options=OptionsPanel.new();add_child(options)
  auto_panel=AutoBattlePanel.new();add_child(auto_panel)
@@ -113,6 +122,11 @@ func _ready():
  Sound.theme_("sanctuary" if dungeon else "woodland")
  if not accessible():
   message="This road is not yet open. Return along the marked road."
+ elif not dungeon and hero.position.distance_to(Vector3(0,0,10))<6 and not progress().arrivals.has(region_id):
+  progress().arrivals.append(region_id)
+  State.notice=""
+  message="Gate attendant: "+RoadStory.arrival(region_id)
+  State.save_game()
 func accessible()->bool:return ExpeditionRules.accessible(State.hero,region_id)
 func targets()->Array:
  var result=[]
@@ -180,6 +194,10 @@ func build_region():
  for pos in [Vector3(-8,0,5),Vector3(8,0,5),Vector3(-8,0,-3),Vector3(8,0,-3)]:VillageArt.cottage(self,pos)
  TownServices.signs(self,region_id)
  MarshArt.npc(self,GUIDE,info.quest_npc,info.npc_class,info.npc_sex,info.get("npc_demonic",false))
+ MarshArt.npc(self,RoadStory.GREETER,"Gate attendant","Ranger","Male")
+ var sign_post=Art.box(self,RoadStory.GREETER+Vector3(1.3,1.45,0),Vector3(.15,2.9,.16),Color("79634c"))
+ var sign_board=Art.box(self,RoadStory.GREETER+Vector3(1.3,2.35,.04),Vector3(2.75,.52,.12),Color("8a7354"))
+ var sign_label=Label3D.new();add_child(sign_label);sign_label.position=RoadStory.GREETER+Vector3(1.3,2.35,.12);sign_label.pixel_size=.0045;sign_label.font_size=24;sign_label.text=str(info.town)+" · North square";sign_label.modulate=Color("f6e7c6")
  MarshArt.npc(self,Vector3(4,0,-8),info.side_npc,"Ranger",info.get("side_sex","Female"),info.get("side_demonic",false))
  if region_id=="mournglen" and progress().cleared.has(region_id):
   MarshArt.npc(self,SEREN_POS,"Seren","Druid","Female")
@@ -219,10 +237,16 @@ func build_region():
   var tablet=Art.shape(self,p+Vector3(0,.7,0),Vector3(1.3,1.4,1.3),Color("bfb59a"),"cylinder")
   Art.sign_(self,p+Vector3(0,2.4,0),str(info.inscription)+" %s [E]" % (i+1))
  Art.sign_(self,BACK+Vector3(0,2.4,0),"Return to "+str(info.back_label)+" [E]")
- Art.sign_(self,TOMB+Vector3(0,3.2,0),info.title+" [E]")
- for side in [-1,1]:Art.box(self,TOMB+Vector3(side*2.8,2,-1),Vector3(1.2,4,1.4),Color.WHITE).material_override=Art.surface(Color(info.rock),"stone",2)
- Art.box(self,TOMB+Vector3(0,4,-1),Vector3(6.8,.7,1.5),Color.WHITE).material_override=Art.surface(Color(info.rock),"stone",3)
- if not str(info.next).is_empty() or region_id=="black_march":Art.sign_(self,ONWARD+Vector3(0,3,0),info.onward_label+" [E]")
+ threshold=RegionThreshold.new(region_id,TOMB);add_child(threshold)
+ if not str(info.next).is_empty() or region_id=="black_march":
+  Art.sign_(self,ONWARD+Vector3(0,3.6,0),info.onward_label)
+  road_barrier=Node3D.new();road_barrier.name="ClosedRoadBarrier";add_child(road_barrier);road_barrier.position=ONWARD+Vector3(0,0,-1.35)
+  var color=Color(RegionalArt.theme(region_id).trim)
+  for side in [-1,1]:
+   Art.box(road_barrier,Vector3(side*2.25,.70,0),Vector3(.22,1.4,.32),color)
+  for height in [.43,.92]:
+   Art.box(road_barrier,Vector3(0,height,0),Vector3(4.7,.22,.23),color)
+  road_barrier.visible=not onward_open()
  for i in info.mobs.size():
   var m=info.mobs[i];spawn(Vector3(m[0],0,m[1]),m[2],encounter_base()+i)
 func build_landmarks():
@@ -546,6 +570,7 @@ func build_dungeon():
  Art.sign_(self,Vector3(0,2.4,3),"[E] Return to "+info.name)
  Art.sign_(self,Vector3(0,2.4,-18),"DAWN faces EAST · DUSK faces WEST · MOON faces SOUTH" if region_id=="sahir" else ("Water first · Light next · Join the roots" if info.mechanic=="vines" else ("Warm at a shelter before touching the frozen switches." if info.mechanic=="heat" else ("Face east · south · north; ground each lightning rod." if info.mechanic=="wind" else ("Read the three witness phrases in sequence." if info.mechanic=="ancestral" else ("Balance coolant pressure and flow before release." if info.mechanic=="coolant" else ("Compare testimony. Reconcile the evidence, not a crown’s demand." if info.mechanic=="echoes" else ("Repair or break the wards. No crown is chosen by a ward setting." if info.mechanic=="wards" else ("Release forced tethers, then bind voluntary wards." if info.mechanic=="anchors" else ("Present the evidence demanded by each royal decree." if info.mechanic=="decrees" else "Cool the west anvil, then vent the east. Watchers carry the valve keys."))))))))))
  gate=Art.box(self,Vector3(0,1.5,-28),Vector3(6.0,3,.5),Color("a38d67"));gate.material_override=Art.surface(Color("a38d67"),"metal",2)
+ exit_threshold=RegionThreshold.new(region_id,Vector3(0,0,3),true);add_child(exit_threshold)
  boss=Art.actor(info.boss_model)
  add_child(boss);boss.position=BOSS
  Art.sign_(self,BOSS+Vector3(0,5,0),info.boss_title)
@@ -569,6 +594,9 @@ func refresh_wards():
   ward_gates[i].repaired.visible=choice=="repair"
   ward_gates[i].broken.visible=choice=="break"
  if is_instance_valid(hud):hud.map.queue_redraw()
+func onward_open()->bool:
+ var next=onward_region()
+ return progress().cleared.has(region_id) and not next.is_empty() and ExpeditionRules.accessible(State.hero,next)
 func onward_region()->String:
  return ExpeditionRules.final_destination(State.hero) if region_id=="black_march" else str(info.next)
 func clear_puzzle():
@@ -671,6 +699,8 @@ func walkable(p:Vector3)->bool:
   return RoomLayout.contains(cells,p)
  if absf(p.x)>43 or p.z< -65 or p.z>25:return false
  if not LandscapeEdge.gate_clear(p,BACK):return false
+ if is_instance_valid(threshold) and threshold.blocks(p):return false
+ if is_instance_valid(road_barrier) and road_barrier.visible and absf(p.x-ONWARD.x)<2.4 and absf(p.z-ONWARD.z+1.35)<.22:return false
  if (not str(info.next).is_empty() or region_id=="black_march") and not LandscapeEdge.gate_clear(p,ONWARD):return false
  for h in [Vector3(-8,0,5),Vector3(8,0,5),Vector3(-8,0,-3),Vector3(8,0,-3)]:
   if absf(p.x-h.x)<2.02 and absf(p.z-h.z)<1.82:return false
@@ -679,7 +709,7 @@ func walkable(p:Vector3)->bool:
   if offset.length_squared()<1.0:return false
  return true
 func _process(delta):
- if is_instance_valid(auto_panel) and auto_panel.defeated:return
+ if transitioning or (is_instance_valid(auto_panel) and auto_panel.defeated):return
  clock+=delta;grace=maxf(0,grace-delta)
  var direction=Vector3.ZERO
  if not modal():
@@ -723,6 +753,7 @@ func _process(delta):
   gate.visible=not ExpeditionRules.can_open(State.hero,region_id)
   boss.visible=not progress().cleared.has(region_id);Art.animate(boss,clock,false)
   if not modal() and grace<=0 and boss.visible and hero.position.distance_to(BOSS)<2.5:boss_intro();return
+ if is_instance_valid(road_barrier):road_barrier.visible=not onward_open()
  hud.update_view(hero.position,ExpeditionRules.goal(State.hero,region_id),prompt(),State.notice if not State.notice.is_empty() else message,delta)
 func prompt()->String:
  if not treasures.nearby(hero.position).is_empty():return "[E] Open treasure chest"
@@ -737,10 +768,11 @@ func prompt()->String:
   return "Explore the side chambers · Supplies are limited · [Tab] Heal"
  if region_id=="mournglen" and progress().cleared.has(region_id) and hero.position.distance_to(SEREN_POS)<2.4:return "[E] Speak with Seren"
  if hero.position.distance_to(GUIDE)<2.5:return "[E] Speak with "+info.quest_npc
+ if hero.position.distance_to(RoadStory.GREETER)<2.2:return "[E] Ask the gate attendant"
  if hero.position.distance_to(Vector3(4,0,-8))<2.5:return "[E] Optional bounty"
  var door=TownServices.nearby(region_id,hero.position)
  if not door.is_empty():return "[E] Enter "+door[2]
- if hero.position.distance_to(TOMB)<3:return "[E] Enter "+info.title
+ if hero.position.distance_to(TOMB)<3:return "[E] "+RoadStory.action(region_id) if progress().briefed.has(region_id) else "[E] Inspect the sealed entrance"
  if hero.position.distance_to(BACK)<3:return "[E] Return along the road"
  if (not onward_region().is_empty() or region_id=="black_march") and hero.position.distance_to(ONWARD)<3:return "[E] "+info.onward_label
  for p in targets():
@@ -753,7 +785,7 @@ func interact():
  State.notice=""
  if treasures.open_near(hero.position):return
  if dungeon:
-  if hero.position.distance_to(Vector3(0,0,3))<2.5:travel(region_id,Vector3(0,0,-46));return
+  if hero.position.distance_to(Vector3(0,0,3))<2.5:enter_threshold(region_id,Vector3(0,0,-46),exit_threshold);return
   if info.mechanic=="heat":
    for shelter in HEAT_SHELTERS:
     if hero.position.distance_to(shelter)<2.5:warm_shelter();return
@@ -765,6 +797,8 @@ func interact():
   dialogue.show_id("mournglen_seren",ExpeditionRules.meet_seren);return
  var door=TownServices.nearby(region_id,hero.position)
  if not door.is_empty():TownServices.enter(get_tree(),region_id,door);return
+ if hero.position.distance_to(RoadStory.GREETER)<2.2:
+  dialogue.show_lines(RoadStory.guidance(region_id));return
  if hero.position.distance_to(GUIDE)<2.5:
   if region_id=="black_march" and progress().cleared.has(region_id):
    pending_allegiance=""
@@ -776,6 +810,7 @@ func interact():
   dialogue.show_id(region_id+("_after" if progress().cleared.has(region_id) else ("_key" if ready else "_intro")),func():
    if ready and not progress().briefed.has(region_id):
     progress().briefed.append(region_id);State.award_xp(int(info.reward_xp));State.award_gold(int(info.reward_gold),"Ancient route uncovered")
+   if progress().cleared.has(region_id) and not progress().reports.has(region_id):progress().reports.append(region_id)
    State.save_game())
   return
  if hero.position.distance_to(Vector3(4,0,-8))<2.5:side_quest();return
@@ -787,9 +822,11 @@ func interact():
  var landmark=optional_landmark()
  if not landmark.is_empty() and hero.position.distance_to(landmark[0])<2.5:discover_landmark();return
  if hero.position.distance_to(TOMB)<3:
-  if progress().briefed.has(region_id):travel(info.dungeon,Vector3(0,0,3))
-  else:message="Find the three inscriptions and speak with "+info.quest_npc+"."
- elif hero.position.distance_to(BACK)<3:travel(info.prior,Vector3(0,0,-16) if region_id=="sahir" else ONWARD+Vector3(0,0,3))
+  if progress().briefed.has(region_id):
+   enter_threshold(info.dungeon,Vector3(0,0,3),threshold)
+  else:
+   dialogue.show_lines([["Hero","The doorway is sealed. The markings match the nearby landmarks. I should gather the three records and show them to "+str(info.quest_npc)+"."]])
+ elif hero.position.distance_to(BACK)<3:travel(info.prior,Vector3(14,0,-16) if region_id=="sahir" else ONWARD+Vector3(0,0,3))
  elif (not onward_region().is_empty() or region_id=="black_march") and hero.position.distance_to(ONWARD)<3:
   var next=onward_region()
   if progress().cleared.has(region_id) and not next.is_empty() and ExpeditionRules.accessible(State.hero,next):travel(next,Vector3(0,0,10))
@@ -989,9 +1026,22 @@ func boss_intro():
   transitioning=true
   State.enemy_id=info.boss;State.encounter_id=int(info.boss_id);State.remember_position(hero.position);State.save_game()
   get_tree().change_scene_to_file.call_deferred("res://scenes/battle.tscn"))
+func destination_label(destination:String)->String:
+ if ExpeditionRules.is_dungeon(destination):return str(ExpeditionRules.regions[ExpeditionRules.region_for(destination)].title)
+ return str(TravelRules.TOWNS.get(destination,destination.replace("_"," ").capitalize()))
+func enter_threshold(destination:String,pos:Vector3,doorway:RegionThreshold):
+ if transitioning:return
+ transitioning=true
+ if not dungeon:
+  State.notice=RoadStory.opened(region_id)
+  Sound.cue("confirm")
+ if is_instance_valid(doorway):doorway.animate_open(func():SceneCurtain.cross(self,destination_label(destination),func():commit_travel(destination,pos)))
+ else:SceneCurtain.cross(self,destination_label(destination),func():commit_travel(destination,pos))
 func travel(destination:String,pos:Vector3):
  if transitioning:return
  transitioning=true
+ SceneCurtain.cross(self,destination_label(destination),func():commit_travel(destination,pos))
+func commit_travel(destination:String,pos:Vector3):
  TravelRules.breadcrumb(area,"travel "+destination)
  State.hero.journey.region=destination;State.remember_position(pos);State.save_game()
  get_tree().change_scene_to_file.call_deferred(State.travel_scene())

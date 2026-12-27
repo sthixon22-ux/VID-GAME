@@ -2,7 +2,7 @@ class_name ExpeditionRules
 extends RefCounted
 static var regions:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/frontier_regions.json"))
 static func defaults()->Dictionary:
- return {"chests":[],"discoveries":[],"inscriptions":[],"briefed":[],"cleared":[],"side_claimed":[],"mirrors":[0,0,0],"lifts":[],"rooms":[],"boss_intro":[],"vines":[],"warmth":[],"ice_switches":[],"wind_angles":{},"wind_rods":[],"seal_inputs":{},"memory_seals":[],"ancestry_revealed":false,"coolant_settings":{},"cooled_channels":[],"echoes_reconciled":[],"seren_met":false,"ward_choices":{},"allegiance":"","ending":"","postgame":false,"anchor_steps":{},"court_decrees":[]}
+ return {"chests":[],"discoveries":[],"inscriptions":[],"briefed":[],"cleared":[],"arrivals":[],"reports":[],"side_claimed":[],"mirrors":[0,0,0],"lifts":[],"rooms":[],"boss_intro":[],"vines":[],"warmth":[],"ice_switches":[],"wind_angles":{},"wind_rods":[],"seal_inputs":{},"memory_seals":[],"ancestry_revealed":false,"coolant_settings":{},"cooled_channels":[],"echoes_reconciled":[],"seren_met":false,"ward_choices":{},"allegiance":"","ending":"","postgame":false,"anchor_steps":{},"court_decrees":[]}
 static func progress(hero:Dictionary)->Dictionary:
  var c=MirefenRules.campaign(hero)
  if not c.get("expedition") is Dictionary:c.expedition={}
@@ -48,9 +48,14 @@ static func goal(hero:Dictionary,region:String)->String:
   if region=="black_march":
    if p.allegiance.is_empty():return "Return to Avar and make your final allegiance decision"
    return "Chosen oath: oppose "+("Vaelor" if p.allegiance=="human_crown" else "Aldren")+" · follow the final road"
+  if not p.reports.has(region):return "Return to "+str(d.quest_npc)+" for the next road"
   return d.goal_cleared
- if p.briefed.has(region):return d.title+" · Solve its chamber mechanisms and confront its guardian"
- return d.objective+" (%s/3)" % count(hero,region)
+ if p.briefed.has(region):
+  return d.title+" · Solve chamber mechanisms and face the guardian" if is_dungeon(str(hero.journey.region)) else RoadStory.action(region)+" at "+str(d.title)+" (north)"
+ var read=count(hero,region)
+ if read==0:return "Speak with "+str(d.quest_npc)+" in "+str(d.town)+" · explore freely"
+ if read==3:return "Bring the three records to "+str(d.quest_npc)
+ return "Discover the three marked sites (%s/3); then return to %s" % [read,d.quest_npc]
 static func boss_win(species:String):
  var region=boss_region(species)
  if region.is_empty():return
