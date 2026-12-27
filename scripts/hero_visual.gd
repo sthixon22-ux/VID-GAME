@@ -16,6 +16,7 @@ var weapon_grip_y=-.08
 var grip_basis=Basis(Vector3.BACK,-PI/2)
 var palm_offset=Vector3(0,.075,0)
 var weapon_prop:Node3D
+var weapon_bounds:AABB
 var pose_modifier:WeaponPose
 var weapon_action=false
 var voice_action=false
@@ -101,6 +102,7 @@ func attach_equipment():
   weapon_family=State.equipment_data.get(weapon,{}).get("weapon_type","unarmed")
   if weapon_family in ["greatsword","axe","hammer","spear","scythe","staff"]:weapon_grip_y=-.25
   weapon_prop=prop
+  weapon_bounds=GearVisual.bounds(prop)
   prop.scale=Vector3.ONE*weapon_scale
   prop.basis=grip_basis.scaled(Vector3.ONE*weapon_scale)
   prop.position=palm_offset-grip_basis*Vector3(0,weapon_grip_y,0)*weapon_scale
@@ -140,7 +142,7 @@ func attach_equipment():
   socket("Head").add_child(prop)
  # No rigid chest shell over a deforming torso. The two source outfits are skinned.
  # Existing small gear models are retained as transitional accessories, not final armor art.
- for slot in ["Gauntlets","Pants","Boots","Accessory"]:
+ for slot in ["Accessory"]:
   var item:String=gear.get(slot,"None")
   if item=="None":continue
   var bones={"Gauntlets":["LeftLowerArm","RightLowerArm"],"Pants":["LeftLowerLeg","RightLowerLeg"],"Boots":["LeftFoot","RightFoot"],"Accessory":["Chest"]}[slot]
@@ -165,7 +167,9 @@ func socket(bone:String)->BoneAttachment3D:
  attachment.bone_name=bone
  skeleton.add_child(attachment)
  return attachment
-func _ready():motion(false)
+func _ready():
+ HeroWardrobeDesign.apply(self)
+ motion(false)
 func motion(moving:bool,sprint=false):
  if action_remaining>0 or locked_pose:return
  var clip="Sprint" if moving and sprint else ("Walk" if moving else ("Idle_Shield" if guarding else ("Sword_Idle" if battle else "Idle")))

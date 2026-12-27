@@ -44,9 +44,6 @@ static func apply(hero:HeroVisual,chest:String):
  if State.equipment_data.get(chest,{}).has("theme"):
   var themed=State.equipment_data[chest]
   hero.set_meta("armor_theme",themed.theme)
-  var clasp=Node3D.new();clasp.name="ArmorMotif_"+str(themed.theme);hero.socket("Chest").add_child(clasp)
-  clasp.position=Vector3(0,.03,.13);clasp.scale=Vector3.ONE*.18
-  EquipmentStyle.decorate(clasp,{"theme":themed.theme,"color":themed.color})
  if definition.style=="plate":plate(hero)
  if definition.style in ["robe","coat"]:skirt(hero,Color(definition.color),definition.style=="robe")
 static func plate(hero:HeroVisual):
@@ -81,13 +78,18 @@ static func skirt(hero:HeroVisual,color:Color,long:bool):
  if not torso or not torso.skin:return
  var mesh=ArrayMesh.new()
  var arrays=[];arrays.resize(Mesh.ARRAY_MAX)
- var vertices=PackedVector3Array();var normals=PackedVector3Array();var uvs=PackedVector2Array()
+ var vertices=PackedVector3Array();var normals=PackedVector3Array();var uvs=PackedVector2Array();var colors=PackedColorArray()
  var bones=PackedInt32Array();var weights=PackedFloat32Array();var indices=PackedInt32Array()
  # ArrayMesh bone indices refer to Skin binds, not Skeleton3D indices.
  var hip=-1
  for i in torso.skin.get_bind_count():
   if torso.skin.get_bind_name(i)=="Hips" or torso.skin.get_bind_bone(i)==hero.skeleton.find_bone("Hips"):hip=i;break
  if hip<0:hip=0
+ var left=hip;var right=hip
+ for i in torso.skin.get_bind_count():
+  var name_=torso.skin.get_bind_name(i)
+  if name_=="LeftUpperLeg" or torso.skin.get_bind_bone(i)==hero.skeleton.find_bone("LeftUpperLeg"):left=i
+  if name_=="RightUpperLeg" or torso.skin.get_bind_bone(i)==hero.skeleton.find_bone("RightUpperLeg"):right=i
  var count=32
  for row in 3:
   var ratio=row/2.0
@@ -100,13 +102,17 @@ static func skirt(hero:HeroVisual,color:Color,long:bool):
    vertices.append(Vector3(cos(angle)*rx,y,sin(angle)*rz-.025))
    normals.append(Vector3(cos(angle),0,sin(angle)).normalized())
    uvs.append(Vector2(i/float(count),ratio))
-   bones.append_array(PackedInt32Array([hip,0,0,0]));weights.append_array(PackedFloat32Array([1,0,0,0]))
+   var leg_bias=smoothstep(-.28,.28,cos(angle))
+   var leg_weight=ratio*(.72 if long else .48)
+   bones.append_array(PackedInt32Array([hip,left,right,0]))
+   weights.append_array(PackedFloat32Array([1.-leg_weight,leg_weight*leg_bias,leg_weight*(1.-leg_bias),0]))
+   colors.append(Color("e1cea0") if row==2 else Color.WHITE)
  for row in 2:
   for i in count:
    var a=row*(count+1)+i
    indices.append_array(PackedInt32Array([a,a+1,a+count+1,a+1,a+count+2,a+count+1]))
  arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_NORMAL]=normals;arrays[Mesh.ARRAY_TEX_UV]=uvs
- arrays[Mesh.ARRAY_BONES]=bones;arrays[Mesh.ARRAY_WEIGHTS]=weights;arrays[Mesh.ARRAY_INDEX]=indices
+ arrays[Mesh.ARRAY_BONES]=bones;arrays[Mesh.ARRAY_WEIGHTS]=weights;arrays[Mesh.ARRAY_INDEX]=indices;arrays[Mesh.ARRAY_COLOR]=colors
  mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
  var garment=MeshInstance3D.new()
  garment.name="EquippedChestRobeSkirt" if long else "EquippedChestCoatTails"
@@ -115,6 +121,7 @@ static func skirt(hero:HeroVisual,color:Color,long:bool):
  garment.skeleton=torso.skeleton
  var material=StandardMaterial3D.new()
  material.albedo_color=color
+ material.vertex_color_use_as_albedo=true
  material.cull_mode=BaseMaterial3D.CULL_DISABLED
  material.roughness=.9
  material.albedo_texture=load("res://assets/textures/rpg/cloth_albedo.png")

@@ -40,8 +40,8 @@ static func plume(parent:Node3D,a:Vector3,b:Vector3,width:float,depth:float,curv
  for i in range(9):
   var t=float(i)/8.
   var center=a.lerp(b,t)+curve*sin(t*PI)
-  var w=maxf(.008,width*sin(PI*(.16+.84*t))*(1.-.28*t))
-  var h=maxf(.004,depth*sin(PI*(.12+.88*t)))
+  var w=maxf(.0015,width*pow(1.-t,.73)*(.66+.34*sin(PI*minf(1.,t*2.4))))
+  var h=maxf(.001,depth*pow(1.-t,.9)*(.60+.40*sin(PI*minf(1.,t*2.4))))
   var row=[]
   for k in range(8):
    var angle=k*TAU/8.
@@ -52,11 +52,11 @@ static func plume(parent:Node3D,a:Vector3,b:Vector3,width:float,depth:float,curv
   for j in range(8):
    var next=(j+1)%8
    for pair in [[i,j],[i+1,j],[i+1,next],[i,j],[i+1,next],[i,next]]:
-    st.set_color(color.lerp(tip,float(pair[0])/8.))
+    st.set_color(Color.WHITE.lerp(Color(.75,.81,.87),1.-float(pair[0])/8.))
     st.add_vertex(rings[pair[0]][pair[1]])
  st.generate_normals()
  var mesh=MeshInstance3D.new();mesh.mesh=st.commit()
- var mat=material(Color.WHITE,metal,glow)
+ var mat=material(color.lerp(tip,.48),metal,glow)
  mat.vertex_color_use_as_albedo=true
  mat.cull_mode=BaseMaterial3D.CULL_DISABLED
  mesh.material_override=mat;parent.add_child(mesh)
@@ -70,11 +70,11 @@ static func gem(parent:Node3D,point:Vector3,size_:Vector3,color:Color,glow:float
   var p=Vector3(cos(a)*size_.x,0,sin(a)*size_.z)
   var q=Vector3(cos(b)*size_.x,0,sin(b)*size_.z)
   for v in [Vector3.UP*size_.y,p,q,Vector3.DOWN*size_.y,q,p]:
-   st.set_color(color.lightened(.08*sin(a)))
+   st.set_color(Color.WHITE.darkened(.12-.08*sin(a)))
    st.add_vertex(v)
  st.generate_normals()
  var m=MeshInstance3D.new();m.mesh=st.commit();m.position=point
- var mat=material(Color.WHITE,.3,glow)
+ var mat=material(color,.3,glow)
  mat.vertex_color_use_as_albedo=true
  mat.cull_mode=BaseMaterial3D.CULL_DISABLED
  m.material_override=mat;parent.add_child(m)
@@ -94,13 +94,14 @@ static func band(parent:Node3D,center:Vector3,radius:float,half_width:float,colo
 static func apply(actor:Node3D):
  var id:String=actor.companion_id
  actor.set_meta("bonded_design",id)
+ recolor(actor,id)
  match id:
   "dire_wolf":
    # Moonward: dark blue body, sweeping silvery mantle and moonstone clasp.
    var ruff=mount(actor,"Neck1",Vector3(0,.83,-.60))
    for side in [-1,1]:
     for i in range(5):
-     plume(ruff,Vector3(side*.10,.17-i*.065,.06+i*.034),Vector3(side*(.27-i*.02),.19-i*.09,.29+i*.057),.09,.048,Vector3(side*.04,.10,.02),Color("365568"),Color("d1e3de"))
+     plume(ruff,Vector3(side*.10,.17-i*.057,.045+i*.033),Vector3(side*(.23-i*.012),.03-i*.087,.25+i*.049),.11,.047,Vector3(side*.06,.03,.03),Color("365568"),Color("d1e3de"))
    var moon=mount(actor,"Neck2",Vector3(0,.72,-.75))
    band(moon,Vector3.ZERO,.16,.027,Color("b2a171"),Vector3(PI*.5,0,0),Vector3(1,1,.92))
    gem(moon,Vector3(0,-.09,-.08),Vector3(.055,.09,.04),Color("99d9ee"),.35)
@@ -111,8 +112,8 @@ static func apply(actor:Node3D):
    # an illuminated brow mark and real skeleton-following tail attachment.
    var fan=mount(actor,"Tail2",Vector3(0,.80,.32))
    for side in [-1,1]:
-    plume(fan,Vector3(side*.055,0,0),Vector3(side*.49,.46,.77),.137,.092,Vector3(side*.19,.36,.04),Color("a2bcdc"),Color("b2fcf1"))
-    plume(fan,Vector3(side*.08,.018,.045),Vector3(side*.61,.61,.72),.052,.029,Vector3(side*.19,.29,.02),Color("6d9abf"),Color("d7fdee"),.06,.12)
+    plume(fan,Vector3(side*.055,0,0),Vector3(side*.45,.43,.81),.16,.10,Vector3(side*.25,.25,.04),Color("a2bcdc"),Color("b2fcf1"))
+    plume(fan,Vector3(side*.08,.018,.045),Vector3(side*.57,.56,.84),.061,.030,Vector3(side*.25,.22,.02),Color("6d9abf"),Color("d7fdee"),.06,.12)
    var brow=mount(actor,"Head",Vector3(0,.985,-.945))
    gem(brow,Vector3(0,0,-.035),Vector3(.033,.061,.019),Color("7ef3dc"),.48)
    var neck=mount(actor,"Neck1",Vector3(0,.75,-.55))
@@ -122,13 +123,16 @@ static func apply(actor:Node3D):
    # Dawnrunner: real saddle, embroidered caparison, bronze browplate.
    var cloth=mount(actor,"Torso2",Vector3(0,1.15,.20))
    for side in [-1,1]:
-    var panel=plume(cloth,Vector3(side*.21,.13,-.30),Vector3(side*.26,-.4,.30),.29,.022,Vector3(side*.09,0,.06),Color("234c70"),Color("2e7c86"))
-    plume(cloth,Vector3(side*.255,.035,-.26),Vector3(side*.30,-.34,.33),.048,.02,Vector3(side*.06,.01,.03),Color("f1cf78"),Color("c1904f"),.3)
-    gem(cloth,Vector3(side*.29,-.12,.11),Vector3(.035,.11,.055),Color("e5ca86"),0)
-   var saddle=Art.shape(cloth,Vector3(0,.16,.05),Vector3(.47,.22,.49),Color("4f352a"))
+    var panel=GearForge.plate(cloth,[[-.36,.12],[-.31,-.22],[-.17,-.40],[.20,-.39],[.38,-.23],[.40,.11]],.052,material(Color("205771")),material(Color("d6b36b"),.36),.12)
+    panel.rotation.y=PI/2;panel.position.x=side*.245
+    var emblem=GearForge.plate(panel,[[0,-.05],[-.07,-.16],[0,-.28],[.07,-.16]],.015,material(Color("d3bb7a"),.32),material(Color("e7ce8a"),.5),.18,side*.033)
+    var strap=Art.box(cloth,Vector3(side*.19,.025,.15),Vector3(.08,.35,.08),Color("694837"))
+    strap.material_override=material(Color("694837"))
+   var saddle=Art.shape(cloth,Vector3(0,.125,.025),Vector3(.41,.15,.48),Color("4f352a"))
    saddle.material_override=material(Color("4f352a"))
-   for z in [-.20,.27]:
-    Art.shape(cloth,Vector3(0,.23,z),Vector3(.41,.15,.14),Color("926946"))
+   for z in [-.20,.24]:
+    var pommel=Art.shape(cloth,Vector3(0,.18,z),Vector3(.38,.12,.11),Color("79563e"))
+    pommel.material_override=material(Color("79563e"))
    var brow=mount(actor,"Head",Vector3(0,1.60,-.78))
    plume(brow,Vector3(0,.04,-.02),Vector3(0,-.26,-.24),.105,.045,Vector3(0,.005,-.04),Color("917043"),Color("e9cd8e"),.65)
    gem(brow,Vector3(0,.02,-.07),Vector3(.045,.065,.022),Color("67bac8"),.15)
@@ -157,15 +161,74 @@ static func apply(actor:Node3D):
     var tail=mount(actor,"Tail"+str(i+1),Vector3(0,.63,float(i)*.261))
     plume(tail,Vector3(0,.06,.01),Vector3(0,.22-i*.025,.20),.076,.043,Vector3(0,.02,.035),Color("436d6c"),Color("e8b46c"),.2)
   "golem":
-   # Heartroot: weathered guardian, broad jade-inlaid shoulders, rootwood
-   # brow and cut crystal core, distinct from military stone constructs.
+   # Heartroot: an ancient basalt-and-jade guardian with a physically
+   # massive stone silhouette. Individually articulated armor stones sit
+   # upon each original bone, creating a new construct rather than ears.
+   var stone=GearForge.paint(Color("355c57"),.10,.78)
+   var edge=GearForge.paint(Color("8d9e86"),.15,.65)
+   var jade=GearForge.paint(Color("65b69e"),.35,.34,.18)
+   var brass=GearForge.paint(Color("c4a66b"),.56,.4)
    var chest=mount(actor,"UpperChest",Vector3(0,1.47,.118))
+   GearForge.plate(chest,[[-.34,.15],[-.21,.28],[0,.17],[.21,.28],[.34,.15],[.25,-.20],[0,-.33],[-.25,-.20]],.16,stone,edge,.19,-.18)
+   GearForge.plate(chest,[[-.23,.08],[0,.15],[.23,.08],[.15,-.09],[0,-.22],[-.15,-.09]],.055,jade,brass,.18,-.278)
+   gem(chest,Vector3(0,-.07,-.34),Vector3(.081,.11,.05),Color("72f0b6"),.38)
    for side in [-1,1]:
-    plume(chest,Vector3(side*.10,-.13,-.18),Vector3(side*.33,.20,-.16),.11,.065,Vector3(side*.05,.02,-.045),Color("315b50"),Color("9dbd7d"),.13)
     var shoulder=mount(actor,"LeftUpperArm" if side<0 else "RightUpperArm",Vector3(side*.27,1.67,.094))
-    for i in range(3):plume(shoulder,Vector3(side*.02,.035+i*.054,-.03),Vector3(side*.24,.19+i*.09,.03),.095,.072,Vector3(side*.03,.045,0),Color("3d655c"),Color("a6c885"),.16)
-   gem(chest,Vector3(0,-.075,-.235),Vector3(.093,.13,.055),Color("73e5b6"),.46)
+    var stoneblock=GearForge.plate(shoulder,[[side*-.08,-.12],[side*-.07,.15],[side*.08,.27],[side*.23,.20],[side*.29,.03],[side*.21,-.13]],.28,stone,edge,.25,-.015)
+    GearForge.plate(stoneblock,[[side*.02,.12],[side*.12,.19],[side*.21,.08],[side*.13,-.035]],.03,jade,brass,.22,-.17)
+    var forearm=mount(actor,"LeftLowerArm" if side<0 else "RightLowerArm",Vector3(side*.543,1.675,.094))
+    GearForge.plate(forearm,[[side*-.04,-.09],[side*.045,.12],[side*.21,.145],[side*.30,.04],[side*.24,-.13],[side*.04,-.15]],.25,stone,edge,.22)
+    GearForge.plate(forearm,[[side*.07,-.06],[side*.16,.05],[side*.25,-.015],[side*.17,-.10]],.035,jade,brass,.16,-.14)
+    var shin=mount(actor,"LeftLowerLeg" if side<0 else "RightLowerLeg",Vector3(side*.126,.619,.096))
+    GearForge.plate(shin,[[-.095,.05],[-.13,-.08],[-.14,-.35],[-.06,-.42],[.095,-.34],[.13,-.07],[.085,.05]],.22,stone,edge,.20,-.065)
+    gem(shin,Vector3(0,-.115,-.195),Vector3(.045,.075,.025),Color("8fd4ab"),.2)
    var crown=mount(actor,"Head",Vector3(0,1.79,.177))
-   for side in [-1,1]:
-    plume(crown,Vector3(side*.105,.07,.03),Vector3(side*.20,.28,.13),.074,.044,Vector3(side*.04,.02,.02),Color("5d7157"),Color("e3cf97"))
+   GearForge.plate(crown,[[-.145,.035],[-.16,.14],[-.11,.25],[0,.19],[.11,.25],[.16,.14],[.145,.035],[0,.08]],.14,stone,brass,.15,-.06)
   _:actor.remove_meta("bonded_design")
+
+## Pigment remap of licensed, authored source textures preserves their UV and
+## shading while giving bonded creatures an original palette. Cached per
+## source material; normal same-species encounters keep the original colors.
+static var pigment_cache:Dictionary={}
+static func recolor(actor:Node3D,id:String):
+ var palettes={
+  "dire_wolf":{"Main":Color("2d4358"),"Main_Light":Color("cbddd6")},
+  "spirit_fox":{"Main":Color("d0dcea"),"Main_Light":Color("f3efe1"),"Grey":Color("687dab"),"Eyes":Color("70e6db")},
+  "warhorse":{"Main":Color("4e3737"),"Main_Dark":Color("292e35"),"Main_Light":Color("79543c"),"Hair":Color("b69871")},
+  "griffin":{"Main":Color("a7744d"),"Main_Light":Color("d2bd83"),"FeatherIvory":Color("e9dfbe"),"FeatherTips":Color("3a6175")},
+  "dragon":{"Dragon_Main":Color("286e73"),"Dragon_Secondary":Color("8f5e43"),"Dragon_Horn":Color("e5c990"),"WingarmScale":Color("286e73"),"WingarmMembrane":Color("9a5c43")},
+  "golem":{"Granite":Color("3f635c"),"Jade":Color("559b84"),"EyeLight":Color("83ecd1")}}
+ var chosen:Dictionary=palettes.get(id,{})
+ for mesh in actor.model.find_children("*","MeshInstance3D",true,false):
+  if not mesh.mesh:continue
+  for i in mesh.mesh.get_surface_count():
+   var original=mesh.get_active_material(i)
+   if not original is StandardMaterial3D:continue
+   var key=String(original.resource_name).trim_prefix(id+"_")
+   if not chosen.has(key):continue
+   var cache_key=id+"_"+key
+   var mat:StandardMaterial3D=original.duplicate()
+   var pigment:Color=chosen[key]
+   if original.albedo_texture:
+    if not pigment_cache.has(cache_key):
+     var image=original.albedo_texture.get_image()
+     if image and not image.is_empty():
+      if image.is_compressed():image.decompress()
+      image.resize(96,96,Image.INTERPOLATE_BILINEAR)
+      image.convert(Image.FORMAT_RGBA8)
+      var low=1.0;var high=0.0
+      for y in image.get_height():
+       for x in image.get_width():
+        var v=image.get_pixel(x,y).get_luminance();low=minf(low,v);high=maxf(high,v)
+      for y in image.get_height():
+       for x in image.get_width():
+        var c=image.get_pixel(x,y)
+        var shade=clampf((c.get_luminance()-low)/maxf(.001,high-low),0.,1.)
+        var v=pigment.darkened(.23*(1.-shade)).lightened(.12*shade)
+        v.a=c.a;image.set_pixel(x,y,v)
+      pigment_cache[cache_key]=ImageTexture.create_from_image(image)
+    if pigment_cache.has(cache_key):
+     mat.albedo_texture=pigment_cache[cache_key];mat.albedo_color=Color.WHITE
+   else:mat.albedo_color=pigment
+   mat.roughness=.77
+   mesh.set_surface_override_material(i,mat)
