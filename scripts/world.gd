@@ -236,7 +236,7 @@ func context_prompt() -> String:
  if not door.is_empty():return "[E] Enter "+door[2]
  if State.hero.journey.finished and not State.hero.companion.owned.is_empty() and hero.position.distance_to(Vector3(0,0,13))<3: return "[E] Travel to Reedcross and Mirefen Marsh"
  if hero.position.distance_to(Vector3(3.5,0,1))<2.2:return "Weapons west · Armor east · Supplies and inn north"
- if hero.position.distance_to(Vector3(0,0,5))<2.2: return "[E] Village board · Training & postgame challenge"
+ if hero.position.distance_to(Vector3(0,0,5))<2.2: return "[E] Village board · Training & optional challenge"
  if hero.position.distance_to(Vector3(-2.6,0,-0.8))<2.4: return "[E] Talk to Mira · [R] Rest at camp"
  for i in range(Forest.QUEST_NPCS.size()):
   if hero.position.distance_to(Forest.QUEST_NPCS[i])<2: return "[E] "+QuestBook.data[QuestBook.data.keys()[i]].giver+" · Town errand"
@@ -402,7 +402,7 @@ Town errands: Rowan southwest, Nessa southeast, Oren west.
 After the guardian: return to Mira and choose a companion [C].")
  UI.button(board,"Open journal & field guide",func(): open_character("journal"))
  if State.hero.journey.finished and not State.hero.companion.owned.is_empty():
-  UI.label(board,"POSTGAME: challenge the Warden echo with your new companion.
+  UI.label(board,"OPTIONAL CHALLENGE: face the Warden echo with your new companion.
 Victory unlocks your second and final permanent companion choice.")
   UI.button(board,"Challenge the Warden echo",func():
    State.enemy_id="warden"

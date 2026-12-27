@@ -31,7 +31,7 @@ func main_menu():
  if not FileAccess.file_exists(State.SAVE): State.new_adventure()
  var title=UI.label(menu,"VERDANT OATH")
  title.add_theme_font_size_override("font_size",36)
- UI.label(menu,"The Bell Beneath the Woods\nFour-region campaign alpha\n")
+ UI.label(menu,"The Bell Beneath the Woods\nTwelve-chapter campaign · two endings\n")
  UI.button(menu,"Continue adventure",func(): get_tree().change_scene_to_file(State.travel_scene())).disabled=State.save_blocked
  if not State.save_notice.is_empty(): UI.label(menu,State.save_notice)
  UI.button(menu,"Settings",options.open)

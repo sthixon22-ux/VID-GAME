@@ -186,7 +186,14 @@ func refresh_skill_info():
   show_page("skills"))
  UI.label(info,"%s · %s SP · No level or victory requirements" % [node.rarity,node.cost])
  learn.disabled=learned or not missing.is_empty() or State.hero.points<int(node.cost) or not State.active_classes().has(selected_class)
- UI.label(info,"Your class roles are locked for this demo.\nAll learned class stat bonuses remain permanent even after future class changes.\nA full tree costs 60 shared SP. Earn 2 per level; a full tree normally takes level 30.\nOnly points and prerequisite paths gate nodes.")
+ if State.can_change_class():
+  UI.label(info,"Postgame role reassignment. Learned skills and owned gear are preserved; incompatible gear is stowed.")
+  for slot_ in ["primary","secondary_1","secondary_2"]:
+   var role=slot_
+   UI.button(info,"Assign "+selected_class+" as "+role.replace("_"," "),func():
+    if State.set_class_slot(role,selected_class):show_page("skills"))
+ else:UI.label(info,"Class roles remain fixed through the story. Reassign at the Vesper Archive inn after the ending.")
+ UI.label(info,"All learned class stat bonuses remain permanent. A full tree costs 60 shared SP; earn 2 per level. Only points and prerequisite paths gate nodes.")
  constrain_page(info)
 func _process(delta):
  time_+=delta
@@ -348,7 +355,7 @@ func build_companions():
   UI.button(left,"Save & return to title",func():
    State.save_game()
    get_tree().change_scene_to_file("res://scenes/title.tscn"))
- paragraph(left,"One active companion. Your first permanent choice follows the introductory quest; a second choice unlocks after the optional postgame Warden echo. Maximum two owned companions, forever. The temporary wolf is a loan, not a permanent choice.")
+ paragraph(left,"One active companion. Your first permanent choice follows the introductory quest; a second choice unlocks after the optional Warden echo. Maximum two owned companions, forever. The temporary wolf is a loan, not a permanent choice.")
  UI.label(left,"Active: "+State.companion_name())
  UI.label(left,"Behavior: "+State.hero.companion.behavior)
  for behavior in ["Attack","Support","Defend"]:
@@ -449,9 +456,11 @@ func build_journal():
   [journey.finished,"Return the living ember to Mira"],
   [not State.hero.companion.owned.is_empty(),"Choose your first permanent companion"]]
  for step in steps: paragraph(left,("✓ " if step[0] else "○ ")+step[1])
- paragraph(left,"Optional: unlock species mastery, train your companion, improve equipment, and challenge the postgame Warden echo from the village board.")
+ paragraph(left,"Optional: unlock species mastery, train your companion, improve equipment, and challenge the optional Warden echo from the village board.")
  if State.hero.journey.finished:
   paragraph(left,"MIREFEN: "+MirefenRules.goal(State.hero))
+  var campaign=ExpeditionRules.progress(State.hero)
+  if not campaign.ending.is_empty():paragraph(left,"CAMPAIGN COMPLETE · "+("Opposed Vaelor" if campaign.ending=="human_crown" else "Opposed Aldren")+" · Postgame exploration and archive role reassignment unlocked.")
   for region in ExpeditionRules.regions:
    if ExpeditionRules.accessible(State.hero,region):paragraph(left,region.to_upper()+": "+ExpeditionRules.goal(State.hero,region))
  for id in QuestBook.data:

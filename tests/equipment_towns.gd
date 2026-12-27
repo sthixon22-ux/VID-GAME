@@ -92,6 +92,14 @@ func run():
  State.choose_companion("spirit_fox")
  State.hero.gold=1000
  for region in TownServices.DOORS:
+  # All authorized towns are visited independently, including the two
+  # mutually exclusive final routes. This fixture is not a progression run.
+  var progress=ExpeditionRules.progress(State.hero)
+  progress.cleared=["sahir","kharholt","canopy","nivehold","galecrest","underdeep","cinderfall","mournglen","black_march"]
+  progress.ancestry_revealed=true;progress.seren_met=true
+  progress.ward_choices={"black_march0":"repair","black_march1":"break","black_march2":"repair"}
+  progress.allegiance="human_crown" if region=="demon_citadel" else ("demon_throne" if region=="aurel" else "")
+  State.hero.campaign.reported=true
   for door in TownServices.DOORS[region]:
    State.hero.journey.region=region
    State.remember_position(door[0])
@@ -107,7 +115,7 @@ func run():
    check(State.travel_scene()=="res://scenes/town_interior.tscn" and State.hero.town_visit.service==door[1],"Save/load resumes inside correct building")
    interior=await change(State.travel_scene())
    if door[1]=="inn":
-    State.hero.hp=1;State.hero.mp=0;State.hero.gold=100
+    State.hero.hp=1;State.hero.mp=0;State.hero.gold=TownServices.inn_price(region)+100
     var gold=int(State.hero.gold)
     interior.rest()
     check(State.hero.gold==gold-TownServices.inn_price(region) and State.hero.hp==State.stats().max_hp and State.hero.mp==State.stats().max_mp,"Inn charges exact price and restores party: "+region)
