@@ -41,9 +41,12 @@ func run():
    check(RoomLayout.contains(node.cells,chest.position),"Relocated vault lies inside authored room: "+id)
    check(chest.position.distance_to(node.MECHANISMS[i])>4.6,"Puzzle interaction no longer overlaps treasure: "+id)
    check(node.treasures.nearby(node.MECHANISMS[i]).is_empty(),"Approaching puzzle does not open chest: "+id)
-   node.hero.position=node.MECHANISMS[i]
+   # Approach the western puzzle from the north. Previously the
+   # unbounded exit test treated any z>1 as a dungeon exit, even 18 m away.
+   node.hero.position=node.MECHANISMS[i]+(Vector3(0,0,1.1) if i==0 else Vector3.ZERO)
+   check(node.prompt().contains("mechanism"),"Approaching puzzle shows the correct prompt")
    node.interact()
-   check(node.puzzle.get_parent().get_parent().visible,"E opens the intended puzzle panel")
+   check(not node.transitioning and node.puzzle.get_parent().get_parent().visible,"E opens the intended puzzle panel without exiting")
    node.puzzle.get_parent().get_parent().hide()
   check(ExpeditionRules.progress(State.hero).chests.is_empty(),"Checking mechanisms spends or claims no treasure")
  State.menu_page="companions"

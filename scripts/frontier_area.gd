@@ -241,7 +241,7 @@ func _process(delta):
 func prompt()->String:
  if not treasures.nearby(hero.position).is_empty():return "[E] Open treasure chest"
  if dungeon:
-  if hero.position.z>1:return "[E] Return to "+info.name
+  if hero.position.distance_to(Vector3(0,0,3))<2.5:return "[E] Return to "+info.name
   for p in MECHANISMS:
    if hero.position.distance_to(p)<2.4:return "[E] Inspect chamber mechanism"
   if hero.position.distance_to(BOSS)<4:return "[E] Speak with the guardian"
@@ -261,7 +261,7 @@ func interact():
  State.notice=""
  if treasures.open_near(hero.position):return
  if dungeon:
-  if hero.position.z>1:travel(region_id,Vector3(0,0,-46));return
+  if hero.position.distance_to(Vector3(0,0,3))<2.5:travel(region_id,Vector3(0,0,-46));return
   for i in MECHANISMS.size():
    if hero.position.distance_to(MECHANISMS[i])<2.4:mechanism(i);return
   if hero.position.distance_to(BOSS)<4:boss_intro()
