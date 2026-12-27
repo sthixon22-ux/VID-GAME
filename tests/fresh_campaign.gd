@@ -125,6 +125,30 @@ func buy_at(region:String,service:String,items:Array)->bool:
 func spend_earned_points():
  for node in State.classes[State.hero.primary].nodes:
   State.invest_skill(State.hero.primary,node.id)
+ # Once the first tree is complete, spend the real remaining earned
+ # points on the currently equipped weapon instead of hoarding them.
+ if State.hero.skills[State.hero.primary].has("mythic"):
+  var family=State.weapon_type()
+  for node in State.weapon_trees.get(family,[]):State.learn_weapon(family,node.id)
+# Bosses are normal-combat-only in the game. Act like a prepared
+# player: take safe offensive turns rather than repeatedly healing at
+# half HP when a tank has enough health to survive several more hits.
+func tactical_choice(sim)->String:
+ if not sim.enemy.get("boss",false) or int(sim.h.level)<16:return sim.auto_action()
+ if sim.charging:return "Defend"
+ var incoming=sim.damage(int(sim.enemy.attack)+3,sim.current_stat("defense"))
+ if sim.h.hp<maxf(float(sim.stats.max_hp)*.28,float(incoming)*2.3):return sim.auto_action()
+ if sim.legal("battle_elixir") and sim.h.hp<sim.stats.max_hp*.55 and sim.h.mp<sim.stats.max_mp*.18:return "battle_elixir"
+ if sim.h.mp<mini(14,maxi(7,int(sim.stats.max_mp*.27))) and sim.legal("battle_ether"):return "battle_ether"
+ var best="Attack"
+ var score=sim.estimated_damage("Attack")
+ for id in AbilityBook.available(sim.h)+AbilityBook.techniques(sim.h):
+  if not sim.legal(id):continue
+  var entry=AbilityBook.entry(id)
+  if entry.effect not in ["damage","magic","drain","rage","execute","pierce","frost","special","poison","root","mark"]:continue
+  var value=sim.estimated_damage(id)-float(entry.mp)*.25
+  if value>score:score=value;best=id
+ return best
 func fight()->bool:
  var battle=area()
  if not verify(battle.scene_file_path=="res://scenes/battle.tscn","Encounter starts normal combat"):return false
@@ -133,7 +157,7 @@ func fight()->bool:
  var initial_potions:int=State.hero.potions
  var rounds=0
  while battle.sim.outcome=="" and rounds<75:
-  var action=battle.sim.auto_action()
+  var action=tactical_choice(battle.sim)
   if not verify(battle.sim.legal(action),"Legal normal-battle choice "+str(action)):return false
   battle.act(action)
   while battle.busy:await get_tree().process_frame
@@ -310,6 +334,7 @@ func stock_at(region:String)->bool:
  if not verify(shop.scene_file_path=="res://scenes/character.tscn","Item merchant opens shop"):return false
  # Reasonable reserves, bought only with the earned purse and offered stock.
  var reserves={"potion":8,"ether":(8 if State.hero.level>=30 else 5) if build=="caster" else (5 if State.hero.level>=25 else 3),"treat":2}
+ if State.hero.level>=16:reserves["elixir"]=2
  for supply in reserves:
   var target=reserves[supply]
   while State.item_count(supply)<target:
@@ -322,6 +347,14 @@ func maintain_resources():
  if State.hero.mp<(State.stats().max_mp*.40 if build=="caster" else maxf(10,State.stats().max_mp*.20)) and State.item_count("ether")>0:State.use_item("ether")
  var companion=State.companion_record()
  if not companion.is_empty() and int(companion.hp)<State.companion_max_hp()*.5 and State.item_count("treat")>0:State.use_item("treat")
+func prepare_guardian():
+ # A player may prepare with owned supplies before engaging a boss.
+ if (State.hero.hp<State.stats().max_hp*.7 or State.hero.mp<State.stats().max_mp*.55) and State.item_count("elixir")>0:State.use_item("elixir")
+ else:
+  while State.hero.mp<State.stats().max_mp*.75 and State.item_count("ether")>0:State.use_item("ether")
+  while State.hero.hp<State.stats().max_hp*.8 and State.hero.potions>0:State.use_potion()
+ var record=State.companion_record()
+ while not record.is_empty() and int(record.hp)<State.companion_max_hp()*.85 and State.item_count("treat")>0:State.use_item("treat")
 func frontier_encounter(index:int)->bool:
  var node=area()
  if not move_to(node,node.mobs[index].model.position):return false
@@ -406,6 +439,7 @@ func run_frontier(region:String)->bool:
   if not verify(State.equip("Accessory","Chosen Oath Ring"),"Equip earned final oath ring"):return false
   var weapon={"sword":"Oathforged Sword","dagger":"Oathforged Dagger","caster":"Oathforged Staff"}[build]
   if not await buy_at(region,"weapons",[weapon]):return false
+  if build=="sword" and not await buy_at(region,"armor",["Oathforged Plate","Oathforged Shield"]):return false
  else:
   # Keep the last sword and armor; change the accessory only to an earned item.
   if not verify(State.equip("Accessory","Prismheart Pendant"),"Equip reward earned from Sahir"):return false
@@ -545,8 +579,9 @@ func finish_frontier_dungeon(region:String)->bool:
   if not await frontier_encounter(2):return false
  if not verify(ExpeditionRules.can_open(State.hero,region),"Solved "+region+" dungeon mechanisms through live buttons"):return false
  node=area()
- # Leave the remaining side-room foes optional. Boss follows legitimate
- # route; no restored health/XP or fabricated victory flags.
+ # Leave remaining side-room foes optional. Prepare with actual owned
+ # supplies before the guardian; no artificial restoration or victory flags.
+ prepare_guardian()
  if not await meet(node,node.BOSS,2.0):return false
  if not await fight():return false
  if not verify(ExpeditionRules.progress(State.hero).cleared.has(region),"Defeated and restored "+region+" guardian"):return false
@@ -612,6 +647,47 @@ func run():
  Engine.time_scale=8
  UserSettings.set_option("minimal_animations",true)
  UserSettings.set_option("muted",true)
+ if "--resume-vaelor-recovery" in OS.get_cmdline_user_args():
+  var valid=State.hero.profile.name=="Aster" and State.hero.primary=="Paladin" and State.hero.journey.region=="demon_citadel" and State.hero.hp==0 and ExpeditionRules.can_open(State.hero,"demon_citadel") and not ExpeditionRules.progress(State.hero).cleared.has("demon_citadel")
+  if not verify(valid,"Resume real defeated sword save without granting progress"):
+   get_tree().quit(1);return
+  await load_scene(State.travel_scene())
+  var finished=await rest_at("demon_citadel")
+  if finished:finished=await buy_at("demon_citadel","armor",["Oathforged Plate","Oathforged Shield"])
+  if finished:finished=await stock_at("demon_citadel")
+  if finished:finished=await rest_at("demon_citadel")
+  if finished:
+   spend_earned_points()
+   finished=await meet(area(),area().TOMB)
+  if finished:finished=await meet(area(),area().BOSS,2.0)
+  if finished:finished=await fight()
+  if finished:finished=verify(ExpeditionRules.progress(State.hero).ending=="human_crown" and ExpeditionRules.progress(State.hero).postgame,"Actual defeat recovery reached ending without repeating any enemy")
+  print("Earned sword defeat recovery: ",finished," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
+  get_tree().quit(0 if finished and failures==0 else 1);return
+ if "--resume-vaelor-preboss" in OS.get_cmdline_user_args():
+  var valid=State.hero.profile.name=="Aster" and State.hero.primary=="Paladin" and State.hero.journey.region=="vaelor_keep" and State.hero.hp>0 and ExpeditionRules.can_open(State.hero,"demon_citadel") and ExpeditionRules.progress(State.hero).allegiance=="human_crown" and not ExpeditionRules.progress(State.hero).cleared.has("demon_citadel")
+  if not verify(valid,"Authentic earned pre-Vaelor backup, not a fabricated checkpoint"):
+   get_tree().quit(1);return
+  await load_scene(State.travel_scene())
+  # The genuine backup is before the loss, with all guards and anchors
+  # already cleared. Walk back to town and purchase gear/rest normally.
+  var finished=await meet(area(),Vector3(0,0,3))
+  if finished:finished=await rest_at("demon_citadel")
+  if finished:finished=await buy_at("demon_citadel","armor",["Oathforged Plate","Oathforged Shield"])
+  if finished:finished=await stock_at("demon_citadel")
+  if finished:finished=await rest_at("demon_citadel")
+  if finished:
+   spend_earned_points()
+   finished=await meet(area(),area().TOMB)
+  if finished:finished=verify(ExpeditionRules.can_open(State.hero,"demon_citadel"),"Prior earned anchors remain cleared after preparation")
+  if finished:finished=await meet(area(),area().BOSS,2.0)
+  if finished:finished=await fight()
+  if finished:finished=verify(ExpeditionRules.progress(State.hero).ending=="human_crown" and ExpeditionRules.progress(State.hero).postgame,"Chosen ending achieved with owned supplies and earned skills")
+  if finished:
+   State.save_game();State.reset();State.load_game()
+   finished=verify(ExpeditionRules.progress(State.hero).ending=="human_crown" and ExpeditionRules.progress(State.hero).postgame,"Ending survives actual reload")
+  print("Earned prepared Vaelor checkpoint: ",finished," checks ",checks," failures ",failures," fights ",fights," rounds ",total_rounds," level ",State.hero.level," gold ",State.hero.gold)
+  get_tree().quit(0 if finished and failures==0 else 1);return
  if "--resume-finale" in OS.get_cmdline_user_args():
   var valid=State.hero.profile.name=="Aster" and State.hero.journey.region=="black_march" and ExpeditionRules.progress(State.hero).cleared.has("black_march") and State.hero.primary==BUILDS[build].primary
   if not verify(valid,"Resume authentic completed Black March save"):

@@ -765,7 +765,10 @@
     "gold": 600,
     "potions": 4,
     "ether": 3,
-    "equipment": ""
+    "equipment": "",
+    "supplies": {
+      "elixir": 1
+    }
   },
   "demon_citadel_wild_0": {
     "region": "demon_citadel",
@@ -837,7 +840,10 @@
     "gold": 600,
     "potions": 4,
     "ether": 3,
-    "equipment": ""
+    "equipment": "",
+    "supplies": {
+      "elixir": 1
+    }
   },
   "aurel_wild_0": {
     "region": "aurel",

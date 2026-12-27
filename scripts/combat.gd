@@ -466,6 +466,9 @@ func auto_action() -> String:
   if legal("Sacred Strike"): return "Sacred Strike"
   return "Attack"
  if charging: return "Defend"
+ # Do not get trapped at 4–7 MP with usable ethers and no meaningful
+ # spells. Elixirs remain finite paid supplies; using them costs a turn.
+ if legal("battle_elixir") and (h.hp<stats.max_hp*.38 or (h.hp<stats.max_hp*.65 and h.mp<stats.max_mp*.16)):return "battle_elixir"
  var available=AbilityBook.available(h)+AbilityBook.techniques(h)
  if h.hp<stats.max_hp/2:
   var healing=""
@@ -478,8 +481,10 @@ func auto_action() -> String:
    value+=float(art.get("ward",0))*2
    if value>healing_value:healing_value=value;healing=id
   if not healing.is_empty():return healing
+  if h.hp>=stats.max_hp*.42 and h.mp<10 and legal("battle_ether"):
+   return "battle_ether"
   if legal("items"):return "Items"
- if h.mp<4 and legal("battle_ether"):return "battle_ether"
+ if h.mp<mini(12,maxi(4,int(stats.max_mp*.25))) and legal("battle_ether"):return "battle_ether"
  var best="Attack"
  var score=estimated_damage("Attack")
  for id in available:

@@ -131,3 +131,32 @@ Removed stale “four-region/demo/postgame” labels from the title, class scree
 The initial final equipment/town fixture iterated the two mutually exclusive finale towns without setting the required oath, and still assumed all inn prices were below 100. The game's branch routing correctly redirected those unauthorized fixture states; updated the test setup to create a matching allegiance for each independent town check and fund the actual inn price. The real full finale routes already verified their shops/inns; the comprehensive town retest is underway.
 
 An exact clean git archive of the full-campaign commit passed ZIP integrity, fresh Godot 4.8 import and title scene smoke. A final archive will be generated after the QA checkpoint and any remaining fixes.
+
+## Final QA closeout — December 27, 2026
+
+The full campaign now has a successful **continuous fresh title-to-ending** Wizard/Sorcerer/Healer run: **2,075 checks passed, 113 unique authored normal battles, 686 rounds, no defeats or repeat farming, final level 55**. It confirmed the demon_throne choice in the actual UI, completed the royal keep, defeated Aldren, witnessed the ending and retained postgame after reload. The alternate Rogue/Assassin/Ranger journey used one genuinely earned character through all twelve chapters across linked saved continuations, 113 unique battles, without artificial progression or defeat.
+
+The continuous fresh Paladin/Ranger/Druid run cleanly completed 112 encounters and the entire campaign route to Vaelor, but its first final encounter ended in defeat after 38 rounds. Inspection of the actual saved hero revealed 48 unspent legal skill points, outdated shield/armor, and ten unspent ethers; the automated choice was trapped at 6 MP because its old threshold was below 4. This was a valuable late-game pacing regression rather than evidence that players needed to grind.
+
+Fixes: the auto policy now uses owned ethers before getting stranded below meaningful spell costs and consumes owned Royal Elixirs for critical HP/MP. Added final-tier, class-compatible plate and shield to the existing shops and one non-repeatable earned Royal Elixir in each final third vault. The improved earned-progression harness invests real remaining points in the equipped weapon, prepares with owned supplies, and uses normal boss tactical choices instead of treating all bosses as unattended auto-battles. No guardian HP or attack values were nerfed.
+
+- Genuine sword defeat recovery: from the unmodified defeat save, walked to inn and merchants, paid for new armor/stock/rest using earned gold, and navigated already-cleared chambers without repeating a single battle. Vaelor defeated in **13 rounds**, 54 checks, zero failures.
+- Genuine **pre-defeat** sword backup retest: used the real save immediately preceding that first final battle (never modified hero statistics, flag values or resources), returned to town by actual dungeon exit, used earned skill points, purchased appropriate plate/shield/elixirs and paid for rest, returned through the solved dungeon and won in **16 rounds**, 52 checks, zero failures, level 55. This demonstrates a no-repeat, no-defeat prepared route from the original earned playthrough through its final guardian and persisted ending.
+- Final-version earned continuation retests from both genuine uncommitted Black March saves passed: dagger/human_crown **182 checks, 10 unique battles, 43 rounds, level 55**; caster/demon_throne **164 checks, 10 unique battles, 37 rounds, level 55**. Both endings and branch locks persisted. Final fixture **108 checks**, including each final vault's unique recovery elixir and no repeat claim.
+- The comprehensive town fixture was sharded into two independent authorized-town sets to avoid its expanded runtime timeout. Both passed: **390 and 364 checks**, no failures, covering all thirteen towns including the two mutually exclusive finales, doors/counters/services, exact inn costs, return positions and actual save/reload.
+- All 29 prior logical regression suites passed (the town suite across its two shards). Postgame role fixture 15 and new combat supply fixture 5 also passed. Rechecked the original run (67), reliability (19), demo (160), frontier (162), frontier_balance (24), and finale fixtures following the supply-policy fix. Existing headless renderer null-material diagnostics are not evidence of a successful human visual test.
+- The clean full-campaign ZIP and updated postgame build ZIP both passed ZIP integrity, fresh Godot 4.8 import and title smoke. No Windows export templates/native Windows runtime were available to verify a standalone executable; deliver the complete importable Godot source project instead.
+
+**Campaign scope:** all twelve planned main-story dungeons, both finale destinations, different rulers and ending consequences, branch-aware postgame, every regional town service, preserved original twelve classes/skill trees/proficiencies, primary-only mythics, optional ten-win monster mastery, permanent companion rules and additive schema-four saves. The art and dialogue remain deliberately open to the creator's review; this is a near-finished playable campaign, not a claim of final visual polish or a human keyboard/mouse playthrough.
+
+Reproduce the fresh run with a new isolated test save directory:
+
+```sh
+godot --headless --editor --path . --import --quit
+XDG_DATA_HOME=/tmp/verdant-fresh-caster godot --headless --path . res://tests/fresh_campaign.tscn -- --build=caster --allegiance=demon_throne --through-complete
+XDG_DATA_HOME=/tmp/verdant-fresh-sword godot --headless --path . res://tests/fresh_campaign.tscn -- --build=sword --allegiance=human_crown --through-complete
+XDG_DATA_HOME=/tmp/verdant-towns-a godot --headless --path . res://tests/equipment_towns.tscn -- --town-group=0
+XDG_DATA_HOME=/tmp/verdant-towns-b godot --headless --path . res://tests/equipment_towns.tscn -- --town-group=1
+```
+
+The latest prepared Sword and Caster final tests are actual runtime evidence, not claims of a second full fresh run on the last tuning commit. Source changes are saved on the dedicated branch, leaving the creator's original download and main branch intact.

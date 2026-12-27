@@ -33,6 +33,11 @@ func open_near(pos:Vector3)->bool:
  State.hero.items.ether+=int(entry.ether)
  if not entry.equipment.is_empty():State.grant_item(entry.equipment)
  State.notice="Treasure: %s gold · %s potions · %s ether%s" % [entry.gold,entry.potions,entry.ether," · "+entry.equipment if not entry.equipment.is_empty() else ""]
+ for supply in entry.get("supplies",{}):
+  if InventoryBook.data.has(supply):
+   var count=maxi(0,int(entry.supplies[supply]))
+   State.hero.items[supply]=State.item_count(supply)+count
+   State.notice+=" · "+InventoryBook.data[supply].name+" ×"+str(count)
  chests[id].hide()
  Sound.cue("confirm")
  State.save_game()

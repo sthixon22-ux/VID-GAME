@@ -64,7 +64,7 @@ Seren’s witnessed conversation opens Black March. At the Obsidian Gate, examin
 
 The confirmed oath opens exactly one of the final strongholds. Supporting Aldren’s appeal leads to Vaelor’s Citadel of the Open Gate, where the hero releases forced tethers and binds voluntary anchors. Supporting Vaelor’s appeal leads to Capital Aurel and its Royal Keep, where court decrees are opened by presenting the appropriate evidence. Each has a distinct town, five room encounters, six wilderness encounters, unique ruler and boss phase, and its own epilogue. Neither choice is treated as the only righteous ending. Earlier ward decisions affect the crossing consequences; postgame preserves the chosen oath and permits continued exploration.
 
-All twelve main-story chapters and both alternative finales are implemented. The full campaign is undergoing complete regression verification. See [QA checkpoint](docs/COMPLETION_QA.md). See [completion QA](docs/COMPLETION_QA.md) for test evidence and limitations.
+All twelve main-story chapters and both alternative finales are implemented and verified in Godot’s headless runtime. See [Start here](START_HERE.md) for a spoiler-free launch guide and [QA checkpoint](docs/COMPLETION_QA.md) for exact test evidence and remaining visual review. See [completion QA](docs/COMPLETION_QA.md) for test evidence and limitations.
 
 ## Equipment, materials and enterable towns
 

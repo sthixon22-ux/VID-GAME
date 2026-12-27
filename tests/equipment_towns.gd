@@ -91,7 +91,13 @@ func run():
  State.hero.journey.finished=true
  State.choose_companion("spirit_fox")
  State.hero.gold=1000
- for region in TownServices.DOORS:
+ var towns=TownServices.DOORS.keys()
+ # The campaign now has thirteen towns (including exclusive finale
+ # branches). CI may shard town visits into halves to avoid timeout.
+ var midpoint=ceili(towns.size()/2.0)
+ if "--town-group=0" in OS.get_cmdline_user_args():towns=towns.slice(0,midpoint)
+ elif "--town-group=1" in OS.get_cmdline_user_args():towns=towns.slice(midpoint)
+ for region in towns:
   # All authorized towns are visited independently, including the two
   # mutually exclusive final routes. This fixture is not a progression run.
   var progress=ExpeditionRules.progress(State.hero)

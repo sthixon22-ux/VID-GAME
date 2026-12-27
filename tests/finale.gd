@@ -79,6 +79,10 @@ func run():
    area=await load_area(ExpeditionRules.scene(State.hero.journey.region))
    check(area.walkable(pos) and not area.final_gates[i].model.visible,"Reload restores final passage")
   check(ExpeditionRules.can_open(State.hero,region) and reachable(area,area.BOSS),"All mechanisms open chosen ruler")
+  var chest_id=area.area+"_vault_2"
+  var count=State.item_count("elixir")
+  check(area.treasures.open_near(area.treasures.chests[chest_id].position) and State.item_count("elixir")==count+1,"Final vault contains one actual recovery elixir")
+  check(not area.treasures.open_near(area.treasures.chests[chest_id].position) and State.item_count("elixir")==count+1,"Final recovery supply cannot be farmed")
   var species:String=area.info.boss
   check(species==("vaelor" if branch=="human_crown" else "aldren"),"Correct distinct final king")
   var sim=Combat.new(State.hero,State.stats(),species);sim.h.hp=9999;sim.enemy_hp=roundi(sim.enemy.hp*.4);sim.turns=1
