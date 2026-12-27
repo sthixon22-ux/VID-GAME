@@ -17,6 +17,7 @@ const ABILITY_CLIPS={
  "Thunderhoof":"Attack_Kick","Wind of the Road":"Idle_2","Dawn Charge":"Attack_Headbutt",
  "Spirit Spark":"Attack","Moonlit Renewal":"Idle_2_HeadLow","Sanctuary Bloom":"Idle_2",
  "Stonefist":"Melee_Hook","Granite Shelter":"Idle_FoldArms","Mountain Ward":"Spell_Simple_Shoot"}
+static var clip_libraries:Dictionary={}
 var companion_id=""
 var profile:Dictionary
 var body:Node3D
@@ -60,14 +61,21 @@ func _init(id:String="intro_wolf",bonded_:bool=true):
  else:player=model.find_children("*","AnimationPlayer",true,false)[0]
  for field in ["idle","walk","run","attack","support","guard","hit","death"]:
   profile[field]=resolve_clip(profile[field])
- # Private libraries: changing loop flags must not mutate another instance/source.
- for name_ in player.get_animation_library_list():
-  var library=player.get_animation_library(name_).duplicate(true)
-  player.remove_animation_library(name_)
-  player.add_animation_library(name_,library)
- for clip in player.get_animation_list():
-  var animation=player.get_animation(clip)
-  animation.loop_mode=Animation.LOOP_LINEAR if clip in [profile.idle,profile.walk,profile.run,profile.guard] else Animation.LOOP_NONE
+ # Configured clips are immutable after this point. Share one library per
+ # source/loop signature rather than duplicating every animation track for
+ # every marsh sentinel, follower, menu preview and battle actor.
+ var signature=path+"|"+str([profile.idle,profile.walk,profile.run,profile.guard])
+ if not clip_libraries.has(signature):
+  var configured={}
+  for name_ in player.get_animation_library_list():
+   var library:AnimationLibrary=player.get_animation_library(name_).duplicate(true)
+   for clip in library.get_animation_list():
+    var full_name=String(clip) if String(name_).is_empty() else String(name_)+"/"+String(clip)
+    library.get_animation(clip).loop_mode=Animation.LOOP_LINEAR if full_name in [profile.idle,profile.walk,profile.run,profile.guard] else Animation.LOOP_NONE
+   configured[name_]=library
+  clip_libraries[signature]=configured
+ for name_ in player.get_animation_library_list():player.remove_animation_library(name_)
+ for name_ in clip_libraries[signature]:player.add_animation_library(name_,clip_libraries[signature][name_])
  if companion_id=="intro_wolf":
   for mesh in model.find_children("*","MeshInstance3D",true,false):
    for index in range(mesh.mesh.get_surface_count()):
@@ -140,7 +148,7 @@ func play_action(label:String)->float:
  action_remaining=duration/speed
  return duration
 func play_reaction():
- if locked_pose:return
+ if locked_pose or not player.has_animation(profile.hit):return
  var speed:float=UserSettings.battle_speed if battle else 1.0
  player.speed_scale=player.get_animation(profile.hit).length/.4*speed
  player.play(profile.hit,.05)

@@ -14,7 +14,7 @@ func _ready():
  camera=Camera3D.new();world.add_child(camera);camera.current=true;camera.fov=27
 func show_speaker(who:String):
  if identity==who:
-  render_target_update_mode=SubViewport.UPDATE_ALWAYS
+  render_target_update_mode=SubViewport.UPDATE_ONCE
   return
  identity=who
  if model:world.remove_child(model);model.queue_free()
@@ -41,4 +41,4 @@ func show_speaker(who:String):
  else:
   var bounds=GearVisual.bounds(model);var height=maxf(bounds.size.y,1)
   camera.position=Vector3(0,height*.74,height*1.25);camera.look_at(Vector3(0,height*.64,0))
- render_target_update_mode=SubViewport.UPDATE_ALWAYS
+ render_target_update_mode=SubViewport.UPDATE_ONCE

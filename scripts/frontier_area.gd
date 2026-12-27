@@ -99,7 +99,7 @@ func _ready():
  auto_panel.fight_requested.connect(func():start_battle(pending,true))
  auto_panel.closed.connect(func():
   grace=3
-  if State.hero.hp<=0:get_tree().change_scene_to_file.call_deferred(State.travel_scene()))
+  if auto_panel.defeated:get_tree().change_scene_to_file.call_deferred(State.travel_scene()))
  menu=UI.panel(self,Vector2(410,100),Vector2(470,490));menu.get_parent().get_parent().hide()
  UI.label(menu,info.title if dungeon else info.town)
  for pair in [["Inventory & healing","inventory"],["Equipment","equipment"],["Class skill trees","skills"],["Weapon skill trees","weapons"],["Companion","companions"],["Journal","journal"]]:
@@ -679,6 +679,7 @@ func walkable(p:Vector3)->bool:
   if offset.length_squared()<1.0:return false
  return true
 func _process(delta):
+ if is_instance_valid(auto_panel) and auto_panel.defeated:return
  clock+=delta;grace=maxf(0,grace-delta)
  var direction=Vector3.ZERO
  if not modal():

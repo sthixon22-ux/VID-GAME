@@ -37,7 +37,7 @@ func _ready():
  auto_panel.fight_requested.connect(func(): start_normal_battle(pending_species,pending_id))
  auto_panel.closed.connect(func():
   contact_grace=3.0
-  if State.hero.hp<=0 and is_instance_valid(hero): hero.position=Vector3.ZERO)
+  if auto_panel.defeated:get_tree().change_scene_to_file.call_deferred(State.travel_scene()))
  options=OptionsPanel.new()
  add_child(options)
  forest=Forest.new()
@@ -130,13 +130,13 @@ func _unhandled_input(event):
     else: get_tree().change_scene_to_file(State.travel_scene())
    KEY_R:
     if hero.position.length()<3:
-     State.hero.hp=State.stats().max_hp
-     State.hero.mp=State.stats().max_mp
-     State.restore_companion()
+     State.restore()
+     State.mark_rest_checkpoint("forest","camp")
      State.save_game()
      message="Rested at camp. Hero and companion restored."
     else: message="Return to the central clearing to rest."
 func _process(delta):
+ if is_instance_valid(auto_panel) and auto_panel.defeated:return
  if not modal_active():
   var orbit=CameraOrbit.step(yaw,pitch,delta)
   yaw=orbit.x

@@ -1,9 +1,15 @@
 class_name Art
 extends RefCounted
+# Primitive geometry is immutable. Reuse common boxes/spheres/cylinders
+# rather than creating thousands of identical GPU meshes every area load.
+static var box_meshes:Dictionary={}
+static var primitive_meshes:Dictionary={}
 static func box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
  var mesh=MeshInstance3D.new()
- var shape=BoxMesh.new()
- shape.size=size
+ var shape:BoxMesh=box_meshes.get(size)
+ if shape==null:
+  shape=BoxMesh.new();shape.size=size
+  if box_meshes.size()<512:box_meshes[size]=shape
  mesh.mesh=shape
  mesh.position=pos
  var material=StandardMaterial3D.new()
@@ -13,25 +19,22 @@ static func box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> Me
  return mesh
 static func shape(parent: Node3D, pos: Vector3, scale_: Vector3, color: Color, kind: String="sphere") -> MeshInstance3D:
  var mesh=MeshInstance3D.new()
- if kind=="cone":
-  var cone=CylinderMesh.new()
-  cone.top_radius=0.0
-  cone.bottom_radius=0.5
-  cone.height=1.0
-  cone.radial_segments=16
-  mesh.mesh=cone
- elif kind=="cylinder":
-  var cylinder=CylinderMesh.new()
-  cylinder.top_radius=0.5
-  cylinder.bottom_radius=0.5
-  cylinder.height=1.0
-  cylinder.radial_segments=20
-  mesh.mesh=cylinder
- else:
-  var sphere=SphereMesh.new()
-  sphere.radial_segments=24
-  sphere.rings=12
-  mesh.mesh=sphere
+ var shape:PrimitiveMesh=primitive_meshes.get(kind)
+ if shape==null:
+  if kind=="cone":
+   var cone=CylinderMesh.new()
+   cone.top_radius=0.0;cone.bottom_radius=0.5;cone.height=1.0;cone.radial_segments=16
+   shape=cone
+  elif kind=="cylinder":
+   var cylinder=CylinderMesh.new()
+   cylinder.top_radius=.5;cylinder.bottom_radius=.5;cylinder.height=1.;cylinder.radial_segments=20
+   shape=cylinder
+  else:
+   var sphere=SphereMesh.new()
+   sphere.radial_segments=24;sphere.rings=12
+   shape=sphere
+  primitive_meshes[kind]=shape
+ mesh.mesh=shape
  mesh.position=pos
  mesh.scale=scale_
  var material=StandardMaterial3D.new()

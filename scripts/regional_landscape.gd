@@ -132,6 +132,7 @@ static func cover(root:Node3D,region:String,min_x:float,max_x:float,min_z:float,
  var multi=MultiMesh.new();multi.transform_format=MultiMesh.TRANSFORM_3D
  multi.mesh=ground_mesh(region);multi.instance_count=points.size()
  for i in points.size():multi.set_instance_transform(i,points[i])
+ multi.custom_aabb=AABB(Vector3(min_x-1,-1,min_z-1),Vector3(max_x-min_x+2,3,max_z-min_z+2))
  mesh.multimesh=multi
  var mat=CreatureSculpt.clay(Color.WHITE,0.,.95);mat.vertex_color_use_as_albedo=true;mesh.material_override=mat
  mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

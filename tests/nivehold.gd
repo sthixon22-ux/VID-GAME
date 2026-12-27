@@ -67,6 +67,6 @@ func run():
  check(ExpeditionRules.progress(earlier).warmth.is_empty() and ExpeditionRules.progress(earlier).ice_switches.is_empty(),"Existing saves receive empty warmth and ice state")
  var sim=Combat.new(State.hero,State.stats(),"frost_warden");sim.h.hp=9999;sim.turns=1;sim.enemy_turn()
  check(sim.charging and sim.events.any(func(e):return e.text.contains("Whiteout")),"Frost guardian telegraphs Whiteout")
- State.retreat_to_safety();check(State.hero.journey.region=="nivehold","Defeat retreats to Snowmere")
+ State.mark_rest_checkpoint("nivehold");State.retreat_to_safety();check(State.hero.journey.region=="interior" and State.hero.town_visit.region=="nivehold","Defeat retreats to Snowmere")
  print("Nivehold fixture checks: ",checks," failures ",failures)
  get_tree().quit(0 if failures==0 else 1)

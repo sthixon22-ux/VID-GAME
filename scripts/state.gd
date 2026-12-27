@@ -36,6 +36,7 @@ func reset():
  hero.puzzles={"dials":[0,0,0],"sequence":[],"solved":[]}
  hero.town_visit={"region":"forest","service":"weapons","name":"Town service","position":[0,0,0]}
  hero.campaign=MirefenRules.defaults()
+ hero.checkpoint={"region":"forest","kind":"camp"}
  hero.world_version=8
  hero.progression_version=GameRules.PROGRESSION_VERSION
  hero.progression_archive={}
@@ -190,6 +191,7 @@ func load_game():
  if not data.is_empty():
   # Loading a legacy save must not inherit campaign flags from the running session.
   hero.campaign=MirefenRules.defaults()
+  hero.checkpoint={"region":"forest","kind":"camp"}
   var legacy_skills=not data.has("skills")
   var saved_visit:Array=[]
   if data.get("town_visit") is Dictionary and data.town_visit.get("position") is Array:saved_visit=data.town_visit.position.duplicate()
@@ -225,6 +227,8 @@ func load_game():
   var pos=hero.journey.position
   return_position=Vector3(float(pos[0]),float(pos[1]),float(pos[2]))
   field_reveal_area=str(hero.campaign.get("field_reveal_area",""))
+  # Old versions could save a defeated hero with no recovery. Repair safely.
+  if hero.hp<=0 and hero.profile.created:retreat_to_safety()
 func can_mythic(class_name_: String) -> bool:
  return hero.primary==class_name_ and skill_active(class_name_,"mythic")
 
@@ -254,14 +258,34 @@ func travel_scene() -> String:
  if hero.journey.region=="mirefen": return "res://scenes/mirefen.tscn"
  if hero.journey.region=="reliquary": return "res://scenes/reliquary.tscn"
  return "res://scenes/world.tscn"
+func mark_rest_checkpoint(region:String,kind:String="inn"):
+ if kind=="camp":
+  hero.checkpoint={"region":"forest","kind":"camp"}
+ elif TownServices.DOORS.has(region):
+  hero.checkpoint={"region":region,"kind":"inn"}
 func retreat_to_safety():
- if ExpeditionRules.is_area(hero.journey.region):
-  hero.journey.region=ExpeditionRules.region_for(hero.journey.region)
-  remember_position(Vector3(0,0,7))
-  return
- var marsh=hero.journey.region in ["mirefen","reliquary"]
- hero.journey.region="mirefen" if marsh else "forest"
- remember_position(Vector3(0,0,-10) if marsh else Vector3.ZERO)
+ # Only an actually completed paid rest records an inn. Death must not
+ # teleport to an unvisited inn, award a victory, or erase story progress.
+ var checkpoint:Dictionary=hero.get("checkpoint",{"region":"forest","kind":"camp"})
+ var region=str(checkpoint.get("region","forest"))
+ var found=false
+ if checkpoint.get("kind","camp")=="inn" and TownServices.DOORS.has(region) and TravelRules.discovered(hero).has(region):
+  for door in TownServices.DOORS[region]:
+   if door[1]!="inn":continue
+   hero.town_visit={"region":region,"service":"inn","name":door[2],"position":[door[0].x,0,door[0].z+1.1]}
+   hero.journey.region="interior"
+   shop_id=TownServices.shop(region,"inn")
+   remember_position(Vector3(0,0,3.5))
+   notice="You wake at "+str(door[2])+". HP, MP and companion restored."
+   found=true
+   break
+ if not found:
+  hero.journey.region="forest"
+  remember_position(Vector3.ZERO)
+  notice="You wake at Willowbrook camp. HP, MP and companion restored."
+ restore()
+ if not companion_record().is_empty():companion_record().field_used=false
+ TravelRules.breadcrumb(str(hero.journey.region),"defeat recovered at "+region)
 func restore():
  hero.hp=stats().max_hp
  hero.mp=stats().max_mp

@@ -40,6 +40,10 @@ static func shell(root:Node3D,cells:Dictionary,color:Color,gaps:Array=[]):
  multi.instance_count=solid_cells.size()
  for i in solid_cells.size():
   multi.set_instance_transform(i,Transform3D(Basis.IDENTITY,Vector3(solid_cells[i].x*2,-.14,solid_cells[i].y*2)))
+ if not solid_cells.is_empty():
+  var bounds=AABB(Vector3(solid_cells[0].x*2-1,-.28,solid_cells[0].y*2-1),Vector3(2,.28,2))
+  for c in solid_cells:bounds=bounds.merge(AABB(Vector3(c.x*2-1,-.28,c.y*2-1),Vector3(2,.28,2)))
+  multi.custom_aabb=bounds.grow(.1)
  var tile_batch=MultiMeshInstance3D.new();tile_batch.multimesh=multi;tile_batch.material_override=floor_
  tile_batch.name="MosaicFloor";root.add_child(tile_batch)
  for cell in cells:

@@ -57,8 +57,12 @@ static func ambience(root:Node):
  root.add_child(player)
  player.volume_db=UserSettings.effects_db-10
  player.finished.connect(player.play)
- UserSettings.changed.connect(func():
+ var apply=func():
+  if not is_instance_valid(player):return
   player.volume_db=UserSettings.effects_db-10
-  player.stream_paused=UserSettings.muted)
+  player.stream_paused=UserSettings.muted
+ UserSettings.changed.connect(apply)
+ player.tree_exiting.connect(func():
+  if UserSettings.changed.is_connected(apply):UserSettings.changed.disconnect(apply),CONNECT_ONE_SHOT)
  player.stream_paused=UserSettings.muted
  if DisplayServer.get_name()!="headless":player.play()

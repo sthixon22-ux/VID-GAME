@@ -69,7 +69,7 @@ func _ready() -> void:
  auto_panel.fight_requested.connect(func(): _normal_battle(pending_index))
  auto_panel.closed.connect(func():
   grace=3.0
-  if State.hero.hp<=0:get_tree().change_scene_to_file.call_deferred(State.travel_scene()))
+  if auto_panel.defeated:get_tree().change_scene_to_file.call_deferred(State.travel_scene()))
  treasures=TreasureField.new("mirefen");add_child(treasures)
  Sound.theme_("woodland")
  MarshArt.ambience(self)
@@ -151,6 +151,7 @@ func _unhandled_input(event: InputEvent) -> void:
    _refresh_menu()
 
 func _process(delta: float) -> void:
+ if is_instance_valid(auto_panel) and auto_panel.defeated:return
  if not dialogue.active and not options.active and not menu.get_parent().get_parent().visible and not auto_panel.active:
   var orbit=CameraOrbit.step(yaw,pitch,delta)
   yaw=orbit.x

@@ -35,7 +35,7 @@ func _ready():
  auto_panel.fight_requested.connect(func(): start_battle(State.enemy_id,State.encounter_id,true))
  auto_panel.closed.connect(func():
   contact_grace=3.0
-  if State.hero.hp<=0: get_tree().change_scene_to_file.call_deferred("res://scenes/world.tscn"))
+  if auto_panel.defeated: get_tree().change_scene_to_file.call_deferred(State.travel_scene()))
  options=OptionsPanel.new()
  add_child(options)
  build_dungeon()
@@ -164,6 +164,7 @@ func _unhandled_input(event):
    KEY_ESCAPE: pause_menu.get_parent().get_parent().visible=not pause_menu.get_parent().get_parent().visible
    KEY_F5: State.save_game()
 func _process(delta):
+ if is_instance_valid(auto_panel) and auto_panel.defeated:return
  if not auto_panel.active and not options.active and not dialogue.active and not pause_menu.get_parent().get_parent().visible and not puzzle_panel.get_parent().get_parent().visible and not encounter_busy:
   var orbit=CameraOrbit.step(yaw,pitch,delta)
   yaw=orbit.x

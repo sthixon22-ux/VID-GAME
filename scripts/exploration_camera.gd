@@ -14,7 +14,9 @@ func update_view(focus: Vector3, desired_offset: Vector3, delta: float):
   smooth_direction=direction
   distance=desired_distance
   initialized=true
- else: smooth_direction=smooth_direction.lerp(direction,1.0-exp(-12.0*delta)).normalized()
+ else:
+  var blended=smooth_direction.lerp(direction,1.0-exp(-12.0*delta))
+  smooth_direction=direction if blended.length_squared()<.0001 else blended.normalized()
  var query=PhysicsShapeQueryParameters3D.new()
  var shape=SphereShape3D.new()
  shape.radius=RADIUS
@@ -30,5 +32,7 @@ func update_view(focus: Vector3, desired_offset: Vector3, delta: float):
  # Pull in immediately; ease out only after an obstruction has cleared.
  distance=minf(safe_distance,lerpf(distance,safe_distance,1.0-exp(-5.0*delta))) if safe_distance>distance else safe_distance
  position=focus+smooth_direction*distance
- near=0.06
+ # A modest near plane and bounded far plane improve depth precision.
+ near=0.12 if distance>.45 else .04
+ far=150.0
  look_at(focus)

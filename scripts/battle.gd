@@ -7,6 +7,8 @@ var status: Label
 var log_label: Label
 var commands: VBoxContainer
 var busy=false
+var settled=false
+var leaving=false
 var dialogue: Dialogue
 var hero_bar: ProgressBar
 var enemy_bar: ProgressBar
@@ -128,7 +130,7 @@ func companion_menu():
    main_menu())
  UI.button(commands,"Back",main_menu)
 func act(action: String):
- if busy or options.active or dialogue.active or not sim.legal(action): return
+ if busy or settled or leaving or options.active or dialogue.active or not sim.legal(action): return
  TravelRules.breadcrumb(str(State.hero.journey.region),"battle "+sim.species+" action "+action)
  busy=true
  commands.get_parent().get_parent().hide()
@@ -176,6 +178,8 @@ func act(action: String):
  if sim.outcome!="": finish()
  else: main_menu()
 func finish():
+ if settled or leaving:return
+ settled=true
  commands.get_parent().get_parent().show()
  if actors.Hero.has_method("play_action"): actors.Hero.play_action("Victory" if sim.outcome=="Victory" else "Defeat")
  if sim.wolf_hp>0 and actors.Wolf is CompanionActor:actors.Wolf.play_action("Victory" if sim.outcome=="Victory" else "Defeat")
@@ -208,7 +212,7 @@ func finish():
  clear_menu()
  if sim.outcome=="Victory":
   log_label.text="Victory! +%s XP · +%s gold · %s\n%s" % [sim.enemy.xp,State.last_reward.get("total",int(sim.enemy.gold)),"Potion found!" if State.hero.potions>previous else "No item drop.","The guardian is free. Bring the living ember to Mira." if sim.species=="warden" else ("The seal is now unguarded. Cleanse it with E." if sim.species=="mossling" else ("The water covenant is restored." if sim.species=="reliquary_keeper" else "%s normal victories: %s/10" % [sim.enemy.name,State.species_wins(sim.species)]))]
- else: log_label.text="Defeat. Retreat to safety and rest at the inn or camp to recover."
+ else: log_label.text="Defeat. You will wake fully restored at your last rest checkpoint."
  if sim.outcome=="Victory" and not ExpeditionRules.boss_region(sim.species).is_empty():
   log_label.text="Victory! +%s XP · +%s gold\nGuardian restored. Return to %s." % [sim.enemy.xp,State.last_reward.get("total",int(sim.enemy.gold)),ExpeditionRules.regions[ExpeditionRules.boss_region(sim.species)].quest_npc]
  if sim.outcome=="Victory" and sim.species=="reliquary_keeper":log_label.text+="\nThe oath is quiet. Return to Iona in Reedcross."
@@ -224,9 +228,11 @@ func finish():
   UI.button(commands,"Speak with the guardian",func():dialogue.show_id(key,func():
    ExpeditionRules.complete_guardian_dialogue(ExpeditionRules.boss_region(sim.species))
    return_to_adventure()))
- else: UI.button(commands,"Continue adventure",return_to_adventure)
+ else: UI.button(commands,"Recover at checkpoint" if sim.outcome=="Defeat" else "Continue adventure",return_to_adventure)
 func return_to_adventure():
- get_tree().change_scene_to_file(State.travel_scene())
+ if leaving or not is_inside_tree():return
+ leaving=true
+ get_tree().change_scene_to_file.call_deferred(State.travel_scene())
 
 func impact(target: Node3D, healing: bool, action: String):
  var color_=Color("91e8ac") if healing else (Color("ffe09a") if action in ["Sacred Strike","Dawn Avatar"] else Color("ffd0a3"))

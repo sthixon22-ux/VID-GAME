@@ -1,6 +1,6 @@
 class_name SaveStore
 extends RefCounted
-const VERSION=4
+const VERSION=5
 static func inspect(path: String) -> Dictionary:
  if not FileAccess.file_exists(path): return {}
  var parser=JSON.new()
@@ -43,7 +43,7 @@ static func write_hero(hero: Dictionary, path: String) -> bool:
  return DirAccess.rename_absolute(temporary,path)==OK
 
 static func valid_nested(data: Dictionary) -> bool:
- for key in ["profile","journey","exploration","skills","class_mastery","weapon_mastery","weapon_skills","monsters","demo","items","side_quests","puzzles","campaign","town_visit"]:
+ for key in ["profile","journey","exploration","skills","class_mastery","weapon_mastery","weapon_skills","monsters","demo","items","side_quests","puzzles","campaign","town_visit","checkpoint"]:
   if data.has(key) and not data[key] is Dictionary: return false
  for key in ["secondary","inventory"]:
   if data.has(key) and not string_array(data[key]): return false
@@ -91,6 +91,11 @@ static func valid_nested(data: Dictionary) -> bool:
   if field=="sequence" and puzzles[field].size()>3: return false
   for value in puzzles[field]:
    if not numeric(value) or value<0 or value>(3 if field=="dials" else 2): return false
+ var checkpoint:Dictionary=data.get("checkpoint",{})
+ if not checkpoint.is_empty():
+  if checkpoint.get("kind","") not in ["inn","camp"]:return false
+  if not checkpoint.get("region","") is String or not TownServices.DOORS.has(checkpoint.region):return false
+  if checkpoint.kind=="camp" and checkpoint.region!="forest":return false
  var visit:Dictionary=data.get("town_visit",{})
  if not visit.is_empty():
   if not TownServices.DOORS.has(visit.get("region","")):return false

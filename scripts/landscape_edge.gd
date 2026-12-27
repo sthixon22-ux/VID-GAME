@@ -152,10 +152,6 @@ static func trail(root:Node3D,points:Array,width:float,material:Material):
  st.generate_normals()
  var path=MeshInstance3D.new()
  path.mesh=st.commit()
- if material is ShaderMaterial and material.shader.resource_path.ends_with("fantasy_ground.gdshader"):
-  var ribbon=material.duplicate()
-  ribbon.set_shader_parameter("ribbon",true)
-  path.material_override=ribbon
- else:path.material_override=material
+ path.material_override=material
  path.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  root.add_child(path)

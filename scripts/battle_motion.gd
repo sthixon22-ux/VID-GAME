@@ -124,6 +124,7 @@ static func present(host: Node3D, actor: Node3D, target: Node3D, label: String) 
  var bow_shot=actor is HeroVisual and actor.weapon_family=="bow" and actor.weapon_action
  if bow_shot:actor.set_meta("shot_target_world",target.global_position+Vector3.UP*1.2)
  await host.get_tree().create_timer(UserSettings.duration(duration*(.82 if bow_shot else .38))).timeout
+ if not is_instance_valid(host) or not host.is_inside_tree() or not is_instance_valid(actor) or not is_instance_valid(target):return duration
  var bespoke=ThematicEffects.show(host,actor,target,label)
  if bow_shot or bespoke:return duration
  var point=target.position

@@ -69,8 +69,10 @@ func advance():
   panel.hide()
   face_view.render_target_update_mode=SubViewport.UPDATE_DISABLED
   face_view.identity=""
+  var done=callback
+  callback=Callable()
   closed.emit()
-  if callback.is_valid(): callback.call()
+  if done.is_valid(): done.call()
 func _input(event):
  if active and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_E,KEY_SPACE,KEY_ENTER]:
   # Advancing may change scenes and detach this node from its viewport.

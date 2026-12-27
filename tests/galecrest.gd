@@ -77,6 +77,6 @@ func run():
  check(sim.charging and sim.events.any(func(e):return e.text.contains("Thunderbreak")),"Guardian telegraphs Thunderbreak")
  sim.guarding=true;sim.turns=2;sim.enemy_turn()
  check(sim.sunder==8,"Defending charged strike exposes grounded armor")
- State.retreat_to_safety();check(State.hero.journey.region=="galecrest","Retreat returns to port")
+ State.mark_rest_checkpoint("galecrest");State.retreat_to_safety();check(State.hero.journey.region=="interior" and State.hero.town_visit.region=="galecrest","Retreat returns to port")
  print("Galecrest fixture checks: ",checks," failures ",failures)
  get_tree().quit(0 if failures==0 else 1)

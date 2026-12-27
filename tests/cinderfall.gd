@@ -72,6 +72,6 @@ func run():
  check(ExpeditionRules.can_open(State.hero,"cinderfall") and reachable(area,area.BOSS),"All cooling channels open boss")
  var malformed=State.hero.duplicate(true);malformed.campaign.expedition.coolant_settings={"cinderfall0":[4,0]}
  check(not SaveStore.valid_nested(malformed),"Invalid settings cannot overwrite saves")
- State.retreat_to_safety();check(State.hero.journey.region=="cinderfall","Retreat to camp")
+ State.mark_rest_checkpoint("cinderfall");State.retreat_to_safety();check(State.hero.journey.region=="interior" and State.hero.town_visit.region=="cinderfall","Retreat to camp")
  print("Cinderfall fixture checks: ",checks," failures ",failures)
  get_tree().quit(0 if failures==0 else 1)

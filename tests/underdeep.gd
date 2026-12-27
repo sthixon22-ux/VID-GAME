@@ -80,6 +80,6 @@ func run():
  check(p.ancestry_revealed and State.hero.primary=="Monk" and State.hero.secondary==["Warrior","Rogue"],"Reveal persists without changing classes")
  var malformed=State.hero.duplicate(true);malformed.campaign.expedition.ancestry_revealed="yes"
  check(not SaveStore.valid_nested(malformed),"Malformed reveal rejected")
- State.retreat_to_safety();check(State.hero.journey.region=="underdeep","Defeat retreats to Vesper")
+ State.mark_rest_checkpoint("underdeep");State.retreat_to_safety();check(State.hero.journey.region=="interior" and State.hero.town_visit.region=="underdeep","Defeat retreats to Vesper")
  print("Underdeep fixture checks: ",checks," failures ",failures)
  get_tree().quit(0 if failures==0 else 1)

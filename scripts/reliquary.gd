@@ -57,7 +57,7 @@ func _ready() -> void:
  auto_panel.fight_requested.connect(_sentinel_battle)
  auto_panel.closed.connect(func():
   grace=3
-  if State.hero.hp<=0:get_tree().change_scene_to_file.call_deferred(State.travel_scene()))
+  if auto_panel.defeated:get_tree().change_scene_to_file.call_deferred(State.travel_scene()))
  sentinel=Art.actor("DrownedSentinel")
  add_child(sentinel)
  sentinel.position=SENTINEL
@@ -137,6 +137,7 @@ func _unhandled_input(event: InputEvent) -> void:
   KEY_ESCAPE: options.open()
 
 func _process(delta: float) -> void:
+ if is_instance_valid(auto_panel) and auto_panel.defeated:return
  if not options.active and not auto_panel.active and not dialogue.active:
   var orbit=CameraOrbit.step(yaw,pitch,delta)
   yaw=orbit.x

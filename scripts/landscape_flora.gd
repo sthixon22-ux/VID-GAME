@@ -106,6 +106,7 @@ static func tree(root:Node3D,pos:Vector3,size_:float=1.0):
    actor.remove_child(child);child.queue_free()
  var trunk_mesh=MeshInstance3D.new();trunk_mesh.mesh=trunk.commit()
  trunk_mesh.material_override=bark;actor.add_child(trunk_mesh)
+ multi.custom_aabb=AABB(Vector3(-4,1,-4),Vector3(8,8,8))
  clusters.multimesh=multi;clusters.material_override=paint()
  actor.add_child(clusters)
  return actor

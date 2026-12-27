@@ -7,6 +7,7 @@ var content: VBoxContainer
 var shade: ColorRect
 var species="goblin"
 var resolved=false
+var defeated=false
 func _ready():
  layer=30
  shade=ColorRect.new()
@@ -23,6 +24,7 @@ func clear():
 func open(species_: String="goblin", offer_normal:bool=false):
  species=species_
  resolved=false
+ defeated=false
  active=true
  shade.show()
  content.get_parent().get_parent().show()
@@ -70,19 +72,20 @@ func resolve():
   State.reward(false,species)
   State.record_encounter_clear()
  else:
+  defeated=true
   State.retreat_to_safety()
  State.save_game()
  clear()
  UI.label(content,"AUTO-BATTLE / "+sim.outcome.to_upper()).add_theme_font_size_override("font_size",25)
  UI.label(content,"%s rounds · HP %s → %s · MP %s → %s\nPotions %s → %s · Companion HP %s\nGold +%s · Level %s → %s" % [sim.turns,hp,State.hero.hp,mp,State.hero.mp,potions,State.hero.potions,sim.wolf_hp,State.hero.gold-gold,level,State.hero.level])
- UI.label(content,"+%s XP · normal item-drop roll applied.\nOnly normal victories count toward species mastery." % sim.enemy.xp if sim.outcome=="Victory" else "No rewards. Return to camp and rest before trying again.")
+ UI.label(content,"+%s XP · normal item-drop roll applied.\nOnly normal victories count toward species mastery." % sim.enemy.xp if sim.outcome=="Victory" else "No rewards. You will wake fully restored at your last rest checkpoint.")
  if sim.outcome=="Victory" and int(State.last_reward.get("bonus",0))>0: UI.label(content,"Dexterity bonus included: +%s gold." % State.last_reward.bonus)
  var spent=[]
  for id in ["ether","elixir","treat"]:
   var count=int(supplies.get(id,0))-int(State.hero.items.get(id,0))
   if count>0:spent.append("%s ×%s" % [InventoryBook.data[id].name,count])
  if not spent.is_empty():UI.label(content,"Supplies spent: "+", ".join(spent))
- UI.button(content,"Return to exploration",close)
+ UI.button(content,"Recover at checkpoint" if defeated else "Return to exploration",close)
 func close():
  active=false
  if is_instance_valid(shade): shade.hide()

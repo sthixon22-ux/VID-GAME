@@ -146,8 +146,8 @@ func run():
   check(not area.boss.visible or ExpeditionRules.progress(State.hero).cleared.has(region),"Defeated guardian stays restored: "+region)
   area.hero.position=Vector3(0,0,3);area.interact();await settle()
   check(get_tree().current_scene.area==region,"Dungeon exit returns to its own region: "+region)
-  State.hero.journey.region=ExpeditionRules.regions[region].dungeon;State.retreat_to_safety()
-  check(State.hero.journey.region==region,"Defeat retreats to correct regional town: "+region)
+  State.hero.journey.region=ExpeditionRules.regions[region].dungeon;State.mark_rest_checkpoint(region);State.retreat_to_safety()
+  check(State.hero.journey.region=="interior" and State.hero.town_visit.region==region,"Defeat retreats to last rested inn: "+region)
  # Existing dungeons retain gates while gaining reachable side rooms and treasure.
  setup();State.hero.journey.entered=true;State.hero.journey.region="dungeon";State.remember_position(Vector3.ZERO)
  var old=await change("res://scenes/dungeon.tscn")
