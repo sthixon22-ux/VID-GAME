@@ -938,7 +938,7 @@
     "rock": "555364",
     "quest_npc": "Caretaker Liora",
     "npc_class": "Healer",
-    "next": "",
+    "next": "black_march",
     "prior": "cinderfall",
     "dungeon": "broken_oaths",
     "boss": "oathbound_specter",
@@ -1030,7 +1030,7 @@
     "inscription": "Historical echo",
     "back_label": "Cinderfall",
     "onward_label": "Black March road",
-    "goal_cleared": "The past is reconciled · speak with Seren at the refuge",
+    "goal_cleared": "The historical echoes are reconciled · the Black March road is open",
     "dungeon_color": "777387",
     "mechanic": "echoes",
     "dungeon_mobs": [
@@ -1107,6 +1107,165 @@
         ],
         "answer": 2
       }
+    ]
+  },
+  "black_march": {
+    "name": "Black March",
+    "town": "Black March Outpost",
+    "color": "645b6b",
+    "rock": "463c50",
+    "quest_npc": "Gatekeeper Avar",
+    "npc_class": "Paladin",
+    "npc_demonic": true,
+    "next": "",
+    "prior": "mournglen",
+    "requires_seren": true,
+    "dungeon": "obsidian_gate",
+    "boss": "gate_champion",
+    "boss_id": 11300,
+    "title": "Obsidian Gate",
+    "objective": "Examine three gate wards and return to Avar.",
+    "locations": [
+      [
+        -27,
+        -14,
+        "Border pilgrimage"
+      ],
+      [
+        26,
+        -18,
+        "Old toll arch"
+      ],
+      [
+        -23,
+        -37,
+        "Crossing cairn"
+      ],
+      [
+        26,
+        -43,
+        "Obsidian cliffs"
+      ]
+    ],
+    "targets": [
+      [
+        -27,
+        -14
+      ],
+      [
+        26,
+        -18
+      ],
+      [
+        -23,
+        -37
+      ]
+    ],
+    "mobs": [
+      [
+        -18,
+        -6,
+        "gate_raider"
+      ],
+      [
+        22,
+        -12,
+        "obsidian_hound"
+      ],
+      [
+        -19,
+        -29,
+        "void_watcher"
+      ],
+      [
+        24,
+        -34,
+        "gate_raider"
+      ],
+      [
+        0,
+        -38,
+        "void_watcher"
+      ],
+      [
+        30,
+        7,
+        "gate_raider"
+      ]
+    ],
+    "reward_gold": 1300,
+    "reward_xp": 2300,
+    "number": 11,
+    "boss_model": "GateChampion",
+    "boss_speaker": "The Gate Champion",
+    "boss_title": "THE GATE CHAMPION · KEEPER OF THE LAST CROSSING",
+    "boss_reward": "Chosen Oath Ring",
+    "npc_sex": "Male",
+    "side_npc": "Medic Tessel",
+    "side_sex": "Female",
+    "side_demonic": true,
+    "side_species": "gate_raider",
+    "side_count": 3,
+    "side_gold": 840,
+    "side_xp": 1470,
+    "inscription": "Gate wardstone",
+    "back_label": "Mournglen",
+    "onward_label": "Road to the chosen throne",
+    "goal_cleared": "Obsidian Gate quieted · decide which crown to oppose",
+    "dungeon_color": "63536d",
+    "mechanic": "wards",
+    "dungeon_mobs": [
+      "gate_raider",
+      "obsidian_hound",
+      "void_watcher",
+      "gate_raider",
+      "void_watcher"
+    ],
+    "mechanisms": [
+      [
+        18,
+        0
+      ],
+      [
+        -18,
+        -18
+      ],
+      [
+        18,
+        -36
+      ]
+    ],
+    "room_homes": [
+      [
+        12,
+        0
+      ],
+      [
+        -12,
+        -18
+      ],
+      [
+        18,
+        -30
+      ],
+      [
+        0,
+        -16
+      ],
+      [
+        22,
+        -40
+      ]
+    ],
+    "ward_names": [
+      "Shelter ward",
+      "Passage ward",
+      "Crown ward"
+    ],
+    "ward_clues": [
+      "Repair protects the shelter from uncontrolled magic. Breaking opens a faster route for displaced travelers, with greater exposure.",
+      "Repair limits the crossing until it is stable. Breaking allows passage immediately, risking the unready gate.",
+      "Repair preserves local stewardship. Breaking removes the inherited restriction so the oath can be rewritten."
     ]
   }
 }

@@ -10,10 +10,10 @@ var clock=0.0
 var orrery:Node3D
 func _init(value:String="SandDrake"):kind=value
 func _ready():
- var base={"SandDrake":"dragon","GlassSovereign":"dragon","Scarab":"bristleback","GlassWisp":"spirit_fox","CragHound":"dire_wolf","StormRoc":"griffin","ForgeSentinel":"golem","IronrootColossus":"golem","Thorncat":"dire_wolf","VenomIdol":"golem","CanopyWisp":"spirit_fox","FangKeeper":"dragon","Frostling":"spirit_fox","RimeHound":"dire_wolf","IceSentinel":"golem","FrostWarden":"golem","StormHarpy":"griffin","TideCrawler":"bristleback","LightningWisp":"spirit_fox","StormWarden":"griffin","MemoryEcho":"spirit_fox","VaultSentinel":"golem","GlyphWisp":"spirit_fox","MemoryKeeper":"golem","AshFiend":"spirit_fox","EmberHound":"dire_wolf","SlagConstruct":"golem","AshboundGeneral":"golem","OathEcho":"spirit_fox","MournHound":"dire_wolf","VowSentinel":"golem","OathboundSpecter":"spirit_fox"}.get(kind,"golem")
+ var base={"SandDrake":"dragon","GlassSovereign":"dragon","Scarab":"bristleback","GlassWisp":"spirit_fox","CragHound":"dire_wolf","StormRoc":"griffin","ForgeSentinel":"golem","IronrootColossus":"golem","Thorncat":"dire_wolf","VenomIdol":"golem","CanopyWisp":"spirit_fox","FangKeeper":"dragon","Frostling":"spirit_fox","RimeHound":"dire_wolf","IceSentinel":"golem","FrostWarden":"golem","StormHarpy":"griffin","TideCrawler":"bristleback","LightningWisp":"spirit_fox","StormWarden":"griffin","MemoryEcho":"spirit_fox","VaultSentinel":"golem","GlyphWisp":"spirit_fox","MemoryKeeper":"golem","AshFiend":"spirit_fox","EmberHound":"dire_wolf","SlagConstruct":"golem","AshboundGeneral":"golem","OathEcho":"spirit_fox","MournHound":"dire_wolf","VowSentinel":"golem","OathboundSpecter":"spirit_fox","GateRaider":"spirit_fox","ObsidianHound":"dire_wolf","VoidWatcher":"golem","GateChampion":"golem"}.get(kind,"golem")
  native=CompanionActor.new("drake") if kind=="SandDrake" else CompanionVisual.build(base)
  add_child(native)
- var big=kind in ["GlassSovereign","IronrootColossus","FangKeeper","FrostWarden","StormWarden","MemoryKeeper","AshboundGeneral","OathboundSpecter"]
+ var big=kind in ["GlassSovereign","IronrootColossus","FangKeeper","FrostWarden","StormWarden","MemoryKeeper","AshboundGeneral","OathboundSpecter","GateChampion"]
  native.scale=Vector3.ONE*(2.0 if big else 1.0)
  ornaments=Node3D.new();add_child(ornaments)
  if kind=="GlassSovereign":
@@ -100,6 +100,13 @@ func _ready():
    orrery=Node3D.new();ornaments.add_child(orrery);orrery.position=Vector3(0,2.8,0)
    var ring=MeshInstance3D.new();var torus=TorusMesh.new();torus.inner_radius=.8;torus.outer_radius=.88;ring.mesh=torus;ring.rotation.x=PI/2
    ring.material_override=BattleMotion.effect_material(Color("d7c5ec"),.6);orrery.add_child(ring)
+ elif kind in ["GateRaider","ObsidianHound","VoidWatcher","GateChampion"]:
+  var factor=1.8 if big else .85
+  for i in 6:
+   var shard=Art.shape(ornaments,Vector3(sin(i*TAU/6)*.65,1.1+i*.13,cos(i*TAU/6)*.65)*factor,Vector3(.33,.8,.3)*factor,Color("59536e"),"cone")
+   shard.material_override=Art.surface(Color("64516e"),"metal",1)
+  var core=Art.shape(ornaments,Vector3(0,1.3*factor,-.6*factor),Vector3(.45,.65,.25)*factor,Color("b49bdc"))
+  core.material_override=BattleMotion.effect_material(Color("a78fd2"))
  elif kind=="StormRoc":native.scale=Vector3.ONE*1.3
 func motion(moving:bool,sprint:bool=false):
  if native and native.has_method("motion"):native.motion(moving,sprint)

@@ -1,7 +1,7 @@
 class_name TravelRules
 extends RefCounted
-const TOWNS={"forest":"Willowbrook","mirefen":"Reedcross","sahir":"Qasira","kharholt":"Kharholt Forge","canopy":"Leafhaven","nivehold":"Snowmere","galecrest":"Galecrest Port","underdeep":"Vesper Archive","cinderfall":"Cinderfall Encampment","mournglen":"Mournglen Refuge"}
-const ENTRANCES={"dungeon":["forest",Vector3(64,0,-57)],"reliquary":["mirefen",Vector3(3,0,-58)],"emberglass":["sahir",Vector3(0,0,-46)],"ironroot":["kharholt",Vector3(0,0,-46)],"verdant_fangs":["canopy",Vector3(0,0,-46)],"frostbound":["nivehold",Vector3(0,0,-46)],"stormwatch":["galecrest",Vector3(0,0,-46)],"hollow_crown":["underdeep",Vector3(0,0,-46)],"ashen_crucible":["cinderfall",Vector3(0,0,-46)],"broken_oaths":["mournglen",Vector3(0,0,-46)]}
+const TOWNS={"forest":"Willowbrook","mirefen":"Reedcross","sahir":"Qasira","kharholt":"Kharholt Forge","canopy":"Leafhaven","nivehold":"Snowmere","galecrest":"Galecrest Port","underdeep":"Vesper Archive","cinderfall":"Cinderfall Encampment","mournglen":"Mournglen Refuge","black_march":"Black March Outpost"}
+const ENTRANCES={"dungeon":["forest",Vector3(64,0,-57)],"reliquary":["mirefen",Vector3(3,0,-58)],"emberglass":["sahir",Vector3(0,0,-46)],"ironroot":["kharholt",Vector3(0,0,-46)],"verdant_fangs":["canopy",Vector3(0,0,-46)],"frostbound":["nivehold",Vector3(0,0,-46)],"stormwatch":["galecrest",Vector3(0,0,-46)],"hollow_crown":["underdeep",Vector3(0,0,-46)],"ashen_crucible":["cinderfall",Vector3(0,0,-46)],"broken_oaths":["mournglen",Vector3(0,0,-46)],"obsidian_gate":["black_march",Vector3(0,0,-46)]}
 static func discovered(hero:Dictionary)->Array:
  var result:Array=["forest"]
  if hero.journey.finished:result.append("mirefen")
@@ -34,6 +34,7 @@ static func waypoints(hero:Dictionary)->Array:
   "forest":[["Willowbrook",Vector3.ZERO],["Woodland crossing",Vector3(0,0,-20)],["Sunmeadow trail",Vector3(40,0,-54)],["Shrine approach",Vector3(64,0,-57)]],
   "mirefen":[["Reedcross square",Vector3(0,0,3)],["Northern causeway",Vector3(0,0,-55)]],
   "sahir":[["Qasira",Vector3(0,0,10)],["Oasis approach",Vector3(-27,0,-12)],["Observatory",Vector3(-22,0,-35)],["Kharholt pass",Vector3(36,0,-40)]],
+  "black_march":[["Black March Outpost",Vector3(0,0,10)],["Border pilgrimage",Vector3(-27,0,-10)],["Toll arch",Vector3(26,0,-14)],["Gate approach",Vector3(0,0,-46)]],
   "mournglen":[["Mournglen Refuge",Vector3(0,0,10)],["Treaty memorial",Vector3(-27,0,-10)],["Border post",Vector3(29,0,-15)],["Palace approach",Vector3(0,0,-46)]],
   "cinderfall":[["Relief camp",Vector3(0,0,10)],["Displaced settlement",Vector3(-26,0,-11)],["Coolant works",Vector3(27,0,-17)],["Crucible approach",Vector3(0,0,-46)]],
   "underdeep":[["Vesper Archive",Vector3(0,0,10)],["Treaty gallery",Vector3(-24,0,-10)],["Crown of roots",Vector3(28,0,-16)],["Vault approach",Vector3(0,0,-46)]],

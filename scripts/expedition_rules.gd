@@ -2,7 +2,7 @@ class_name ExpeditionRules
 extends RefCounted
 static var regions:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/frontier_regions.json"))
 static func defaults()->Dictionary:
- return {"chests":[],"inscriptions":[],"briefed":[],"cleared":[],"side_claimed":[],"mirrors":[0,0,0],"lifts":[],"rooms":[],"boss_intro":[],"vines":[],"warmth":[],"ice_switches":[],"wind_angles":{},"wind_rods":[],"seal_inputs":{},"memory_seals":[],"ancestry_revealed":false,"coolant_settings":{},"cooled_channels":[],"echoes_reconciled":[],"seren_met":false}
+ return {"chests":[],"inscriptions":[],"briefed":[],"cleared":[],"side_claimed":[],"mirrors":[0,0,0],"lifts":[],"rooms":[],"boss_intro":[],"vines":[],"warmth":[],"ice_switches":[],"wind_angles":{},"wind_rods":[],"seal_inputs":{},"memory_seals":[],"ancestry_revealed":false,"coolant_settings":{},"cooled_channels":[],"echoes_reconciled":[],"seren_met":false,"ward_choices":{},"allegiance":"","ending":"","postgame":false}
 static func progress(hero:Dictionary)->Dictionary:
  var c=MirefenRules.campaign(hero)
  if not c.get("expedition") is Dictionary:c.expedition={}
@@ -31,7 +31,7 @@ static func accessible(hero:Dictionary,area:String)->bool:
  var region=region_for(area)
  if not regions.has(region):return false
  if region=="sahir":return hero.campaign.get("reported",false)
- return p.cleared.has(regions[region].prior) and (not regions[region].get("requires_ancestry",false) or p.ancestry_revealed) and (not regions[region].get("requires_seren",false) or p.seren_met)
+ return p.cleared.has(regions[region].prior) and (not regions[region].get("requires_ancestry",false) or p.ancestry_revealed) and (not regions[region].get("requires_seren",false) or p.seren_met) and (not regions[region].has("requires_allegiance") or p.allegiance==regions[region].requires_allegiance)
 static func count(hero:Dictionary,region:String)->int:
  var p=progress(hero)
  var n=0
@@ -44,6 +44,9 @@ static func goal(hero:Dictionary,region:String)->String:
  if p.cleared.has(region):
   if revelation_pending(hero,region):return "Speak with the Memory Keeper to learn the sealed history"
   if region=="mournglen" and not p.seren_met:return "Find Seren in the Mournglen Refuge"
+  if region=="black_march":
+   if p.allegiance.is_empty():return "Return to Avar and make your final allegiance decision"
+   return "Chosen oath: oppose "+("Vaelor" if p.allegiance=="human_crown" else "Aldren")+" · follow the final road"
   return d.goal_cleared
  if p.briefed.has(region):return d.title+" · Solve its chamber mechanisms and confront its guardian"
  return d.objective+" (%s/3)" % count(hero,region)
@@ -68,6 +71,15 @@ static func meet_seren():
   p.seren_met=true
   State.notice="Seren is alive. You are free to choose your own oath."
   State.save_game()
+static func final_destination(hero:Dictionary)->String:
+ var destination={"human_crown":"demon_citadel","demon_throne":"aurel"}.get(progress(hero).allegiance,"")
+ return destination if regions.has(destination) else ""
+static func choose_allegiance(choice:String)->bool:
+ var p=progress(State.hero)
+ if choice not in ["human_crown","demon_throne"] or not p.cleared.has("black_march") or not p.seren_met or not can_open(State.hero,"black_march") or not p.allegiance.is_empty():return false
+ p.allegiance=choice
+ if not State.save_game():p.allegiance="";return false
+ return true
 static func can_open(hero:Dictionary,region:String)->bool:
  var p=progress(hero)
  match regions[region].mechanic:
@@ -79,4 +91,5 @@ static func can_open(hero:Dictionary,region:String)->bool:
   "ancestral":return p.memory_seals.has(region+"0") and p.memory_seals.has(region+"1") and p.memory_seals.has(region+"2")
   "coolant":return p.cooled_channels.has(region+"0") and p.cooled_channels.has(region+"1") and p.cooled_channels.has(region+"2")
   "echoes":return p.echoes_reconciled.has(region+"0") and p.echoes_reconciled.has(region+"1") and p.echoes_reconciled.has(region+"2")
+  "wards":return p.ward_choices.has(region+"0") and p.ward_choices.has(region+"1") and p.ward_choices.has(region+"2")
  return false

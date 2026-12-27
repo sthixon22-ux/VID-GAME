@@ -113,6 +113,13 @@ static func valid_nested(data: Dictionary) -> bool:
   if not progress is Dictionary:return false
   for field in ["chests","inscriptions","briefed","cleared","side_claimed","lifts","rooms","boss_intro","vines","warmth","ice_switches","wind_rods","memory_seals","cooled_channels","echoes_reconciled"]:
    if progress.has(field) and not string_array(progress[field]):return false
+  if progress.has("allegiance") and progress.allegiance not in ["","human_crown","demon_throne"]:return false
+  if progress.has("ending") and progress.ending not in ["","human_crown","demon_throne"]:return false
+  if progress.has("postgame") and not progress.postgame is bool:return false
+  if progress.has("ward_choices"):
+   if not progress.ward_choices is Dictionary:return false
+   for key in progress.ward_choices:
+    if not key is String or progress.ward_choices[key] not in ["repair","break"]:return false
   if progress.has("seren_met") and not progress.seren_met is bool:return false
   if progress.has("ancestry_revealed") and not progress.ancestry_revealed is bool:return false
   if progress.has("coolant_settings"):

@@ -127,12 +127,12 @@
       "id": "black_march",
       "name": "Black March",
       "biome": "demonic_borderlands",
-      "minimum_level": 79,
-      "maximum_level": 87,
+      "minimum_level": 44,
+      "maximum_level": 50,
       "main_dungeon": "dungeon_11",
       "unlocked_after": "dungeon_10",
       "starting_town": "black_march_outpost",
-      "implementation": "planning"
+      "implementation": "playable_alpha"
     },
     {
       "id": "two_thrones",
@@ -310,12 +310,12 @@
       "name": "Obsidian Gate",
       "region_id": "black_march",
       "number": 11,
-      "level_min": 79,
-      "level_max": 87,
+      "level_min": 44,
+      "level_max": 50,
       "central_mechanic": "gate_wards",
       "boss_id": "gate_champion",
-      "playable": false,
-      "existing_scene": null,
+      "playable": true,
+      "existing_scene": "res://scenes/obsidian_gate.tscn",
       "requires": [
         "dungeon_10"
       ],
@@ -602,7 +602,7 @@
         ]
       },
       "notes": "Frontier quartermasters and gate artifacts",
-      "playable": false
+      "playable": true
     },
     {
       "id": "aurel",

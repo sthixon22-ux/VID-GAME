@@ -974,5 +974,104 @@
     "charge_warning": "The shattered vows begin to ring! Broken Covenant next turn — DEFEND!",
     "charge_name": "Broken Covenant",
     "charge_interval": 3
+  },
+  "gate_raider": {
+    "name": "Gatebreak Marauder",
+    "model": "GateRaider",
+    "hp": 740,
+    "attack": 80,
+    "defense": 32,
+    "speed": 23,
+    "agility": 23,
+    "dexterity": 4,
+    "xp": 950,
+    "gold": 325,
+    "tags": [
+      "spirit",
+      "flying"
+    ],
+    "affinities": {
+      "holy": 1.3,
+      "shadow": 0.55
+    },
+    "behavior": "ambush",
+    "boss": false,
+    "drop_chance": 3,
+    "attack_name": "Obsidian strike"
+  },
+  "obsidian_hound": {
+    "name": "Obsidian Hound",
+    "model": "ObsidianHound",
+    "hp": 785,
+    "attack": 81,
+    "defense": 37,
+    "speed": 22,
+    "agility": 22,
+    "dexterity": 4,
+    "xp": 1000,
+    "gold": 350,
+    "tags": [
+      "beast"
+    ],
+    "affinities": {
+      "holy": 1.2,
+      "fire": 0.65
+    },
+    "behavior": "ambush",
+    "boss": false,
+    "drop_chance": 3,
+    "attack_name": "Obsidian strike"
+  },
+  "void_watcher": {
+    "name": "Void Watcher",
+    "model": "VoidWatcher",
+    "hp": 850,
+    "attack": 82,
+    "defense": 40,
+    "speed": 13,
+    "agility": 13,
+    "dexterity": 4,
+    "xp": 1050,
+    "gold": 380,
+    "tags": [
+      "construct",
+      "armored"
+    ],
+    "affinities": {
+      "arcane": 1.2,
+      "holy": 1.2
+    },
+    "behavior": "guard",
+    "boss": false,
+    "drop_chance": 3,
+    "attack_name": "Obsidian strike"
+  },
+  "gate_champion": {
+    "name": "The Gate Champion",
+    "model": "GateChampion",
+    "hp": 1560,
+    "attack": 77,
+    "defense": 39,
+    "speed": 12,
+    "agility": 12,
+    "dexterity": 4,
+    "xp": 4800,
+    "gold": 2100,
+    "tags": [
+      "construct",
+      "guardian",
+      "armored"
+    ],
+    "affinities": {
+      "holy": 1.15,
+      "shadow": 0.8
+    },
+    "behavior": "gate",
+    "boss": true,
+    "drop_chance": 3,
+    "attack_name": "Gate strike",
+    "charge_warning": "The Obsidian Gate swells with power! Gatefall next turn — DEFEND!",
+    "charge_name": "Gatefall",
+    "charge_interval": 3
   }
 }

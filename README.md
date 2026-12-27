@@ -1,8 +1,8 @@
 # Verdant Oath — The Bell Beneath the Woods
 
-**Ten-region campaign alpha · Godot 4.6+ · GDScript · Original art and credited CC0 assets**
+**Eleven-region campaign alpha · Godot 4.6+ · GDScript · Original art and credited CC0 assets**
 
-A fully turn-based 3D RPG with ten playable regions: Willowbrook, Mirefen, Sahir, Kharholt, Canopy Reach, Nivehold, Galecrest, Underdeep, Cinderfall and Mournglen. Create a three-class hero, prepare in town, explore branching wilderness paths, recover hidden treasure, solve dungeon mechanisms and confront the guardians behind an altered covenant. The original 15–20 minute opening is now part of a larger alpha; the expanded campaign has not been timed in a human playtest.
+A fully turn-based 3D RPG with eleven playable regions: Willowbrook, Mirefen, Sahir, Kharholt, Canopy Reach, Nivehold, Galecrest, Underdeep, Cinderfall, Mournglen and Black March. Create a three-class hero, prepare in town, explore branching wilderness paths, recover hidden treasure, solve dungeon mechanisms and confront the guardians behind an altered covenant. The original 15–20 minute opening is now part of a larger alpha; the expanded campaign has not been timed in a human playtest.
 
 ![Updated exploration HUD and Willowbrook](docs/screenshots/0_9_town.png)
 
@@ -18,7 +18,7 @@ Dialogue uses rendered portraits of the actual speaker and your chosen hero. Tru
 
 [Changes, previews, balance and crash investigation](docs/THEMATIC_UPDATE.md)
 
-## Ten playable regions and distinct skill effects
+## Eleven playable regions and distinct skill effects
 
 Continue your existing adventure. After restoring the Reliquary, report to Iona, then use **E at the Sahir caravan-road sign east of Reedcross’s square**. In Qasira, meet Safiya and investigate the three marked sites. Restoring the Emberglass guardian opens the northeastern Kharholt Pass. Both new towns have enterable shops and paid inns.
 
@@ -56,7 +56,11 @@ The witnessed Vesper revelation unlocks the relief camp of Cinderfall. Investiga
 
 Investigate the three historical echoes with Caretaker Liora, then enter the Palace of Broken Oaths. Reconcile conflicting accounts by selecting the reconstruction supported by both records, not by choosing a faction. Each answered echo opens a real passage. After defeating the Oathbound Specter, return to the refuge to meet Seren.
 
-Chapters 1–10 are playable. Campaign records for regions 11–12 remain planning content. See [completion QA](docs/COMPLETION_QA.md) for test evidence and limitations.
+## Chapter 11 — Black March
+
+Seren’s witnessed conversation opens Black March. At the Obsidian Gate, examine and either repair or break each of three guarded wards. The choices open routes and persist; they may be reconsidered before the final oath. After defeating the Gate Champion, return to Avar and preview the two roads. The preview is reversible, and no final allegiance is set until explicit confirmation.
+
+Chapters 1–11 are playable. Chapter 12’s two finale routes are still being built. See [completion QA](docs/COMPLETION_QA.md) for test evidence and limitations.
 
 ## Equipment, materials and enterable towns
 

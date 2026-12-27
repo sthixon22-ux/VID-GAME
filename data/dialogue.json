@@ -1148,5 +1148,89 @@
       "Seren",
       "Yes. I have spent too long hiding. This refuge is my home now."
     ]
+  ],
+  "black_march_intro": [
+    [
+      "Gatekeeper Avar",
+      "The last gate is not a door owned by either king. It is a promise to the people who cross it."
+    ],
+    [
+      "Hero",
+      "Seren told me the seals can be repaired or broken."
+    ],
+    [
+      "Gatekeeper Avar",
+      "Read the three wards. Each has a cost. Choose what safety and passage mean to you, then speak to the champion."
+    ]
+  ],
+  "black_march_tablet_0": [
+    [
+      "Hero",
+      "The shelter ward was made so travelers could rest without a king’s protection. Repair binds the magic; breaking frees the passage more quickly."
+    ]
+  ],
+  "black_march_tablet_1": [
+    [
+      "Hero",
+      "The passage ward can be stabilized or opened, but neither choice protects every traveler from every risk."
+    ]
+  ],
+  "black_march_tablet_2": [
+    [
+      "Hero",
+      "The crown ward once served stewards from both realms. It was rewritten to favor bloodline claims during the war."
+    ]
+  ],
+  "black_march_key": [
+    [
+      "Gatekeeper Avar",
+      "Choose to mend or break each ward. You can reconsider your ward settings until your final oath is confirmed. Neither setting is a pledge to a king."
+    ],
+    [
+      "Hero",
+      "Then I will make the choices knowing what they affect."
+    ]
+  ],
+  "black_march_boss_before": [
+    [
+      "The Gate Champion",
+      "Both sovereigns have called you to their banners. The gate asks a different question: whom will your choice protect?"
+    ],
+    [
+      "Hero",
+      "I will not let the answer be decided by birth."
+    ],
+    [
+      "The Gate Champion",
+      "Then show that you accept the burden of choosing."
+    ]
+  ],
+  "black_march_boss_after": [
+    [
+      "The Gate Champion",
+      "The crossing awaits your oath. The choice cannot be made for you."
+    ],
+    [
+      "Hero",
+      "I know my father’s plans, and the truth about the human crown."
+    ],
+    [
+      "The Gate Champion",
+      "Speak to Avar. He will show both roads. You may reconsider until you confirm the one you mean to walk."
+    ]
+  ],
+  "black_march_after": [
+    [
+      "Gatekeeper Avar",
+      "Both rulers have sent their last appeal. Aldren asks you to stop Vaelor’s forced opening. Vaelor asks you to overthrow Aldren’s blockade."
+    ],
+    [
+      "Hero",
+      "Neither appeal erases what I have seen."
+    ],
+    [
+      "Gatekeeper Avar",
+      "Choose a road. The consequences will be yours. You may consider both before committing."
+    ]
   ]
 }
