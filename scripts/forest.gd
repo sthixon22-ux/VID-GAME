@@ -52,11 +52,12 @@ func build(root:Node3D):
  RetroWorld.cobbles(root,Vector3(0,.052,1),Vector2(4.6,23.1))
  RetroWorld.cobbles(root,Vector3(0,.056,2),Vector2(8.6,6.8))
  RetroWorld.cobbles(root,Vector3(0,.056,-7.2),Vector2(7.6,3.8))
+ RetroWorld.ground_sprite(root,"plaza_forest",Vector3(0,.085,-7.2),2.55,2.55)
  RetroWorld.town_dressing(root,homes,"forest")
  # Flowerbeds, lamp posts and colored plaza mosaic fill the village
  # without creating any new route or collision obstacles.
  for side in [-1,1]:
-  for z in [-8.5,-2.,5.5,11.]:
+  for z in [-9.8,-5.6,4.5,11.]:
    RetroWorld.ground_sprite(root,"flowerbed_"+str(abs(int(z))%3),Vector3(side*5.82,.083,z),1.8,1.1)
    MarshArt.lantern(root,Vector3(side*5.5,0,z))
  Art.sign_(root,Vector3(0,3,-14),"WILLOWBROOK\nWoodland road · north")

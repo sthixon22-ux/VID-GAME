@@ -23,3 +23,34 @@ The new artwork is original. Existing credited project assets remain available t
 ## Verification boundaries
 
 Actual Godot 4.8 headless scene tests can verify load paths, sprite textures, camera framing, controls, collision-safe exploration, dialogue, legal combat and save persistence; this is not a substitute for a native GPU visual playthrough. A local virtual display could not start on the cloud machine. Original sprite and tile artwork, theme swatches, and the source-backed projected layout were separately inspected. The earlier Windows ARM issue is not claimed definitively solved. See [Windows graphics guidance](WINDOWS_ARM_GRAPHICS.md).
+
+## Release QA — December 27, 2026
+
+**62 regression suites, 23,183 case checks passed after focused reruns.** Old mesh-preview and HUD-position assertions were adapted to verify the actual pixel-art item preview and compact top HUD. Missing retro decorations in the Bondyard and several boss stages were corrected; the final clean-archive audit passed. The final visual-only additions (connected stone paths, NPC-facing sprites, painted battle panoramas, and doorstep refinements) were covered by targeted real-scene tests.
+
+| Final integration verification | Result |
+| --- | ---: |
+| Live Classic art coverage: 28 area scenes, 14 real boss stages, 65 actor identities | 5,050 / 5,050 |
+| Original world art, asset-bank coverage and 26 battle stage builds | 385 / 385 |
+| Original directional characters, weapons, bosses and companions | 351 / 351 |
+| Interface, theme, buttons, dialogue and skill graph | 91 / 91 |
+| Collision-safe landscape exploration and rewards | 1,021 / 1,021 |
+| Sprint and camera stress: 447 actual test samples | 1,841 / 1,841; zero obstructed or unframed |
+| Long-session render lifetime: 720 dialogue lines, 8 animated boss fights | 3,438 / 3,438 |
+
+The long-session test repeated the same two warmed cycles with exactly 1,938 nodes, 5,984 objects and 219 resources. Tracked static memory was 267.343 → 267.345 MiB; compared with the earlier clarity build's roughly 383 MiB during its comparable headless test, this is a smaller resource footprint, **not** a guarantee about the Windows ARM GPU driver.
+
+### Earned progression, both complete endings
+
+The integrated Classic Edition was exercised through two fresh earned-progression routes, with real legal actions, shops, puzzle gates and reloaded campaign saves rather than invented victory flags. No repeated enemy farming was necessary. Later visual-only adjustments were rechecked in the focused final archive tests above.
+
+| Route | Checks passed | Distinct normal battles | Combat rounds | Final level |
+| --- | ---: | ---: | ---: | ---: |
+| Caster / Human Crown | 1,984 | 113 | 520 | 55 |
+| Dagger / Demon Throne | 1,936 | 113 | 470 | 55 |
+
+Both endings persisted after reload, blocked the opposite route as designed, and permitted earlier-world travel in postgame. All gameplay data files, core combat and progression logic, and the master plan remain unchanged from the preceding build.
+
+### Release archive
+
+A separately extracted source ZIP passed archive-integrity validation, a clean Godot 4.8 import, the title-screen launch, and five focused suites (5,050 + 385 + 351 + 91 + 1,021 = 6,898 checks). Only these written verification notes were added after that clean runtime archive was tested. No native Windows GPU playback is claimed.

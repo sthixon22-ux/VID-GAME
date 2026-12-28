@@ -101,8 +101,8 @@ static func town_dressing(root:Node3D,positions:Array,region:String):
     ground_sprite(root,"flowerbed_"+str((i+(1 if side>0 else 0))%3),patch,1.55,1.02)
    else:
     ground_sprite(root,"detail_"+r,patch,.85)
-  var doorstep=p+Vector3(0,.059,2.75)
-  cobbles(root,doorstep,Vector2(1.55,1.45))
+  var doorstep=p+Vector3(0,.059,2.65)
+  cobbles(root,doorstep,Vector2(1.55,2.10))
   # Town services never have a floating tile disconnected from the road.
   # Link each standard row to the central street; in Reedcross use the
   # nearest authored lane, respecting its distinct extended town layout.
