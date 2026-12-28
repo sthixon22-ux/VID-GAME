@@ -17,6 +17,10 @@ const ABILITY_CLIPS={
  "Thunderhoof":"Attack_Kick","Wind of the Road":"Idle_2","Dawn Charge":"Attack_Headbutt",
  "Spirit Spark":"Attack","Moonlit Renewal":"Idle_2_HeadLow","Sanctuary Bloom":"Idle_2",
  "Stonefist":"Melee_Hook","Granite Shelter":"Idle_FoldArms","Mountain Ward":"Spell_Simple_Shoot"}
+# Original atlas scales remain the grown, rideable presentation. On-foot
+# adolescents are intentionally smaller; skeletal mount and animation
+# proportions remain independent and completely unchanged.
+const ON_FOOT_PIXEL_SIZE={"dragon":.0185,"griffin":.024}
 static var clip_libraries:Dictionary={}
 var companion_id=""
 var profile:Dictionary
@@ -111,8 +115,20 @@ func _ready():
  if bonded and companion_id=="dragon":WyvernDesign.apply(self,"Copperleaf")
  if bonded and companion_id not in ["intro_wolf","drake"]:CompanionDesign.apply(self)
  retro_sprite=RetroActorSprite.new();add_child(retro_sprite);retro_sprite.use_creature(companion_id)
+ set_mount_presentation(false)
  body.hide()
  motion(false)
+func set_mount_presentation(riding:bool):
+ if not bonded or not is_instance_valid(retro_sprite) or not ON_FOOT_PIXEL_SIZE.has(companion_id):return
+ # Switching visual size does not mutate the scene-scale, hidden rig,
+ # level, stats or position. MountTravel separately fits the adult rider.
+ var entry:Array=RetroActorSprite.catalog.get("living_creatures",{}).get(companion_id,[])
+ if entry.size()<3:return
+ retro_sprite.pixel_size=float(entry[2]) if riding else float(ON_FOOT_PIXEL_SIZE[companion_id])
+ if is_instance_valid(retro_sprite.ground_shadow):
+  var ratio=clampf(retro_sprite.pixel_size/.024,.65,1.65)
+  retro_sprite.ground_shadow.scale=Vector3(ratio,ratio,1.0)
+ set_meta("mounted_companion_presentation",riding)
 func motion(moving:bool,sprint=false):
  if is_instance_valid(retro_sprite):retro_sprite.locomotion(moving,sprint)
  if locked_pose or action_remaining>0:return

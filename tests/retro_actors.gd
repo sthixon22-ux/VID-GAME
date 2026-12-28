@@ -21,7 +21,7 @@ func run():
  await get_tree().process_frame
  print("Sprite local AABB: ",sprite.get_aabb()," offset ",sprite.offset)
  check(absf(sprite.get_aabb().position.y+.18)<.02 and sprite.get_aabb().end.y>2.6,"foot-anchored atlas geometry")
- check(sprite.art_cell==96,"Hero uses detailed 96px portrait/armor sprite")
+ check(sprite.art_cell==128,"Hero uses detailed original 128px full-body sprite")
  sprite.billboard=BaseMaterial3D.BILLBOARD_ENABLED
  check(sprite.texture!=null and sprite.vframes==4 and sprite.hframes==8 and not hero.body.visible,"Original humanoid sprite is the visible art")
  for heading in [0,PI/2,PI,-PI/2]:

@@ -179,7 +179,7 @@ func _ready():
  HeroWardrobeDesign.apply(self)
  if has_meta("demon_horns"):HeroWardrobeDesign.demon_head(self)
  if has_meta("royal_court"):HeroWardrobeDesign.crown(self,str(get_meta("royal_court")))
- retro_sprite=RetroActorSprite.new()
+ retro_sprite=NarrativeActorSprite.new() if has_meta("npc_identity") else RetroActorSprite.new()
  add_child(retro_sprite)
  var hidden_weapon=weapon_prop!=null and not weapon_prop.visible
  retro_sprite.use_humanoid(gear,retro_appearance,str(get_meta("royal_court","")),has_meta("demon_horns"),hidden_weapon)

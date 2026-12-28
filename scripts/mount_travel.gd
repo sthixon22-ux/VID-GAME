@@ -36,6 +36,7 @@ func toggle(hero:HeroVisual,companion:Node3D,walkable:Callable)->String:
  if not clear_space(hero,walkable,float(definition.radius)):return "Find a little more open ground to mount."
  original_scale=companion.scale
  mounted=true;companion.scale=original_scale*float(definition.scale)
+ companion.set_mount_presentation(true)
  companion.position=hero.position;companion.rotation.y=hero.rotation.y
  hero.set_mounted_visual(true)
  hero.mounted_modifier.mount_type=State.hero.companion.current
@@ -47,6 +48,7 @@ func toggle(hero:HeroVisual,companion:Node3D,walkable:Callable)->String:
 func dismount(hero:HeroVisual,companion:Node3D):
  mounted=false
  companion.scale=original_scale
+ if companion is CompanionActor:companion.set_mount_presentation(false)
  hero.set_mounted_visual(false)
  if is_instance_valid(reins):reins.queue_free()
  reins=null;rope_segments.clear()

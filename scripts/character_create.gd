@@ -73,7 +73,7 @@ func _ready():
  UI.button(actions,"Begin adventure",begin).size_flags_horizontal=Control.SIZE_EXPAND_FILL
  UI.button(actions,"Back to title",func(): get_tree().change_scene_to_file("res://scenes/title.tscn"))
  select_class(primary)
- Sound.theme_("woodland")
+ Sound.theme_("title")
 func appearance_choice(parent: Node, label: String, values: Array, callback: Callable):
  var row=HBoxContainer.new()
  parent.add_child(row)

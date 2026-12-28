@@ -1,6 +1,34 @@
 class_name CompanionRules
 extends RefCounted
 static var data:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/companions.json"))
+const NICKNAME_LIMIT=20
+## Names are display-only. Never use them for species keys, skills,
+## encounter lookup, mount eligibility or save-record identity.
+static func clean_nickname(value)->String:
+ if not value is String:return ""
+ var source:String=value.strip_edges()
+ var cleaned=""
+ for index in source.length():
+  var code=source.unicode_at(index)
+  # A one-line label is intentionally not allowed to contain control/bidi
+  # formatting characters. Ordinary punctuation and Unicode names work.
+  if code<32 or (code>=127 and code<=159) or code==8232 or code==8233 or (code>=8234 and code<=8238) or (code>=8294 and code<=8297):continue
+  cleaned+=source[index]
+  if cleaned.length()>=NICKNAME_LIMIT:break
+ return cleaned.strip_edges()
+static func species_name(id:String)->String:
+ return "Mira's Wolf" if id=="intro_wolf" else str(data.get(id,{"name":"Companion"}).name)
+static func display_name(hero:Dictionary,id:String="")->String:
+ var companions:Dictionary=hero.get("companion",{})
+ if id.is_empty():id=str(companions.get("current","intro_wolf"))
+ if id=="intro_wolf":return species_name(id)
+ var record:Dictionary=companions.get("records",{}).get(id,{})
+ var nickname=clean_nickname(record.get("nickname",""))
+ return nickname if not nickname.is_empty() else species_name(id)
+static func display_label(hero:Dictionary,id:String)->String:
+ var title=display_name(hero,id)
+ var species=species_name(id)
+ return title+" · "+species if title!=species else species
 static func bonus(hero:Dictionary,key:String)->int:
  if not hero.companion.active or hero.companion.current=="intro_wolf":return 0
  var id:String=hero.companion.current

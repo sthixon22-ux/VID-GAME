@@ -172,6 +172,8 @@ static func valid_nested(data: Dictionary) -> bool:
     if not numeric(record.get(key)): return false
    if not string_array(record.get("skills")): return false
    if record.has("field_used") and not record.field_used is bool:return false
+   # Optional display metadata; older records simply keep their species name.
+   if record.has("nickname") and not record.nickname is String:return false
  return true
 static func numeric(value) -> bool:
  return (value is int or value is float) and is_finite(float(value))

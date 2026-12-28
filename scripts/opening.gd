@@ -28,7 +28,7 @@ func _ready():
  Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
  build_stage()
  build_overlay()
- Sound.theme_("woodland")
+ Sound.theme_("title")
  set_shot(0)
 func build_stage():
  Art.environment_(self)

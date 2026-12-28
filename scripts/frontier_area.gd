@@ -123,7 +123,7 @@ func _ready():
  UI.button(menu,"Close",func():menu.get_parent().get_parent().hide())
  puzzle=UI.panel(self,Vector2(330,110),Vector2(620,470));puzzle.get_parent().get_parent().hide()
  treasures=TreasureField.new(area);add_child(treasures)
- Sound.theme_("sanctuary" if dungeon else "woodland")
+ Sound.theme_(Sound.area_theme(region_id,dungeon))
  if dungeon and region_id=="canopy" and progress().cleared.has(region_id) and not State.hero.respec.rescued:
   State.notice="A traveler calls from the roots beside Silvana’s chamber. Free him if you wish before leaving."
  elif not dungeon and region_id=="canopy" and progress().cleared.has(region_id) and not State.hero.respec.rescued:
@@ -260,6 +260,7 @@ func build_region():
   road_barrier.visible=not onward_open()
  for i in info.mobs.size():
   var m=info.mobs[i];spawn(Vector3(m[0],0,m[1]),m[2],encounter_base()+i)
+ NarrativeArt.populate_town(self,region_id,walkable,reserved+[RoadStory.GREETER,Vector3(4,0,-8),Vector3(0,0,1)],[Vector3(-12,0,4),Vector3(12,0,4),Vector3(-12,0,-4),Vector3(12,0,-4),Vector3(-5,0,9),Vector3(5,0,-3),Vector3(-5,0,-6),Vector3(5,0,6),Vector3(-12,0,9),Vector3(12,0,9),Vector3(-13,0,0),Vector3(13,0,0),Vector3(-6,0,-10),Vector3(7,0,-10)])
 func build_landmarks():
  if region_id=="sahir":
   var pond=Art.shape(self,Vector3(-34,.025,-12),Vector3(8,.05,6),Color("5ba6ae"),"cylinder")

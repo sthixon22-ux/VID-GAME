@@ -34,7 +34,7 @@ func _ready():
  var opening_damage=FieldEncounter.consume(sim)
  dialogue=Dialogue.new()
  add_child(dialogue)
- Sound.theme_("battle")
+ Sound.theme_("boss" if sim.enemy.get("boss",false) else "battle")
  for entry in [["Hero",Vector3(-2,0,1)],["Wolf",Vector3(-3,0,-1)],["Goblin",Vector3(2,0,0)]]:
   var model=CompanionVisual.build(State.hero.companion.current) if entry[0]=="Wolf" else Art.actor(str(sim.enemy.model) if entry[0]=="Goblin" else entry[0],State.hero.equipment)
   if entry[0]=="Wolf": model.visible=State.hero.companion.active

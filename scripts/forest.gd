@@ -77,6 +77,7 @@ func build(root:Node3D):
  build_stable_exterior(root)
  # Elian's arrival is a story event, not a permanent obstacle.
  elian=HeroVisual.new({"Chest":"Leather Vest","Weapon":"None","Shield":"None"},{"class":"Ranger","sex":"Male"})
+ NarrativeArt.bind_speaker(elian,"Messenger Elian","forest")
  root.add_child(elian);elian.position=ELIAN_POS;elian.rotation.y=PI
  Art.sign_(elian,Vector3(0,2.6,0),"Elian · Reedcross messenger")
  elian.visible=State.hero.journey.finished and not State.hero.companion.owned.is_empty()
@@ -86,9 +87,10 @@ func build(root:Node3D):
  for index in range(3):
   var profile=[["Warrior","Male"],["Wizard","Female"],["Druid","Male"]][index]
   var npc=HeroVisual.new({"Chest":"Leather Vest","Weapon":"None","Shield":"None"},{"class":profile[0],"sex":profile[1]})
+  var id: String=QuestBook.data.keys()[index]
+  NarrativeArt.bind_speaker(npc,QuestBook.data[id].giver,"forest")
   root.add_child(npc)
   npc.position=QUEST_NPCS[index]
-  var id: String=QuestBook.data.keys()[index]
   Art.sign_(npc,Vector3(0,2.6,0),QuestBook.data[id].giver)
  # Shrine sits beyond the meadow, backed by ruined stone terraces.
  Art.shape(root,SHRINE+Vector3(0,0.12,0),Vector3(9,0.24,9),Color("91988a"),"cylinder").material_override=Art.surface(Color("b0b5a4"),"stone",3)
@@ -170,6 +172,7 @@ func build(root:Node3D):
   for x in [-1.5,-.5,.5,1.5]:obstacles.append(Vector3(p.x+x,.33,p.z-2.2))
  RegionalLandscape.cover(root,"forest",-26,77,-80,16,can_walk,func(p):return near_route(p,2.25) or p.z> -16 and absf(p.x)<16,1150)
  LandscapeEdge.woodland(root)
+ NarrativeArt.populate_town(root,"forest",can_walk,[MIRA_HOME,ELIAN_POS,STABLE_GATE,Vector3(0,0,2),Vector3(0,0,5)]+QUEST_NPCS,[Vector3(-14,0,8),Vector3(-12,0,0),Vector3(-6,0,-8),Vector3(11,0,-8),Vector3(10,0,3),Vector3(14,0,5),Vector3(-14,0,-5),Vector3(14,0,0),Vector3(-13,0,11),Vector3(6,0,-10)])
 func can_walk(pos:Vector3)->bool:
  if pos.x< -27 or pos.x>78 or pos.z< -81 or pos.z>17: return false
  if not LandscapeEdge.gate_clear(pos,Vector3(0,0,13)):return false

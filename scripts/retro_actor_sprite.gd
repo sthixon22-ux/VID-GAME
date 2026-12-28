@@ -137,6 +137,7 @@ static func recolor(im:Image,remap:Dictionary)->Image:
 static func gear_color(gear:Dictionary,slot:String,fallback:String)->Color:
  return Color(State.equipment_data.get(str(gear.get(slot,"None")),{}).get("color",fallback))
 static func humanoid_texture(gear:Dictionary,appearance:Dictionary,court:String="",horns:bool=false,weapon_hidden:bool=false)->Texture2D:
+ if HumanArt.available():return HumanArt.texture_for(gear,appearance,court,horns,weapon_hidden)
  var profile=HeroSkinBook.profile(str(appearance.get("class","Paladin")),str(appearance.get("sex","Female")))
  var wardrobe=WardrobeVisual.profile(str(gear.get("Chest","None")))
  var chest_style=str(wardrobe.style)
@@ -191,6 +192,7 @@ func use_humanoid(gear:Dictionary,appearance:Dictionary,court:String="",horns:bo
  living=false;art_cell=texture.get_height()/4
  pixel_size=2.88/float(art_cell);offset=Vector2(0,float(art_cell)*.4375)
  atlas_row=0;vframes=4
+ if is_instance_valid(ground_shadow):ground_shadow.scale=Vector3(.84,.72,1.0)
  identity="hero:"+str(appearance.get("class","Paladin"))
  set_meta("retro_identity",identity)
  refresh_frame()
@@ -283,6 +285,7 @@ func _process(delta:float):
    ground_shadow.scale=Vector3(ratio*1.3 if defeated else ratio,ratio*.62 if defeated else ratio,1.0)
  refresh_frame()
 static func item_texture(item_name:String)->Texture2D:
+ if HumanArt.available() and HumanArt.has_icon(item_name):return HumanArt.icon_for(item_name)
  var data:Dictionary=State.equipment_data.get(item_name,{})
  var kind=str(data.get("weapon_type",""))
  var key="icon:"+item_name

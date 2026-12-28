@@ -18,7 +18,7 @@ static func display_item(item_name:String)->Node3D:
  sprite.billboard=BaseMaterial3D.BILLBOARD_ENABLED
  sprite.alpha_cut=SpriteBase3D.ALPHA_CUT_DISCARD
  sprite.shaded=false
- sprite.pixel_size=.075
+ sprite.pixel_size=1.75/float(maxi(sprite.texture.get_width(),sprite.texture.get_height()))
  sprite.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  root.add_child(sprite)
  return root

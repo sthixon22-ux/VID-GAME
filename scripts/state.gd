@@ -63,7 +63,10 @@ func reset():
   if not hero.skills.has(class_): hero.skills[class_]=[]
   if not hero.investments.has(class_): hero.investments[class_]=0
   if not hero.class_mastery.has(class_): hero.class_mastery[class_]=0
- hero.companion.merge({"current":"intro_wolf","owned":[],"records":{},"postgame_unlocked":false,"intro_hp":55})
+ hero.companion=companion_defaults()
+
+func companion_defaults()->Dictionary:
+ return {"selected":0,"behavior":"Attack","active":true,"roster":["Wolf",null,null,null,null,null],"postgame":null,"current":"intro_wolf","owned":[],"records":{},"postgame_unlocked":false,"intro_hp":55}
 
 func stats() -> Dictionary:
  var result=GameRules.combined_stats(classes,hero.primary,hero.secondary,int(hero.level))
@@ -193,6 +196,9 @@ func load_game():
   hero.campaign=MirefenRules.defaults()
   hero.checkpoint={"region":"forest","kind":"camp"}
   hero.story=story_defaults()
+  # The saved records are authoritative, even if a legacy record has no
+  # optional nickname. F9 must not inherit a name from the live session.
+  hero.companion=companion_defaults()
   # Old saves had no one-time flag. They receive one new full respec, not
   # a refund of past historical role swaps (which did not reset points).
   hero.respec={"rescued":false,"used":false}
@@ -438,21 +444,35 @@ func use_potion() -> bool:
  hero.hp=mini(int(hero.hp)+45,int(stats().max_hp))
  save_game()
  return true
-func companion_name() -> String:
- return companions.get(hero.companion.current,{"name":"Mira's Wolf"}).name
-func choose_companion(id: String) -> bool:
+func companion_name(id:String="") -> String:
+ return CompanionRules.display_name(hero,id)
+func choose_companion(id: String,nickname:String="") -> bool:
  if not hero.journey.finished or not companions.has(id) or hero.companion.owned.has(id): return false
  var limit=2 if hero.companion.postgame_unlocked else 1
  if hero.companion.owned.size()>=limit: return false
+ var before=hero.duplicate(true)
  hero.companion.owned.append(id)
  hero.companion.current=id
  hero.companion.active=true
  hero.companion.records[id]={"level":1,"xp":0,"points":2,"skills":[],"hp":int(companions[id].hp)}
+ var name_=CompanionRules.clean_nickname(nickname)
+ if not name_.is_empty():hero.companion.records[id].nickname=name_
  hero.demo.first_choice=true
  hero.companion.records[id].hp=companion_max_hp()
  hero.hp=mini(int(hero.hp),int(stats().max_hp))
  hero.mp=mini(int(hero.mp),int(stats().max_mp))
- save_game()
+ if not save_game():hero=before;return false
+ return true
+func rename_companion(id:String,nickname:String)->bool:
+ # Every owned species can keep its old default or a new display name.
+ # An existing adventure does not have to re-bond just to name a pet.
+ if not hero.companion.owned.has(id) or not hero.companion.records.has(id):return false
+ var record:Dictionary=hero.companion.records[id]
+ var before=record.duplicate(true)
+ var name_=CompanionRules.clean_nickname(nickname)
+ if name_.is_empty():record.erase("nickname")
+ else:record.nickname=name_
+ if not save_game():hero.companion.records[id]=before;return false
  return true
 func activate_companion(id: String) -> bool:
  if not hero.companion.owned.has(id): return false

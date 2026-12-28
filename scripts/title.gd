@@ -29,7 +29,7 @@ func _ready():
  camera.look_at(Vector3(-3.0,.4,0))
  camera.current=true
  menu=UI.panel(self,Vector2(70,90),Vector2(500,510))
- Sound.theme_("woodland")
+ Sound.theme_("title")
  main_menu()
 func clear():
  for c in menu.get_children():

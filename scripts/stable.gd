@@ -24,6 +24,7 @@ var options:OptionsPanel
 var selection:VBoxContainer
 var pending=""
 var confirming=false
+var companion_name_input:LineEdit
 var leaving=false
 var yaw=0.0
 var pitch=-.52
@@ -44,7 +45,7 @@ func _ready():
  dialogue=Dialogue.new();add_child(dialogue)
  options=OptionsPanel.new();add_child(options)
  selection=UI.panel(self,Vector2(370,162),Vector2(540,355));selection.get_parent().get_parent().hide()
- Sound.theme_("woodland")
+ Sound.theme_("town")
  if State.hero.companion.owned.is_empty() and not State.hero.story.stable_welcomed:
   dialogue.show_id("stable_welcome",func():
    State.hero.story.stable_welcomed=true;State.save_game())
@@ -104,7 +105,7 @@ func build():
  for entry in STALLS:
   var id:String=entry[0]
   if State.hero.companion.owned.has(id):
-   plaques[id]=Art.sign_(self,entry[2]+Vector3(0,2.05,0),State.companions[id].name+" · bonded")
+   plaques[id]=Art.sign_(self,entry[2]+Vector3(0,2.05,0),CompanionRules.display_label(State.hero,id)+" · bonded")
    continue
   var animal=CompanionVisual.build(id);add_child(animal);animal.position=entry[1];animal.rotation.y=PI/2 if entry[1].x<0 else -PI/2
   animals[id]=animal
@@ -136,7 +137,7 @@ func context_prompt()->String:
  if hero.position.distance_to(EXIT)<1.65:return "[E] Leave the Bondyard"
  if hero.position.distance_to(MIRA)<2.0:return "[E] Speak with Mira"
  for entry in STALLS:
-  if hero.position.distance_to(entry[2])<1.65:return "[E] Meet "+State.companions[entry[0]].name
+  if hero.position.distance_to(entry[2])<1.65:return "[E] Meet "+State.companion_name(str(entry[0]))
  return "Walk along the central aisle to meet each companion"
 func _unhandled_input(event):
  if not event is InputEventKey or not event.pressed or event.echo:return
@@ -156,6 +157,7 @@ func interact():
   if hero.position.distance_to(entry[2])<1.65:
    inspect_companion(str(entry[0]));return
 func clear_selection():
+ companion_name_input=null
  for child in selection.get_children():
   selection.remove_child(child);child.queue_free()
 func inspect_companion(id:String):
@@ -165,7 +167,7 @@ func inspect_companion(id:String):
  if flavor.is_empty():return
  pending=id;confirming=false
  clear_selection()
- UI.label(selection,State.companions[id].name.to_upper()).add_theme_font_size_override("font_size",25)
+ UI.label(selection,CompanionRules.display_label(State.hero,id)).add_theme_font_size_override("font_size",25)
  UI.label(selection,flavor)
  UI.label(selection,"Bond bonus: "+State.companions[id].role+" · Travel speed +25%")
  UI.label(selection,"HP %s · Attack %s · Support %s" % [State.companions[id].hp,State.companions[id].attack,State.companions[id].support])
@@ -182,6 +184,7 @@ func confirm_selection(id:String):
  clear_selection()
  UI.label(selection,"PERMANENT BOND").add_theme_font_size_override("font_size",25)
  UI.label(selection,"Will you choose "+State.companions[id].name+" as your traveling companion? This first bond is permanent. Mira's borrowed wolf will remain here in Willowbrook.")
+ companion_name_input=UI.companion_name_field(selection,id)
  UI.button(selection,"Confirm permanent bond",func():choose_bond(id))
  UI.button(selection,"Not yet",func():inspect_companion(id))
 func close_selection():
@@ -189,13 +192,16 @@ func close_selection():
  selection.get_parent().get_parent().hide()
 func choose_bond(id:String)->bool:
  if not confirming or pending!=id or not State.hero.companion.owned.is_empty():return false
- if not State.choose_companion(id):return false
+ var nickname=companion_name_input.text if is_instance_valid(companion_name_input) else ""
+ if not State.choose_companion(id,nickname):
+  if not State.save_notice.is_empty():UI.label(selection,State.save_notice)
+  return false
  close_selection()
  var old=companion;companion=animals.get(id)
  if not is_instance_valid(companion):
   companion=CompanionVisual.build(id);add_child(companion)
  animals.erase(id)
- plaques[id].text=State.companions[id].name+" · bonded"
+ plaques[id].text=CompanionRules.display_label(State.hero,id)+" · bonded"
  companion.position=hero.position+Vector3(0,0,1.15)
  follower=CompanionFollow.new()
  old.queue_free()

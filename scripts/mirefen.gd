@@ -87,7 +87,7 @@ func _ready()->void:
   grace=3.0
   if auto_panel.defeated:get_tree().change_scene_to_file.call_deferred(State.travel_scene()))
  treasures=TreasureField.new(current_region());add_child(treasures)
- Sound.theme_("woodland")
+ Sound.theme_("river" if river_area else "town")
  MarshArt.ambience(self)
 func current_region()->String:return "mirefen_river" if river_area else "mirefen"
 
@@ -121,6 +121,7 @@ func _build_town():
   Art.tree(self,Vector3(-26,0,-10+i*6),.75)
   Art.tree(self,Vector3(26,0,-10+i*6),.75)
  RegionalLandscape.cover(self,"mirefen",-27,27,-24,14,walkable,func(p):return absf(p.x)<10 or absf(p.z+17)<3 or absf(p.z)<3,350)
+ NarrativeArt.populate_town(self,"mirefen",walkable,[ROYAL,IONA,SELLA,JORY,Vector3(-3.5,0,0),RETURN_GATE,RIVER_GATE,SAHIR_GATE],[Vector3(-14,0,2),Vector3(14,0,2),Vector3(-13,0,-6),Vector3(13,0,-6),Vector3(-15,0,-18),Vector3(12,0,-20),Vector3(-20,0,5),Vector3(20,0,5),Vector3(-18,0,-10),Vector3(18,0,-9)])
 
 func _build_river():
  Art.box(self,Vector3(0,-.13,-29),Vector3(60,.22,78),Color("7d8b65")).material_override=RetroWorld.ground("mirefen")

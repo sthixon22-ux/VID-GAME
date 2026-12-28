@@ -33,7 +33,7 @@ func _ready():
  options=OptionsPanel.new();add_child(options)
  panel=UI.panel(self,Vector2(390,170),Vector2(500,370))
  panel.get_parent().get_parent().hide()
- Sound.theme_("woodland")
+ Sound.theme_("town")
 func build():
  var regional=RegionalArt.theme(town)
  Art.studio(self)
@@ -67,6 +67,7 @@ func build():
  for x in [-1.7,1.7]:
   for z in [-1.9,-2.7]:Art.box(self,Vector3(x,.35,z),Vector3(.14,.7,.14),Color("66513c"))
  var npc=HeroVisual.new({"Weapon":"None","Chest":"Traveler's Clothing","Shield":"None"},{"class":"Healer" if service in ["inn","items"] else "Warrior","sex":"Female" if town=="mirefen" else "Male"})
+ NarrativeArt.bind(npc,{"weapons":"blacksmith","armor":"armorer","items":"apothecary","inn":"innkeeper"}.get(service,"merchant"),town)
  add_child(npc);npc.position=Vector3(0,0,-3.6);npc.rotation.y=PI
  Art.sign_(self,Vector3(0,2.6,-2.3),title+" [E]")
  # Cutaway front wall still has a genuine open doorway. The sill, jambs,

@@ -49,6 +49,7 @@ static func actor(kind: String, gear: Dictionary={}) -> Node3D:
   var monarch=kind in ["VaelorKing","AldrenKing"]
   var equipment={"Chest":"Obsidian Mantle" if demonic else ("Oathkeeper Plate" if kind!="CrownMagus" else "Aetherweave Robe"),"Weapon":"Obsidian Edge" if demonic else ("Archivist Staff" if kind=="CrownMagus" else "Dawnforged Saber"),"Shield":"Sentinel Shield" if kind in ["AldrenKing","RoyalGuard"] else "None","Helmet":"None"}
   var actor=HeroVisual.new(equipment,{"class":"Necromancer" if demonic else ("Wizard" if kind=="CrownMagus" else "Paladin"),"sex":"Male","skin":2 if demonic else 0})
+  NarrativeArt.bind(actor,{"AldrenKing":"aldren_battle","VaelorKing":"vaelor_battle","RoyalGuard":"royal_guard","CrownMagus":"crown_magus"}[kind])
   if monarch:actor.set_meta("royal_court","vaelor" if demonic else "aldren")
   if demonic:MarshArt.decorate_demon(actor)
   return actor
@@ -63,6 +64,7 @@ static func actor(kind: String, gear: Dictionary={}) -> Node3D:
   return load("res://scripts/hero_visual.gd").new(gear,appearance)
  if kind=="Mira":
   var npc=load("res://scripts/hero_visual.gd").new({"Chest":"Leather Vest","Weapon":"Iron Sword","Shield":"None"},{"class":"Healer","sex":"Female"})
+  NarrativeArt.bind_speaker(npc,"Mira","forest")
   npc.find_child("EquippedWeapon",true,false).hide()
   return npc
  if kind=="Warden":return MonsterActor.new("VerdantWarden")

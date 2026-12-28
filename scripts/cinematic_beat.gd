@@ -126,6 +126,7 @@ func other_position(hero_pos:Vector3,who:String="")->Vector3:
    var region="demon_citadel" if key.begins_with("demon") else "aurel"
    var info:Dictionary=ExpeditionRules.regions[region]
    cameo=HeroVisual.new({"Chest":"Leather Vest","Weapon":"None","Shield":"None"},{"class":info.npc_class,"sex":info.npc_sex})
+   NarrativeArt.bind_speaker(cameo,who,region)
    add_child(cameo);cameo.global_position=hero_pos+Vector3(0,0,2.7);cameo.rotation.y=PI
   return cameo.global_position
 

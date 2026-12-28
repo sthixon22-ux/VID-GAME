@@ -96,7 +96,17 @@ static func companion_vitals(hero:Dictionary)->Dictionary:
   return {"name":"Mira's Wolf","level":0,"hp":int(companion.get("intro_hp",55)),"max_hp":55,"active":active,"loan":true}
  var definition:Dictionary=CompanionRules.data.get(id,{"name":"Companion","hp":55})
  var max_hp=int(definition.hp)+int(record.get("level",1))*3+CompanionRules.pet_bonus(hero,"max_hp")
- return {"name":str(definition.name),"level":int(record.get("level",1)),"hp":int(record.get("hp",max_hp)),"max_hp":max_hp,"active":active,"loan":false}
+ return {"name":CompanionRules.display_name(hero,id),"level":int(record.get("level",1)),"hp":int(record.get("hp",max_hp)),"max_hp":max_hp,"active":active,"loan":false}
+static func companion_name_field(parent:Node,id:String,current:String="")->LineEdit:
+ label(parent,"Companion name (optional)")
+ var edit=LineEdit.new()
+ edit.max_length=CompanionRules.NICKNAME_LIMIT
+ edit.placeholder_text=CompanionRules.species_name(id)
+ edit.text=CompanionRules.clean_nickname(current)
+ edit.custom_minimum_size=Vector2(0,36)
+ edit.tooltip_text="Leave blank to use the default species name."
+ parent.add_child(edit)
+ return edit
 static func panel(parent: Node, position: Vector2, size: Vector2, scrollable: bool = true) -> VBoxContainer:
  var layer=CanvasLayer.new()
  parent.add_child(layer)

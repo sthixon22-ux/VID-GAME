@@ -18,6 +18,9 @@ var header_title: Label
 var time_=0.0
 var model_yaw=PI+0.35
 var pending_companion=""
+var renaming_companion=""
+var pending_companion_name:LineEdit
+var rename_companion_name:LineEdit
 var companion_tree_id="dire_wolf"
 var companion_skill="predator"
 var respec_draft:Array=[]
@@ -60,6 +63,8 @@ func clear_body():
  preview_actor=null
  preview=null
  graph=null
+ pending_companion_name=null
+ rename_companion_name=null
 func content_panel(pos: Vector2, size_: Vector2) -> VBoxContainer:
  # Reparent the generated panel out of its helper CanvasLayer into this page.
  var box=UI.panel(body,Vector2.ZERO,size_)
@@ -72,6 +77,7 @@ func content_panel(pos: Vector2, size_: Vector2) -> VBoxContainer:
  return box
 func show_page(which: String):
  if page=="respec" and which!="respec":respec_draft=[];respec_confirming=false
+ if page=="companions" and which!="companions":renaming_companion=""
  page=which
  header_title.text="%s / %s · LEVEL %s · %s GOLD" % [State.hero.profile.name,State.hero.primary,State.hero.level,State.hero.gold]
  clear_body()
@@ -353,10 +359,12 @@ func build_companions():
  UI.label(left,"COMPANION BOND").add_theme_font_size_override("font_size",25)
  if not pending_companion.is_empty() and not State.hero.companion.owned.is_empty():
   paragraph(left,"PERMANENT CHOICE: "+State.companions[pending_companion].name+". You cannot replace this companion with an unchosen one later.")
+  pending_companion_name=UI.companion_name_field(left,pending_companion)
   UI.button(left,"Confirm permanent bond",func():
-   State.choose_companion(pending_companion)
-   pending_companion=""
-   show_page("companions"))
+   if State.choose_companion(pending_companion,pending_companion_name.text):
+    pending_companion=""
+    show_page("companions")
+   elif not State.save_notice.is_empty():UI.label(left,State.save_notice))
   UI.button(left,"Cancel choice",func(): pending_companion=""; show_page("companions"))
  if not State.hero.companion.owned.is_empty() and State.hero.journey.finished:
   paragraph(left,"THE BELL BENEATH THE WOODS\nWillowbrook quest complete. Your permanent companion is ready for the road to Reedcross.")
@@ -383,9 +391,21 @@ func build_companions():
   UI.button(right,"Open companion skill tree · %s bond points" % record.points,func():
    companion_tree_id=State.hero.companion.current
    show_page("companion_tree"))
+  if pending_companion.is_empty():
+   var active_id:String=State.hero.companion.current
+   if renaming_companion==active_id:
+    rename_companion_name=UI.companion_name_field(right,active_id,str(record.get("nickname","")))
+    var naming=HBoxContainer.new();right.add_child(naming)
+    UI.button(naming,"Save companion name",func():
+     if State.rename_companion(active_id,rename_companion_name.text):
+      renaming_companion=""
+      show_page("companions")
+     elif not State.save_notice.is_empty():UI.label(right,State.save_notice))
+    UI.button(naming,"Cancel",func():renaming_companion="";show_page("companions"))
+   else:UI.button(right,"Name / rename companion",func():renaming_companion=active_id;show_page("companions"))
  if preview_id!="intro_wolf":
   paragraph(right,"Hero bond: "+State.companions[preview_id].role)
-  UI.button(right,"Inspect "+State.companions[preview_id].name+" skill tree",func():
+  UI.button(right,"Inspect "+State.companion_name(preview_id)+" skill tree",func():
    companion_tree_id=preview_id
    show_page("companion_tree"))
  UI.label(right,"THE SIX BONDS")
@@ -395,8 +415,11 @@ func build_companions():
   var owned=State.hero.companion.owned.has(id)
   var limit=2 if State.hero.companion.postgame_unlocked else 1
   var button=UI.button(right,"%s · %s
-%s · travel +25%%" % [entry.name,"OWNED / ACTIVATE" if owned else ("Meet at the Bondyard" if State.hero.companion.owned.is_empty() else "Choose permanently"),entry.role],func():
-   if State.hero.companion.owned.has(selected): State.activate_companion(selected)
+%s · travel +25%%" % [CompanionRules.display_label(State.hero,id),"OWNED / ACTIVATE" if owned else ("Meet at the Bondyard" if State.hero.companion.owned.is_empty() else "Choose permanently"),entry.role],func():
+   renaming_companion=""
+   if State.hero.companion.owned.has(selected):
+    pending_companion=""
+    State.activate_companion(selected)
    else: pending_companion=selected
    show_page("companions"))
   button.disabled=not owned and (not State.hero.journey.finished or State.hero.companion.owned.is_empty() or State.hero.companion.owned.size()>=limit)
@@ -405,7 +428,7 @@ func build_companion_tree():
  var tabs=HBoxContainer.new()
  heading.add_child(tabs)
  var picker=OptionButton.new()
- for id in State.companions:picker.add_item(State.companions[id].name)
+ for id in State.companions:picker.add_item(CompanionRules.display_label(State.hero,id))
  picker.select(State.companions.keys().find(companion_tree_id))
  picker.item_selected.connect(func(index):
   companion_tree_id=State.companions.keys()[index]
@@ -432,7 +455,7 @@ func refresh_companion_skill():
  var node:Dictionary={}
  for candidate in data.nodes:
   if candidate.id==companion_skill:node=candidate
- UI.label(info,data.name+" / "+node.name).add_theme_font_size_override("font_size",22)
+ UI.label(info,State.companion_name(companion_tree_id)+" / "+node.name).add_theme_font_size_override("font_size",22)
  paragraph(info,node.description)
  paragraph(info,"%s BP required · %s available\nBond: %s" % [int(node.cost),int(record.points),data.role])
  var ready=true
@@ -500,7 +523,7 @@ func build_journal():
  paragraph(right,"Owned equipment: "+", ".join(State.hero.inventory))
 
 func companion_preview(parent: Node, id: String):
- UI.label(parent,"PREVIEW / "+State.companions.get(id,{"name":"Temporary quest wolf"}).name)
+ UI.label(parent,"PREVIEW / "+CompanionRules.display_label(State.hero,id))
  var container=SubViewportContainer.new()
  container.custom_minimum_size=Vector2(400,245)
  container.stretch=true
@@ -528,6 +551,18 @@ func companion_preview(parent: Node, id: String):
 
 func fit_companion_camera(camera:Camera3D,actor:Node3D,viewport:SubViewport):
  if not is_instance_valid(camera) or not is_instance_valid(actor) or not is_instance_valid(viewport):return
+ if actor is CompanionActor and is_instance_valid(actor.retro_sprite):
+  # Frame the actual billboard artwork at a consistent visual scale.
+  # Hidden skeletal rig dimensions intentionally no longer drive this view.
+  # Large springing poses and wings fit, small companions don't inflate.
+  var aspect=float(viewport.size.x)/maxf(1.0,float(viewport.size.y))
+  var max_span=actor.retro_sprite.art_cell*actor.retro_sprite.pixel_size
+  camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+  camera.size=maxf(3.1,max_span/maxf(aspect,.5)*1.12)
+  var focus=Vector3(0,.94,0)
+  camera.position=focus+Vector3(2.3,1.3,4.3).normalized()*6.0
+  camera.look_at(focus)
+  return
  var bounds=GearVisual.bounds(actor)
  var center=bounds.get_center()
  var direction=Vector3(2.3,1.3,4.3).normalized()

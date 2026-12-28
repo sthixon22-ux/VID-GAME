@@ -44,7 +44,8 @@ func run():
  check(theme.get_stylebox("panel","PanelContainer")==UI.frame_style(),"HUD and menu share the same ornamented frame")
  for who in ["Mira","The Hollow Warden","Wolf"]:
   var portrait=DialoguePortrait.texture_for(who)
-  check(portrait!=null and portrait.get_width()==48 and portrait.get_height()==48,"Original tiny pixel portrait for "+who)
+  if who=="Mira":check(portrait!=null and portrait==NarrativeArt.portrait("Mira") and portrait.get_height()>48,"Mira portrait matches her new authored story sprite")
+  else:check(portrait!=null and portrait.get_width()==48 and portrait.get_height()==48,"Original creature pixel portrait for "+who)
  State.new_adventure();State.save_game();State.save_notice=""
  var title=await scene("res://scenes/title.tscn")
  var title_buttons=title.menu.get_children().filter(func(child):return child is Button)

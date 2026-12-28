@@ -51,7 +51,7 @@ func _ready():
  dialogue=Dialogue.new()
  add_child(dialogue)
  treasures=TreasureField.new("forest");add_child(treasures)
- Sound.theme_("woodland")
+ Sound.theme_("town" if Forest.region(State.return_position)=="Willowbrook Village" else "woodland")
  hero=Art.actor("Hero",State.hero.equipment)
  add_child(hero)
  hero.position=State.return_position
@@ -207,6 +207,7 @@ func _process(delta):
  if region!=current_region:
   current_region=region
   message=region
+  Sound.theme_("town" if region=="Willowbrook Village" else "woodland")
  hud_layer.map.markers=[{"position":Forest.SHRINE,"color":Color("8dc6ce")}]
  for herb in forest.herbs:
   if herb.visible: hud_layer.map.markers.append({"position":herb.position,"color":Color("c598d3")})

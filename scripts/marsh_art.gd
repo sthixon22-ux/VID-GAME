@@ -4,7 +4,7 @@ static func atmosphere(root:Node3D,interior:bool=false):
  RetroWorld.soften_environment(root)
 static func npc(root:Node3D,pos:Vector3,label:String,class_:String,sex:String,demonic:bool=false):
  var actor=load("res://scripts/hero_visual.gd").new({"Chest":"Leather Vest","Weapon":"None","Shield":"None"},{"class":class_,"sex":sex})
- actor.set_meta("story_speaker",label)
+ NarrativeArt.bind_speaker(actor,label,RegionalArt.region_of(root))
  root.add_child(actor)
  actor.position=pos
  actor.rotation.y=PI

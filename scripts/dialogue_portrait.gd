@@ -12,6 +12,8 @@ const PORTRAITS={
 }
 static var cached:Dictionary={}
 static func texture_for(who:String)->Texture2D:
+ var authored=NarrativeArt.portrait(who)
+ if authored!=null:return authored
  if not PORTRAITS.has(who):return null
  if not cached.has(who):cached[who]=load(PORTRAITS[who]) as Texture2D
  return cached[who]
