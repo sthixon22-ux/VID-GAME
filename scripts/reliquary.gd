@@ -165,9 +165,10 @@ func _process(delta: float) -> void:
  if keeper.visible and grace<=0 and not options.active and not auto_panel.active and not dialogue.active and _open() and hero.position.distance_to(BOSS_GATE)<3:
   interact();return
  sentinel.visible=Time.get_ticks_msec()>int(State.cleared_until.get(2200,0))
- if sentinel.visible and not dialogue.active:FieldEncounter.track(sentinel,hero.position)
- Art.animate(sentinel,elapsed,false)
- if sentinel.visible and grace<=0 and not options.active and not auto_panel.active and not dialogue.active and hero.position.distance_to(SENTINEL)<1.5 and State.hero.hp>0:
+ var free=not options.active and not auto_panel.active and not dialogue.active
+ var patrol_moving=FieldEncounter.patrol(sentinel,hero.position,walkable,elapsed,delta,2200,.72,free)
+ Art.animate(sentinel,elapsed,patrol_moving,0)
+ if sentinel.visible and grace<=0 and not options.active and not auto_panel.active and not dialogue.active and hero.position.distance_to(sentinel.position)<1.5 and State.hero.hp>0:
   pending_species="drowned_sentinel";pending_id=2200
   State.enemy_id="drowned_sentinel"
   State.encounter_id=2200
@@ -178,8 +179,8 @@ func _process(delta: float) -> void:
   return
  for mob in extra_mobs:
   mob.model.visible=not ExpeditionRules.progress(State.hero).rooms.has(str(mob.id))
-  if mob.model.visible and not dialogue.active:FieldEncounter.track(mob.model,hero.position)
-  Art.animate(mob.model,elapsed,false)
+  var moving_mob=FieldEncounter.patrol(mob.model,hero.position,walkable,elapsed,delta,mob.id,.72,free)
+  Art.animate(mob.model,elapsed,moving_mob,0)
   if mob.model.visible and grace<=0 and not options.active and not auto_panel.active and not dialogue.active and hero.position.distance_to(mob.model.position)<1.4:
    pending_species=mob.species;pending_id=mob.id;FieldEncounter.arm(hero,mob.model,contact_from,pending_species,pending_id);_sentinel_battle();return
  hud.update_view(hero.position, MirefenRules.goal(State.hero), _prompt(), message, delta)

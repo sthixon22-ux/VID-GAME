@@ -67,13 +67,14 @@ static func tree(root:Node3D,pos:Vector3,size_:float=1.0,species_override:String
  var region=RegionalArt.region_of(root)
  var path=root.scene_file_path
  if region=="mirefen" or path.ends_with("mirefen_river.tscn"):species="willow"
- if region in ["kharholt","nivehold"]:species="pine"
+ if region=="kharholt":species="pine"
+ if region=="nivehold":species="snowpine"
  if region=="canopy":species="canopy"
  if species_override!="":species=species_override
  var actor=Node3D.new();actor.name="RetroTree";root.add_child(actor);actor.position=pos;actor.scale=Vector3.ONE*size_
  var variant=abs(hash(Vector2(roundf(pos.x*2),roundf(pos.z*2))))%4
  RetroWorld.shadow(actor,Vector3(0,.048,0),3.7,2.2)
- RetroWorld.sprite(actor,"tree_"+species+"_"+str(variant),Vector3(0,0,.10),4.38 if species!="pine" else 3.65)
+ RetroWorld.sprite(actor,"tree_"+species+"_"+str(variant),Vector3(0,-.18,.10),4.38 if species not in ["pine","snowpine"] else 3.65)
  # Original solid trunk and camera collision at exactly the same
  # location as the navigation footprint.
  CameraObstacles.box(actor,Vector3(0,2,0),Vector3(.8,4,.8))

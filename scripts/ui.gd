@@ -97,7 +97,7 @@ static func companion_vitals(hero:Dictionary)->Dictionary:
  var definition:Dictionary=CompanionRules.data.get(id,{"name":"Companion","hp":55})
  var max_hp=int(definition.hp)+int(record.get("level",1))*3+CompanionRules.pet_bonus(hero,"max_hp")
  return {"name":str(definition.name),"level":int(record.get("level",1)),"hp":int(record.get("hp",max_hp)),"max_hp":max_hp,"active":active,"loan":false}
-static func panel(parent: Node, position: Vector2, size: Vector2) -> VBoxContainer:
+static func panel(parent: Node, position: Vector2, size: Vector2, scrollable: bool = true) -> VBoxContainer:
  var layer=CanvasLayer.new()
  parent.add_child(layer)
  var panel_=PanelContainer.new()
@@ -105,12 +105,17 @@ static func panel(parent: Node, position: Vector2, size: Vector2) -> VBoxContain
  panel_.theme=retro_theme()
  panel_.position=position
  panel_.size=size
- var scroll=ScrollContainer.new()
- scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_SHOW_NEVER
- panel_.add_child(scroll)
  var v=VBoxContainer.new()
  v.size_flags_horizontal=Control.SIZE_EXPAND_FILL
- scroll.add_child(v)
+ if scrollable:
+  var scroll=ScrollContainer.new()
+  scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_SHOW_NEVER
+  panel_.add_child(scroll)
+  scroll.add_child(v)
+ else:
+  # Fixed-size HUD cards hold a known handful of fields. A scrollbar on
+  # these steals gauge width and can clip the final health value.
+  panel_.add_child(v)
  return v
 static func label(parent: Node, text_: String) -> Label:
  var l=Label.new()

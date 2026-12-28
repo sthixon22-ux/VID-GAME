@@ -13,6 +13,7 @@ static func floor_material(region:String,color:Color)->ShaderMaterial:
  mat.set_shader_parameter("base_color",color.darkened(.10))
  mat.set_shader_parameter("inset_color",Color(t.accent))
  mat.set_shader_parameter("stone",RetroWorld.texture("dungeon_"+RetroWorld.region_key(region)))
+ mat.set_shader_parameter("floor_atlas",RetroWorld.texture("floor_atlas_"+RetroWorld.region_key(region)))
  mat.set_shader_parameter("motif",{"forest":2,"mirefen":5,"sahir":1,"kharholt":3,"canopy":4,"nivehold":4,"galecrest":3,"underdeep":5,"cinderfall":3,"mournglen":1,"black_march":4,"demon_citadel":2,"aurel":0}.get(region,0))
  floors[key]=mat;return mat
 

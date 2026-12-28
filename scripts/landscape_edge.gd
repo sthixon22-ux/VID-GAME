@@ -143,6 +143,12 @@ static func trail(root:Node3D,points:Array,width:float,material:Material):
  st.generate_normals()
  var path=MeshInstance3D.new()
  path.mesh=st.commit()
- path.material_override=material
+ # Only ribbons receive scalloped edges; opaque ground and functional
+ # floor boxes never discard terrain pixels.
+ if material is ShaderMaterial and ("ground.gdshader" in material.shader.resource_path):
+  var ribbon=material.duplicate() as ShaderMaterial
+  ribbon.set_shader_parameter("ribbon_mode",true)
+  path.material_override=ribbon
+ else:path.material_override=material
  path.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  root.add_child(path)

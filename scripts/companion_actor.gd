@@ -152,6 +152,12 @@ func play_action(label:String)->float:
  action_remaining=duration/speed
  if is_instance_valid(retro_sprite):retro_sprite.start_action(label,action_remaining)
  return duration
+func revive():
+ # Combat has already restored HP. This method only restores the visual
+ # state so a revived companion can move and animate again.
+ locked_pose=false;action_remaining=0.0;guarding=false;current_motion="";last_action=""
+ if is_instance_valid(retro_sprite):retro_sprite.revive()
+ motion(false)
 func play_reaction():
  if locked_pose or not player.has_animation(profile.hit):return
  var speed:float=UserSettings.battle_speed if battle else 1.0

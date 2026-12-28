@@ -126,7 +126,7 @@ func build_dungeon():
   add_child(enemy)
   enemy.position=enemy_homes[i]
   enemy.visible=not cleared
-  if not cleared:Art.sign_(enemy,Vector3(0,1.8,0),"Briar Mossling · [E]")
+  if not cleared:Art.sign_(enemy,Vector3(0,2.9,0),"Briar Mossling · [E]")
   enemies.append(enemy)
  chest=Node3D.new()
  add_child(chest)
@@ -143,13 +143,12 @@ func build_dungeon():
  Art.sign_(gate,Vector3(0,1.9,0),"Two seals bind this door")
  var exit_threshold=RegionThreshold.new("forest",EXIT_POSITION,true);add_child(exit_threshold)
  for i in range(8):
-  var pos=Vector3(-2 if i%2==0 else 2,1.7,-i*4)
-  var crystal=Art.shape(self,pos,Vector3(0.3,0.7,0.3),Color("80d8d3"),"cone")
-  var lamp=OmniLight3D.new()
-  crystal.add_child(lamp)
-  lamp.light_color=Color("7ad4d0")
-  lamp.light_energy=1.2
-  lamp.omni_range=5
+  # Wall-side, original hand-painted crystal lanterns replace the floating
+  # primitive blue cones. Keep every authored corridor and encounter clear.
+  var pos=Vector3(-2.65 if i%2==0 else 2.65,.35,-i*4)
+  var sconce=RetroWorld.sprite(self,"sanctuary_sconce",pos,.68)
+  sconce.name="RootboundLantern"+str(i)
+  sconce.set_meta("lantern_glow",true)
 func can_walk(pos: Vector3) -> bool:
  if pos.z< -22 and absf(pos.x)<7.05 and State.hero.journey.seals.size()<2: return false
  return floor_cells.has(Vector2i(floori((pos.x+1)/2),floori((pos.z+1)/2)))
@@ -194,8 +193,9 @@ func _process(delta):
  Art.animate(wolf,clock,follower.follow(wolf,hero,can_walk,delta))
  for i in range(enemies.size()):
   enemies[i].visible=not State.hero.journey.guards.has(i)
-  if enemies[i].visible and not dialogue.active:FieldEncounter.track(enemies[i],hero.position)
-  Art.animate(enemies[i],clock,false)
+  var free=not auto_panel.active and not options.active and not dialogue.active and not pause_menu.get_parent().get_parent().visible and not puzzle_panel.get_parent().get_parent().visible
+  var patrol_moving=FieldEncounter.patrol(enemies[i],hero.position,can_walk,clock,delta,100+i,.72,free)
+  Art.animate(enemies[i],clock,patrol_moving,0)
  for i in range(seals.size()):
   seals[i].rotation.y=clock*0.3
   seals[i].visible=not State.hero.journey.seals.has(i)

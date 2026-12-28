@@ -11,12 +11,12 @@ static func texture(key:String)->Texture2D:
  if textures.has(key):return textures[key]
  if not banks_loaded:
   banks_loaded=true
-  for prefix in ["bank_","battle_bank_"]:
+  for prefix in ["bank_","battle_bank_","lush_bank_","lush_tree_bank_","lush_battle_bank_"]:
    for i in 32:
     var path="res://assets/retro/world/"+prefix+("%02d.json" % i)
     if not FileAccess.file_exists(path):break
     var data=JSON.parse_string(FileAccess.get_file_as_string(path))
-    if data is Dictionary:png_bank.merge(data)
+    if data is Dictionary:png_bank.merge(data,true)
  var raw=Marshalls.base64_to_raw(str(png_bank.get(key,"")))
  var image=Image.new()
  if raw.is_empty() or image.load_png_from_buffer(raw)!=OK:
@@ -72,6 +72,17 @@ static func ground(region:String,path:bool=false)->ShaderMaterial:
  if path:
   tint={"sahir":Color("f9e4b0"),"nivehold":Color("d4e9ec"),"underdeep":Color("b8b3d1"),"black_march":Color("b5a0be"),"cinderfall":Color("d7b294"),"demon_citadel":Color("e5b5b1")}.get(r,Color.WHITE)
  mat.set_shader_parameter("tint",tint)
+ mats[key]=mat;return mat
+static func arena_ground(region:String)->ShaderMaterial:
+ var r=region_key(region)
+ var key="arena_"+r
+ if mats.has(key):return mats[key]
+ var mat=ShaderMaterial.new()
+ mat.shader=load("res://assets/shaders/arena_ground.gdshader")
+ mat.set_shader_parameter("ground_art",texture("ground_"+r))
+ mat.set_shader_parameter("sand_art",texture("dirt"))
+ var soil={"forest":Color("d2b28a"),"mirefen":Color("b6a184"),"sahir":Color("e2c08e"),"kharholt":Color("b6b3a0"),"canopy":Color("baa377"),"nivehold":Color("d4e5ed"),"galecrest":Color("c3c5ad"),"underdeep":Color("9b92b1"),"cinderfall":Color("a18b82"),"mournglen":Color("b1afa3"),"black_march":Color("79758a"),"demon_citadel":Color("a58a8e"),"aurel":Color("d9c599")}.get(r,Color("d2b28a"))
+ mat.set_shader_parameter("soil_color",soil)
  mats[key]=mat;return mat
 static func material(color:Color,kind:String,full:bool=false,texels:float=18.)->ShaderMaterial:
  var key="surface_"+kind+"_"+color.to_html()+"_"+str(full)+"_"+str(texels)

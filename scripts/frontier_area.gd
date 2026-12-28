@@ -739,8 +739,8 @@ func _process(delta):
  camera.update_view(hero.position+Vector3.UP*(1.70 if mount.mounted else 1.2),Vector3(sin(yaw)*cos(pitch)*8,-sin(pitch)*8+.3,cos(yaw)*cos(pitch)*8),delta)
  for i in mobs.size():
   var mob=mobs[i];mob.model.visible=not progress().rooms.has(str(mob.id)) if dungeon else Time.get_ticks_msec()>int(State.cleared_until.get(mob.id,0))
-  if mob.model.visible and not modal():FieldEncounter.track(mob.model,hero.position)
-  Art.animate(mob.model,clock,false)
+  var patrol_moving=FieldEncounter.patrol(mob.model,hero.position,walkable,clock,delta,mob.id,.72 if dungeon else 1.6,not modal(),not dungeon)
+  Art.animate(mob.model,clock,patrol_moving,int(not dungeon and bool(mob.model.get_meta("field_alerted",false))))
   if not modal() and grace<=0 and mob.model.visible and hero.position.distance_to(mob.model.position)<1.4 and State.hero.hp>0 and State.starter_ready():
    FieldEncounter.arm(hero,mob.model,contact_from,mob.species,mob.id);start_battle(i);return
  if dungeon:

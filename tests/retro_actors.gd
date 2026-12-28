@@ -21,6 +21,7 @@ func run():
  await get_tree().process_frame
  print("Sprite local AABB: ",sprite.get_aabb()," offset ",sprite.offset)
  check(absf(sprite.get_aabb().position.y+.18)<.02 and sprite.get_aabb().end.y>2.6,"foot-anchored atlas geometry")
+ check(sprite.art_cell==96,"Hero uses detailed 96px portrait/armor sprite")
  sprite.billboard=BaseMaterial3D.BILLBOARD_ENABLED
  check(sprite.texture!=null and sprite.vframes==4 and sprite.hframes==8 and not hero.body.visible,"Original humanoid sprite is the visible art")
  for heading in [0,PI/2,PI,-PI/2]:
@@ -56,17 +57,42 @@ func run():
    check(not src.body.visible,"Legacy body hidden: "+id)
    if art.identity.begins_with("hero:"):check(enemy is HeroVisual,"Royal court art uses hero gear")
    else:
+    check(art.living and art.art_cell==96,"Detailed original creature source: "+id)
     check(not seen.has(art.identity),"Unique atlas identity "+art.identity)
     seen[art.identity]=true
   enemy.queue_free()
  for id in State.companions.keys()+["intro_wolf"]:
   var pet=CompanionVisual.build(id);add_child(pet)
   check(pet.retro_sprite.identity==id and not pet.body.visible,"Companion sprite: "+id)
+  var pet_sprite:RetroActorSprite=pet.retro_sprite
+  check(pet_sprite.living and pet_sprite.art_cell==96,"Detailed companion source: "+id)
+  pet.play_action("Defeat");pet_sprite.refresh_frame()
+  check(pet_sprite.defeated and pet_sprite.frame_coords.x==6 and pet.locked_pose,"Defeat state locks prone animation: "+id)
+  var image=pet_sprite.texture.get_image()
+  var frame=image.get_region(Rect2i(6*96,pet_sprite.frame_coords.y*96,96,96)).get_used_rect()
+  check(frame.size.x>frame.size.y*1.35 and frame.end.y>=86,"Dedicated horizontal grounded collapse: "+id)
+  pet.revive()
+  check(not pet.locked_pose and not pet_sprite.defeated and pet_sprite.frame_coords.x!=6,"Revived companion resumes idle: "+id)
   pet.queue_free()
+ var armors={}
+ var weapon_icons={}
  for item in State.equipment_data:
   var e=State.equipment_data[item]
   var icon=RetroActorSprite.item_texture(item)
   check(icon!=null and icon.get_width()>1 and icon.get_height()>1,"Item artwork: "+item)
+  if e.slot=="Chest":
+   var actual=RetroActorSprite.humanoid_texture({"Chest":item,"Weapon":"None"},{"class":"Paladin","sex":"Male"}).get_image()
+   var digest=actual.get_data().hex_encode().sha256_text()
+   check(not armors.has(digest) and RetroActorSprite.catalog.named_armor.has(item),"Distinct actual equipped armor: "+item)
+   armors[digest]=true
+  if e.slot=="Weapon":
+   var digest=icon.get_image().get_data().hex_encode().sha256_text()
+   check(RetroActorSprite.catalog.named_weapons.has(item),"Named weapon silhouette: "+item)
+   weapon_icons[item]=digest
+ check(armors.size()==30 and weapon_icons.size()==86,"Every chest and weapon has own sprite lookup")
+ var hair_a=RetroActorSprite.humanoid_texture({"Chest":"Steel Cuirass"},{"class":"Paladin","sex":"Male","skin":0,"hair":0}).get_image()
+ var hair_b=RetroActorSprite.humanoid_texture({"Chest":"Steel Cuirass"},{"class":"Paladin","sex":"Male","skin":2,"hair":2}).get_image()
+ check(hair_a.get_data()!=hair_b.get_data(),"Detailed face honors original customization")
  for id in InventoryBook.data:
   var icon=RetroActorSprite.item_texture(id)
   check(icon!=null and icon.get_width()>1 and icon.get_height()>1,"Supply artwork: "+id)

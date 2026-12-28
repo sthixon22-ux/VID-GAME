@@ -15,6 +15,36 @@ static func notices(enemy:Node3D,hero_pos:Vector3)->bool:
 static func track(enemy:Node3D,hero_pos:Vector3):
  if notices(enemy,hero_pos):enemy.set_meta("field_alerted",true)
  elif enemy.global_position.distance_to(hero_pos)>7:enemy.set_meta("field_alerted",false)
+# Short, collision-constrained patrols bring ordinary monsters to life.
+# Each has its own phase and deliberate pauses; no encounter IDs, puzzle
+# locks or rewards are changed. Dungeon guards stay near their rooms.
+static func patrol(enemy:Node3D,hero_pos:Vector3,walkable:Callable,clock:float,delta:float,id:int,radius:float=.75,active:bool=true,pursue:bool=false)->bool:
+ if not is_instance_valid(enemy) or not enemy.visible or not active:return false
+ if not enemy.has_meta("patrol_home"):enemy.set_meta("patrol_home",enemy.position)
+ var home:Vector3=enemy.get_meta("patrol_home")
+ track(enemy,hero_pos)
+ var phase=clock+float(posmod(id*13,29))*.31
+ var cycle=fposmod(phase,5.8)
+ var heading=float(floori(phase/5.8))*2.399963+float(id%17)*.83
+ var point=home+Vector3(cos(heading),0,sin(heading))*radius
+ var target=point if cycle<3.15 else home
+ var speed=.90 if radius<1.0 else 1.5
+ if pursue and enemy.get_meta("field_alerted",false) and home.distance_to(hero_pos)<radius+3.0 and State.starter_ready():
+  var chase=hero_pos-home
+  chase.y=0
+  target=home+chase.limit_length(radius)
+  speed=2.15
+ # The short still periods are intentional, not an endless skating loop.
+ elif cycle>5.25:return false
+ var before=enemy.position
+ var displacement=target-before;displacement.y=0
+ if displacement.length()<.075:return false
+ enemy.position=ExplorationMotion.move(before,displacement.limit_length(speed*delta),walkable)
+ var moved=enemy.position-before
+ moved.y=0
+ if moved.length()<.0005:return false
+ enemy.rotation.y=lerp_angle(enemy.rotation.y,atan2(-moved.x,-moved.z),minf(1,delta*15))
+ return true
 static func catches_unaware(hero:Node3D,enemy:Node3D,from:Vector3)->bool:
  if not is_instance_valid(hero) or not is_instance_valid(enemy) or not enemy.visible:return false
  if enemy.get_meta("field_alerted",false):return false

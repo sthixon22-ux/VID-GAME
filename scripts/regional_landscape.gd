@@ -92,25 +92,32 @@ static func ground_mesh(region:String)->QuadMesh:
 
 static func cover(root:Node3D,region:String,min_x:float,max_x:float,min_z:float,max_z:float,walkable:Callable,quiet:Callable,count:int=780):
  var rng=RandomNumberGenerator.new();rng.seed=abs(hash(region))+1707
- var points:Array[Transform3D]=[]
- for i in count:
+ var clusters:Array=[[],[],[],[]]
+ # Seeded natural patch placement. The same broad distribution survives
+ # re-entry and deliberately avoids all authored trails and quest sites.
+ for i in count*2:
   var p=Vector3(rng.randf_range(min_x,max_x),0,rng.randf_range(min_z,max_z))
   if not walkable.call(p) or quiet.call(p):continue
-  var density=.26+.19*sin(p.x*.27)+.19*cos(p.z*.32)
-  if rng.randf()>density+.26:continue
-  var scale_=rng.randf_range(.68,1.22)
-  points.append(Transform3D(Basis(Vector3.UP,rng.randf()*TAU)*Basis(Vector3.RIGHT,-PI*.5).scaled(Vector3.ONE*scale_),p+Vector3.UP*.057))
- var mesh=MultiMeshInstance3D.new()
- var multi=MultiMesh.new();multi.transform_format=MultiMesh.TRANSFORM_3D
- multi.mesh=ground_mesh(region);multi.instance_count=points.size()
- for i in points.size():multi.set_instance_transform(i,points[i])
- multi.custom_aabb=AABB(Vector3(min_x-1,-1,min_z-1),Vector3(max_x-min_x+2,3,max_z-min_z+2))
- mesh.multimesh=multi
- var mat=StandardMaterial3D.new();mat.albedo_texture=RetroWorld.texture("detail_"+RetroWorld.region_key(region));mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
- mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST;mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR;mat.alpha_scissor_threshold=.5
- mat.cull_mode=BaseMaterial3D.CULL_DISABLED;mesh.material_override=mat
- mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
- mesh.name="RegionalGroundCover";root.add_child(mesh)
+  var density=.23+.31*sin(p.x*.23+p.z*.16)+.17*cos(p.z*.29-p.x*.11)
+  if rng.randf()>density+.25:continue
+  var variant=rng.randi_range(0,3)
+  var scale_=rng.randf_range(.42,.88)
+  clusters[variant].append(Transform3D(Basis(Vector3.UP,rng.randf()*TAU)*Basis(Vector3.RIGHT,-PI*.5).scaled(Vector3.ONE*scale_),p+Vector3.UP*.057))
+ for v in clusters.size():
+  var points:Array=clusters[v]
+  if points.is_empty():continue
+  var mesh=MultiMeshInstance3D.new()
+  var multi=MultiMesh.new();multi.transform_format=MultiMesh.TRANSFORM_3D
+  multi.mesh=ground_mesh(region);multi.instance_count=points.size()
+  for i in points.size():multi.set_instance_transform(i,points[i])
+  multi.custom_aabb=AABB(Vector3(min_x-1,-1,min_z-1),Vector3(max_x-min_x+2,3,max_z-min_z+2))
+  mesh.multimesh=multi
+  var mat=StandardMaterial3D.new();mat.albedo_texture=RetroWorld.texture("detail_"+RetroWorld.region_key(region)+("_"+str(v) if v else ""));mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+  mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST;mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR;mat.alpha_scissor_threshold=.5
+  mat.cull_mode=BaseMaterial3D.CULL_DISABLED;mesh.material_override=mat
+  mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  mesh.name="RegionalGroundCover_"+str(v);root.add_child(mesh)
+
 
 static func civic(root:Node3D,region:String,info:Dictionary,reserved:Array,footprints:Array):
  var p=Vector3(-15,0,13)

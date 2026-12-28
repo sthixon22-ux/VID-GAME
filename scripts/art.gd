@@ -76,12 +76,13 @@ static func sign_(root: Node3D, pos: Vector3, text_: String) -> Label3D:
  root.add_child(label)
  label.position=pos
  label.text=text_.replace("[E] ","").replace(" · [E]","").replace(" [E]","")
- label.font_size=22
- label.pixel_size=.012
+ label.font_size=32
+ label.pixel_size=.00825
  label.visibility_range_end=0
  label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
  label.modulate=Color("fff0ca")
- label.outline_size=5
+ label.outline_size=3
+ label.outline_modulate=Color("222b31")
  return label
 static func environment_(root: Node3D):
  var light=DirectionalLight3D.new()
@@ -161,9 +162,10 @@ static func warden()->Node3D:
  glow.light_energy=.8
  model.add_child(glow)
  return model
-static func animate(model: Node3D, time_: float, moving: bool):
+static func animate(model: Node3D, time_: float, moving: bool, sprint_mode:int=-1):
  if model.has_method("motion"):
-  model.motion(moving,Input.is_physical_key_pressed(KEY_SHIFT))
+  # Field enemies choose their own gait, independent of the hero sprint key.
+  model.motion(moving,Input.is_physical_key_pressed(KEY_SHIFT) if sprint_mode<0 else sprint_mode>0)
   return
  var body=model.get_node_or_null("Body")
  if not body: return

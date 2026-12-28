@@ -5,8 +5,11 @@ extends Sprite3D
 ## are identical; this is the only visible actor surface.
 const ROOT="res://assets/retro/actors/"
 const CELL=64
+const LIVING_CELL=96
 const FRAMES=8
 const SKIN=["87394f","c76b61","f3a57d","ffd2a0"]
+const DETAIL_SKIN=["96522b","b47443","d99965","efb980","ffd29d","ffe5bc"]
+const DETAIL_HAIR=["24126f","35208a","4b33ab","6553c8","8270df","aaa0f1"]
 const HAIR=["49273a","76422d","ba7641","f0ad65"]
 const CLOTH=["273e5c","395e88","659fcc","b5d9e2"]
 const TRIM=["735236","a7854c","e8bd70","fff0ad"]
@@ -34,6 +37,8 @@ var mounted_seat=Vector3.ZERO
 var identity=""
 var last_direction=0
 var ground_shadow:Sprite3D
+var living=false
+var art_cell=64
 
 func _init():
  name="RetroSprite"
@@ -78,7 +83,44 @@ static func section(key:String,row:int)->Image:
  return atlas_image(key).get_region(Rect2i(0,row*CELL*4,CELL*FRAMES,CELL*4))
 static func layer(target:Image,key:String,row:int):
  var piece=section(key,row)
+ if piece.get_size()!=target.get_size():piece.resize(target.get_width(),target.get_height(),Image.INTERPOLATE_NEAREST)
  target.blend_rect(piece,Rect2i(Vector2i.ZERO,piece.get_size()),Vector2i.ZERO)
+static func layer_named(target:Image,kind:String,item:String)->bool:
+ var known:Dictionary=catalog.get(kind,{})
+ if not known.has(item):return false
+ var entry:Array=known[item]
+ layer(target,str(entry[0]),int(entry[1]))
+ return true
+static func color_detail(map:Dictionary,source:Array,target_color:Color):
+ var tones=[target_color.darkened(.73),target_color.darkened(.49),target_color.darkened(.26),target_color,target_color.lightened(.23),target_color.lightened(.48)]
+ for i in source.size():map[Color(source[i]).to_rgba32()>>8]=tones[i].to_rgba32()>>8
+static func insert_detailed_head(image:Image,sex_:String)->Image:
+ var heads:Dictionary=catalog.get("detailed_heads",{})
+ if not heads.has(sex_):return image
+ # Remove only the legacy head, keeping torso/shoulder edge pixels and the
+ # fallen character frame. Actual high-detail chibi art is a separate layer,
+ # so a chosen hair/skin tone and hood/helmet are applied independently.
+ var head_palette={}
+ for hue in SKIN+HAIR:head_palette[Color(hue).to_rgba32()>>8]=true
+ var ink=Color("27233b").to_rgba32()>>8
+ for di in 4:
+  for frame in FRAMES:
+   if frame==6:continue
+   image.fill_rect(Rect2i(frame*CELL,di*CELL,CELL,31),Color.TRANSPARENT)
+   var f=1 if di==1 else -1 if di==3 else 0
+   var fr=0 if frame==7 else frame
+   var center=32+int([0,0,0,-1,2,-2][fr])*f+2*f
+   for y in range(31,41):
+    for x in range(center-13,center+14):
+     var px=image.get_pixel(frame*CELL+x,di*CELL+y)
+     var code=px.to_rgba32()>>8
+     if head_palette.has(code) or (code==ink and y<=36):
+      image.set_pixel(frame*CELL+x,di*CELL+y,Color.TRANSPARENT)
+ image.resize(LIVING_CELL*FRAMES,LIVING_CELL*4,Image.INTERPOLATE_NEAREST)
+ var row=int(heads[sex_])
+ var new_head=atlas_image("detailed_heads").get_region(Rect2i(0,row*LIVING_CELL*4,LIVING_CELL*FRAMES,LIVING_CELL*4))
+ image.blend_rect(new_head,Rect2i(Vector2i.ZERO,new_head.get_size()),Vector2i.ZERO)
+ return image
 static func colors(map:Dictionary,source:Array,target_color:Color):
  var tones=[target_color.darkened(.54),target_color.darkened(.24),target_color,target_color.lightened(.34)]
  for i in source.size():
@@ -104,22 +146,30 @@ static func humanoid_texture(gear:Dictionary,appearance:Dictionary,court:String=
  var key=JSON.stringify([gear,appearance,court,horns,weapon_hidden])
  if composed.has(key):return composed[key]
  var image=section("humanoids",int(catalog.humanoids[body_key]))
+ image=insert_detailed_head(image,str(profile.sex).to_lower())
+ var chest_name=str(gear.get("Chest","None"))
+ layer_named(image,"named_armor",chest_name)
+ for slot in ["Pants","Boots","Gauntlets"]:layer_named(image,"named_wearables",str(gear.get(slot,"None")))
  var helmet_name=str(gear.get("Helmet","None"))
  var helmet_style=str(State.equipment_data.get(helmet_name,{}).get("style",""))
  if helmet_style=="hood" or (helmet_name=="None" and profile.hood):layer(image,"ornaments",int(catalog.ornaments.hood))
  elif helmet_style=="plate":layer(image,"ornaments",int(catalog.ornaments.plate))
  if not court.is_empty():layer(image,"ornaments",int(catalog.ornaments.get(court,catalog.ornaments.aldren)))
  elif horns:layer(image,"ornaments",int(catalog.ornaments.horns))
- if str(gear.get("Accessory","None"))!="None":layer(image,"ornaments",int(catalog.ornaments.accessory))
+ if str(gear.get("Accessory","None"))!="None" and not layer_named(image,"named_wearables",str(gear.get("Accessory"))):layer(image,"ornaments",int(catalog.ornaments.accessory))
  var weapon_name=str(gear.get("Weapon","None"))
  var family=str(State.equipment_data.get(weapon_name,{}).get("weapon_type","unarmed"))
- if not weapon_hidden and catalog.weapons.has(family):layer(image,"weapons",int(catalog.weapons[family]))
- if str(gear.get("Shield","None"))!="None" and not GameRules.TWO_HANDED.has(family):layer(image,"ornaments",int(catalog.ornaments.shield))
+ if not weapon_hidden and catalog.weapons.has(family):
+  if not layer_named(image,"named_weapons",weapon_name):layer(image,"weapons",int(catalog.weapons[family]))
+ if str(gear.get("Shield","None"))!="None" and not GameRules.TWO_HANDED.has(family):
+  if not layer_named(image,"named_wearables",str(gear.get("Shield"))):layer(image,"ornaments",int(catalog.ornaments.shield))
  var map={}
  var skin_colors=["f3a57d","c98c69","987252"]
  var hair_colors=["76422d","bd9755","a5b9c2"]
  colors(map,SKIN,Color(skin_colors[clampi(int(appearance.get("skin",0)),0,2)]))
  colors(map,HAIR,Color(hair_colors[clampi(int(appearance.get("hair",0)),0,2)]))
+ color_detail(map,DETAIL_HAIR,Color(hair_colors[clampi(int(appearance.get("hair",0)),0,2)]))
+ color_detail(map,DETAIL_SKIN,Color(skin_colors[clampi(int(appearance.get("skin",0)),0,2)]))
  var cloth=Color(profile.cloth) if str(gear.get("Chest","None"))=="None" else Color(wardrobe.color).lerp(Color(profile.cloth),.24)
  match clampi(int(appearance.get("dye",0)),0,2):
   1:cloth=cloth.lerp(Color("99ba7d"),.35)
@@ -138,17 +188,29 @@ static func humanoid_texture(gear:Dictionary,appearance:Dictionary,court:String=
  return result
 func use_humanoid(gear:Dictionary,appearance:Dictionary,court:String="",horns:bool=false,weapon_hidden:bool=false):
  texture=humanoid_texture(gear,appearance,court,horns,weapon_hidden)
+ living=false;art_cell=texture.get_height()/4
+ pixel_size=2.88/float(art_cell);offset=Vector2(0,float(art_cell)*.4375)
  atlas_row=0;vframes=4
  identity="hero:"+str(appearance.get("class","Paladin"))
  set_meta("retro_identity",identity)
  refresh_frame()
 func use_creature(id:String):
- var row:Array=catalog.creatures.get(id,catalog.creatures.get("intro_wolf"))
+ var source:Dictionary=catalog.get("living_creatures",{})
+ var row:Array=source.get(id,[])
+ living=not row.is_empty()
+ if not living:row=catalog.creatures.get(id,catalog.creatures.get("intro_wolf"))
+ art_cell=LIVING_CELL if living else CELL
+ pixel_size=float(row[2]) if living else .045
+ offset=Vector2(0,42 if living else 28)
  texture=atlas_texture(str(row[0]))
- atlas_row=int(row[1]);vframes=texture.get_height()/(CELL)
+ atlas_row=int(row[1]);vframes=texture.get_height()/art_cell
  identity=id
- hover=id.contains("Wisp") or id in ["Frostling","MemoryEcho","OathEcho","OathboundSpecter","AshFiend","AshHerald","GateRaider","TetherGuard"]
+ hover=id.contains("Wisp") or id in ["Frostling","MemoryEcho","OathEcho","OathboundSpecter","AshFiend","AshHerald","GateRaider","TetherGuard","VoidWatcher"]
+ if is_instance_valid(ground_shadow):
+  var ratio=clampf(pixel_size/.024,.65,1.65) if living else 1.0
+  ground_shadow.scale=Vector3(ratio,ratio,1.0)
  set_meta("retro_identity",identity)
+ set_meta("detailed_sprite",living)
  refresh_frame()
 func locomotion(active:bool,sprint_:bool=false):
  moving=active;running=sprint_
@@ -159,6 +221,10 @@ func start_action(label:String,seconds:float):
  action=label
  duration=maxf(.1,seconds);remaining=duration
  if label=="Defeat":defeated=true
+func revive():
+ defeated=false;action="";remaining=0.0;duration=0.0
+ moving=false;running=false
+ refresh_frame()
 func react(seconds:float):
  if not defeated:start_action("Hit",seconds)
 func direction()->int:
@@ -194,15 +260,27 @@ func refresh_frame():
  elif mounted:pose=7
  elif remaining>0:
   pose=5 if action=="Hit" else (3 if remaining/duration>.58 else 4 if remaining/duration>.15 else 0)
- elif moving:pose=1+int(elapsed*(12.0 if running else 7.0))%2
+ elif moving:
+  if living:
+   # One stride cycle: weight transfer, neutral, opposite foot, neutral.
+   var stride=[1,0,2,0]
+   pose=stride[int(elapsed*(12.0 if running else 8.0))%4]
+  else:pose=1+int(elapsed*(12.0 if running else 7.0))%2
+ elif living:pose=7 if int(elapsed*(2.6 if hover else 1.8))%2==0 else 0
  elif hover:pose=1 if int(elapsed*2.5)%2==0 else 0
  frame_coords=Vector2i(pose,atlas_row*4+last_direction)
 func _process(delta:float):
  elapsed+=delta
  remaining=maxf(0,remaining-delta)
  if mounted:position=mounted_seat-Vector3(0,.38,0)
- else:position=Vector3(0,.04+(sin(elapsed*3.0)*.04 if hover else 0.0),0)
- if is_instance_valid(ground_shadow):ground_shadow.position.y=.018-position.y
+ else:
+  var drift=.0 if defeated else (sin(elapsed*3.0)*.11+.19 if hover and living else sin(elapsed*3.0)*.04 if hover else 0.)
+  position=Vector3(0,.04+drift,0)
+ if is_instance_valid(ground_shadow):
+  ground_shadow.position.y=.018-position.y
+  if living:
+   var ratio=clampf(pixel_size/.024,.65,1.65)
+   ground_shadow.scale=Vector3(ratio*1.3 if defeated else ratio,ratio*.62 if defeated else ratio,1.0)
  refresh_frame()
 static func item_texture(item_name:String)->Texture2D:
  var data:Dictionary=State.equipment_data.get(item_name,{})
@@ -210,7 +288,11 @@ static func item_texture(item_name:String)->Texture2D:
  var key="icon:"+item_name
  if composed.has(key):return composed[key]
  var img:Image
- if catalog.weapons.has(kind):
+ var named_icons:Dictionary=catalog.get("named_weapon_icons",{})
+ if named_icons.has(item_name):
+  var item_index=int(named_icons[item_name])
+  img=atlas_image("named_weapon_icons").get_region(Rect2i((item_index%10)*CELL,(item_index/10)*CELL,CELL,CELL))
+ elif catalog.weapons.has(kind):
   img=atlas_image("weapon_icons").get_region(Rect2i(int(catalog.weapons[kind])*CELL,0,CELL,CELL))
   var map={}
   colors(map,BLADE,gear_color({"Weapon":item_name},"Weapon","d4e4ed"))

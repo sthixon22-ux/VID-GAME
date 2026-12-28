@@ -279,5 +279,994 @@
     "escape_rope": 11,
     "waystone": 12,
     "camp_kit": 13
+  },
+  "living_creatures": {
+    "intro_wolf": [
+      "living_creatures_0",
+      0,
+      0.019
+    ],
+    "dire_wolf": [
+      "living_creatures_0",
+      1,
+      0.022
+    ],
+    "spirit_fox": [
+      "living_creatures_0",
+      2,
+      0.02
+    ],
+    "warhorse": [
+      "living_creatures_0",
+      3,
+      0.025
+    ],
+    "griffin": [
+      "living_creatures_0",
+      4,
+      0.027
+    ],
+    "dragon": [
+      "living_creatures_1",
+      0,
+      0.028
+    ],
+    "golem": [
+      "living_creatures_1",
+      1,
+      0.024
+    ],
+    "drake": [
+      "living_creatures_1",
+      2,
+      0.024
+    ],
+    "Goblin": [
+      "living_creatures_1",
+      3,
+      0.021
+    ],
+    "Mossling": [
+      "living_creatures_1",
+      4,
+      0.019
+    ],
+    "VerdantWarden": [
+      "living_creatures_2",
+      0,
+      0.037
+    ],
+    "Bristleback": [
+      "living_creatures_2",
+      1,
+      0.023
+    ],
+    "MireLeech": [
+      "living_creatures_2",
+      2,
+      0.019
+    ],
+    "BogWisp": [
+      "living_creatures_2",
+      3,
+      0.016
+    ],
+    "ReedStalker": [
+      "living_creatures_2",
+      4,
+      0.022
+    ],
+    "DrownedSentinel": [
+      "living_creatures_3",
+      0,
+      0.022
+    ],
+    "ReliquaryKeeper": [
+      "living_creatures_3",
+      1,
+      0.031
+    ],
+    "SandDrake": [
+      "living_creatures_3",
+      2,
+      0.024
+    ],
+    "Scarab": [
+      "living_creatures_3",
+      3,
+      0.018
+    ],
+    "GlassWisp": [
+      "living_creatures_3",
+      4,
+      0.017
+    ],
+    "GlassSovereign": [
+      "living_creatures_4",
+      0,
+      0.033
+    ],
+    "CragHound": [
+      "living_creatures_4",
+      1,
+      0.023
+    ],
+    "ForgeSentinel": [
+      "living_creatures_4",
+      2,
+      0.024
+    ],
+    "StormRoc": [
+      "living_creatures_4",
+      3,
+      0.027
+    ],
+    "IronrootColossus": [
+      "living_creatures_4",
+      4,
+      0.031
+    ],
+    "Thorncat": [
+      "living_creatures_5",
+      0,
+      0.023
+    ],
+    "VenomIdol": [
+      "living_creatures_5",
+      1,
+      0.024
+    ],
+    "CanopyWisp": [
+      "living_creatures_5",
+      2,
+      0.017
+    ],
+    "FangKeeper": [
+      "living_creatures_5",
+      3,
+      0.031
+    ],
+    "Frostling": [
+      "living_creatures_5",
+      4,
+      0.016
+    ],
+    "RimeHound": [
+      "living_creatures_6",
+      0,
+      0.022
+    ],
+    "IceSentinel": [
+      "living_creatures_6",
+      1,
+      0.024
+    ],
+    "FrostWarden": [
+      "living_creatures_6",
+      2,
+      0.031
+    ],
+    "StormHarpy": [
+      "living_creatures_6",
+      3,
+      0.023
+    ],
+    "TideCrawler": [
+      "living_creatures_6",
+      4,
+      0.022
+    ],
+    "LightningWisp": [
+      "living_creatures_7",
+      0,
+      0.017
+    ],
+    "StormWarden": [
+      "living_creatures_7",
+      1,
+      0.031
+    ],
+    "MemoryEcho": [
+      "living_creatures_7",
+      2,
+      0.02
+    ],
+    "VaultSentinel": [
+      "living_creatures_7",
+      3,
+      0.024
+    ],
+    "GlyphWisp": [
+      "living_creatures_7",
+      4,
+      0.017
+    ],
+    "MemoryKeeper": [
+      "living_creatures_8",
+      0,
+      0.032
+    ],
+    "AshFiend": [
+      "living_creatures_8",
+      1,
+      0.02
+    ],
+    "EmberHound": [
+      "living_creatures_8",
+      2,
+      0.023
+    ],
+    "SlagConstruct": [
+      "living_creatures_8",
+      3,
+      0.023
+    ],
+    "AshboundGeneral": [
+      "living_creatures_8",
+      4,
+      0.032
+    ],
+    "OathEcho": [
+      "living_creatures_9",
+      0,
+      0.021
+    ],
+    "MournHound": [
+      "living_creatures_9",
+      1,
+      0.023
+    ],
+    "VowSentinel": [
+      "living_creatures_9",
+      2,
+      0.023
+    ],
+    "OathboundSpecter": [
+      "living_creatures_9",
+      3,
+      0.033
+    ],
+    "GateRaider": [
+      "living_creatures_9",
+      4,
+      0.02
+    ],
+    "ObsidianHound": [
+      "living_creatures_10",
+      0,
+      0.023
+    ],
+    "VoidWatcher": [
+      "living_creatures_10",
+      1,
+      0.022
+    ],
+    "GateChampion": [
+      "living_creatures_10",
+      2,
+      0.033
+    ],
+    "TetherGuard": [
+      "living_creatures_10",
+      3,
+      0.019
+    ],
+    "GateEngine": [
+      "living_creatures_10",
+      4,
+      0.026
+    ],
+    "AshHerald": [
+      "living_creatures_11",
+      0,
+      0.021
+    ],
+    "SiegeSentinel": [
+      "living_creatures_11",
+      1,
+      0.025
+    ]
+  },
+  "named_armor": {
+    "Steel Cuirass": [
+      "named_armor_0",
+      0
+    ],
+    "Leather Vest": [
+      "named_armor_0",
+      1
+    ],
+    "Verdant Robe": [
+      "named_armor_0",
+      2
+    ],
+    "Traveler's Clothing": [
+      "named_armor_0",
+      3
+    ],
+    "Reedcoat": [
+      "named_armor_0",
+      4
+    ],
+    "Sluicekeeper Robe": [
+      "named_armor_0",
+      5
+    ],
+    "Sunveil Coat": [
+      "named_armor_0",
+      6
+    ],
+    "Forgeguard Coat": [
+      "named_armor_1",
+      0
+    ],
+    "Knight\u2019s Harness": [
+      "named_armor_1",
+      1
+    ],
+    "Runewoven Robe": [
+      "named_armor_1",
+      2
+    ],
+    "Shadowstalker Leathers": [
+      "named_armor_1",
+      3
+    ],
+    "Wildheart Mantle": [
+      "named_armor_1",
+      4
+    ],
+    "Sunpriest Vestments": [
+      "named_armor_1",
+      5
+    ],
+    "Wayfarer\u2019s Wraps": [
+      "named_armor_1",
+      6
+    ],
+    "Oathkeeper Plate": [
+      "named_armor_2",
+      0
+    ],
+    "Aetherweave Robe": [
+      "named_armor_2",
+      1
+    ],
+    "Nightwarden Leathers": [
+      "named_armor_2",
+      2
+    ],
+    "Thornwarden Mantle": [
+      "named_armor_2",
+      3
+    ],
+    "Daystar Vestments": [
+      "named_armor_2",
+      4
+    ],
+    "Horizonwraps": [
+      "named_armor_2",
+      5
+    ],
+    "Greenward Mantle": [
+      "named_armor_2",
+      6
+    ],
+    "Thornweft Leathers": [
+      "named_armor_3",
+      0
+    ],
+    "Hearthwoven Coat": [
+      "named_armor_3",
+      1
+    ],
+    "Stormcloak": [
+      "named_armor_3",
+      2
+    ],
+    "Witness Robe": [
+      "named_armor_3",
+      3
+    ],
+    "Cinderward Vest": [
+      "named_armor_3",
+      4
+    ],
+    "Oathwoven Vestments": [
+      "named_armor_3",
+      5
+    ],
+    "Refuge Guard": [
+      "named_armor_3",
+      6
+    ],
+    "Obsidian Mantle": [
+      "named_armor_4",
+      0
+    ],
+    "Oathforged Plate": [
+      "named_armor_4",
+      1
+    ]
+  },
+  "detailed_heads": {
+    "male": 0,
+    "female": 1
+  },
+  "named_weapons": {
+    "Iron Sword": [
+      "named_weapon_0",
+      0
+    ],
+    "Sunsteel Sword": [
+      "named_weapon_0",
+      1
+    ],
+    "Moonleaf Saber": [
+      "named_weapon_0",
+      2
+    ],
+    "Woodland Bow": [
+      "named_weapon_0",
+      3
+    ],
+    "Oak Staff": [
+      "named_weapon_0",
+      4
+    ],
+    "Iron Axe": [
+      "named_weapon_0",
+      5
+    ],
+    "Training Spear": [
+      "named_weapon_0",
+      6
+    ],
+    "Twin Daggers": [
+      "named_weapon_0",
+      7
+    ],
+    "Iron Mace": [
+      "named_weapon_0",
+      8
+    ],
+    "Bone Wand": [
+      "named_weapon_0",
+      9
+    ],
+    "Traveler Claws": [
+      "named_weapon_1",
+      0
+    ],
+    "Field Scythe": [
+      "named_weapon_1",
+      1
+    ],
+    "Greatsword": [
+      "named_weapon_1",
+      2
+    ],
+    "War Hammer": [
+      "named_weapon_1",
+      3
+    ],
+    "Reedsteel Sword": [
+      "named_weapon_1",
+      4
+    ],
+    "Marsh Daggers": [
+      "named_weapon_1",
+      5
+    ],
+    "Willowheart Staff": [
+      "named_weapon_1",
+      6
+    ],
+    "Reed Bow": [
+      "named_weapon_1",
+      7
+    ],
+    "Ferryman Spear": [
+      "named_weapon_1",
+      8
+    ],
+    "Sahir Sword": [
+      "named_weapon_1",
+      9
+    ],
+    "Sahir Daggers": [
+      "named_weapon_2",
+      0
+    ],
+    "Sahir Staff": [
+      "named_weapon_2",
+      1
+    ],
+    "Sahir Bow": [
+      "named_weapon_2",
+      2
+    ],
+    "Sahir Spear": [
+      "named_weapon_2",
+      3
+    ],
+    "Kharholt Sword": [
+      "named_weapon_2",
+      4
+    ],
+    "Kharholt Daggers": [
+      "named_weapon_2",
+      5
+    ],
+    "Kharholt Staff": [
+      "named_weapon_2",
+      6
+    ],
+    "Kharholt Bow": [
+      "named_weapon_2",
+      7
+    ],
+    "Kharholt Spear": [
+      "named_weapon_2",
+      8
+    ],
+    "Drakebane": [
+      "named_weapon_2",
+      9
+    ],
+    "Stormpiercer": [
+      "named_weapon_3",
+      0
+    ],
+    "Flamebrand": [
+      "named_weapon_3",
+      1
+    ],
+    "Dragonbone Greatsword": [
+      "named_weapon_3",
+      2
+    ],
+    "Ravager Axe": [
+      "named_weapon_3",
+      3
+    ],
+    "Stormcaller Spear": [
+      "named_weapon_3",
+      4
+    ],
+    "Moonstring Bow": [
+      "named_weapon_3",
+      5
+    ],
+    "Nightfang Daggers": [
+      "named_weapon_3",
+      6
+    ],
+    "Dawnwatch Mace": [
+      "named_weapon_3",
+      7
+    ],
+    "Runekeeper Staff": [
+      "named_weapon_3",
+      8
+    ],
+    "Starseeker Wand": [
+      "named_weapon_3",
+      9
+    ],
+    "Tigersteel Claws": [
+      "named_weapon_4",
+      0
+    ],
+    "Soulhook Scythe": [
+      "named_weapon_4",
+      1
+    ],
+    "Thunderhead Hammer": [
+      "named_weapon_4",
+      2
+    ],
+    "Dawnforged Saber": [
+      "named_weapon_4",
+      3
+    ],
+    "Wyrmspine Greatblade": [
+      "named_weapon_4",
+      4
+    ],
+    "Bloodoak Axe": [
+      "named_weapon_4",
+      5
+    ],
+    "Skyfire Spear": [
+      "named_weapon_4",
+      6
+    ],
+    "Hawkmoon Bow": [
+      "named_weapon_4",
+      7
+    ],
+    "Duskglass Daggers": [
+      "named_weapon_4",
+      8
+    ],
+    "Sanctifier Mace": [
+      "named_weapon_4",
+      9
+    ],
+    "Astral Staff": [
+      "named_weapon_5",
+      0
+    ],
+    "Sunshard Wand": [
+      "named_weapon_5",
+      1
+    ],
+    "Razorwind Claws": [
+      "named_weapon_5",
+      2
+    ],
+    "Gravesong Scythe": [
+      "named_weapon_5",
+      3
+    ],
+    "Anvilbreaker Hammer": [
+      "named_weapon_5",
+      4
+    ],
+    "Livingbough Staff": [
+      "named_weapon_5",
+      5
+    ],
+    "Briarhook Scythe": [
+      "named_weapon_5",
+      6
+    ],
+    "Snowfire Saber": [
+      "named_weapon_5",
+      7
+    ],
+    "Frostline Daggers": [
+      "named_weapon_5",
+      8
+    ],
+    "Winterglass Staff": [
+      "named_weapon_5",
+      9
+    ],
+    "Galecrest Pike": [
+      "named_weapon_6",
+      0
+    ],
+    "Windward Bow": [
+      "named_weapon_6",
+      1
+    ],
+    "Galestrike Claws": [
+      "named_weapon_6",
+      2
+    ],
+    "Archivist Staff": [
+      "named_weapon_6",
+      3
+    ],
+    "Crownscript Wand": [
+      "named_weapon_6",
+      4
+    ],
+    "Archivist Daggers": [
+      "named_weapon_6",
+      5
+    ],
+    "Glacier Scythe": [
+      "named_weapon_6",
+      6
+    ],
+    "Ashen Guard Blade": [
+      "named_weapon_6",
+      7
+    ],
+    "Cinderscript Staff": [
+      "named_weapon_6",
+      8
+    ],
+    "Oathlight Mace": [
+      "named_weapon_6",
+      9
+    ],
+    "Refuge Staff": [
+      "named_weapon_7",
+      0
+    ],
+    "Obsidian Edge": [
+      "named_weapon_7",
+      1
+    ],
+    "Gateward Daggers": [
+      "named_weapon_7",
+      2
+    ],
+    "Last Lantern Staff": [
+      "named_weapon_7",
+      3
+    ],
+    "Oathforged Sword": [
+      "named_weapon_7",
+      4
+    ],
+    "Oathforged Greatsword": [
+      "named_weapon_7",
+      5
+    ],
+    "Oathforged Axe": [
+      "named_weapon_7",
+      6
+    ],
+    "Oathforged Spear": [
+      "named_weapon_7",
+      7
+    ],
+    "Oathforged Bow": [
+      "named_weapon_7",
+      8
+    ],
+    "Oathforged Dagger": [
+      "named_weapon_7",
+      9
+    ],
+    "Oathforged Mace": [
+      "named_weapon_8",
+      0
+    ],
+    "Oathforged Staff": [
+      "named_weapon_8",
+      1
+    ],
+    "Oathforged Wand": [
+      "named_weapon_8",
+      2
+    ],
+    "Oathforged Claws": [
+      "named_weapon_8",
+      3
+    ],
+    "Oathforged Scythe": [
+      "named_weapon_8",
+      4
+    ],
+    "Oathforged Hammer": [
+      "named_weapon_8",
+      5
+    ]
+  },
+  "named_weapon_icons": {
+    "Iron Sword": 0,
+    "Sunsteel Sword": 1,
+    "Moonleaf Saber": 2,
+    "Woodland Bow": 3,
+    "Oak Staff": 4,
+    "Iron Axe": 5,
+    "Training Spear": 6,
+    "Twin Daggers": 7,
+    "Iron Mace": 8,
+    "Bone Wand": 9,
+    "Traveler Claws": 10,
+    "Field Scythe": 11,
+    "Greatsword": 12,
+    "War Hammer": 13,
+    "Reedsteel Sword": 14,
+    "Marsh Daggers": 15,
+    "Willowheart Staff": 16,
+    "Reed Bow": 17,
+    "Ferryman Spear": 18,
+    "Sahir Sword": 19,
+    "Sahir Daggers": 20,
+    "Sahir Staff": 21,
+    "Sahir Bow": 22,
+    "Sahir Spear": 23,
+    "Kharholt Sword": 24,
+    "Kharholt Daggers": 25,
+    "Kharholt Staff": 26,
+    "Kharholt Bow": 27,
+    "Kharholt Spear": 28,
+    "Drakebane": 29,
+    "Stormpiercer": 30,
+    "Flamebrand": 31,
+    "Dragonbone Greatsword": 32,
+    "Ravager Axe": 33,
+    "Stormcaller Spear": 34,
+    "Moonstring Bow": 35,
+    "Nightfang Daggers": 36,
+    "Dawnwatch Mace": 37,
+    "Runekeeper Staff": 38,
+    "Starseeker Wand": 39,
+    "Tigersteel Claws": 40,
+    "Soulhook Scythe": 41,
+    "Thunderhead Hammer": 42,
+    "Dawnforged Saber": 43,
+    "Wyrmspine Greatblade": 44,
+    "Bloodoak Axe": 45,
+    "Skyfire Spear": 46,
+    "Hawkmoon Bow": 47,
+    "Duskglass Daggers": 48,
+    "Sanctifier Mace": 49,
+    "Astral Staff": 50,
+    "Sunshard Wand": 51,
+    "Razorwind Claws": 52,
+    "Gravesong Scythe": 53,
+    "Anvilbreaker Hammer": 54,
+    "Livingbough Staff": 55,
+    "Briarhook Scythe": 56,
+    "Snowfire Saber": 57,
+    "Frostline Daggers": 58,
+    "Winterglass Staff": 59,
+    "Galecrest Pike": 60,
+    "Windward Bow": 61,
+    "Galestrike Claws": 62,
+    "Archivist Staff": 63,
+    "Crownscript Wand": 64,
+    "Archivist Daggers": 65,
+    "Glacier Scythe": 66,
+    "Ashen Guard Blade": 67,
+    "Cinderscript Staff": 68,
+    "Oathlight Mace": 69,
+    "Refuge Staff": 70,
+    "Obsidian Edge": 71,
+    "Gateward Daggers": 72,
+    "Last Lantern Staff": 73,
+    "Oathforged Sword": 74,
+    "Oathforged Greatsword": 75,
+    "Oathforged Axe": 76,
+    "Oathforged Spear": 77,
+    "Oathforged Bow": 78,
+    "Oathforged Dagger": 79,
+    "Oathforged Mace": 80,
+    "Oathforged Staff": 81,
+    "Oathforged Wand": 82,
+    "Oathforged Claws": 83,
+    "Oathforged Scythe": 84,
+    "Oathforged Hammer": 85
+  },
+  "named_wearables": {
+    "Oak Shield": [
+      "named_wearable_0",
+      0
+    ],
+    "Dawn Kite Shield": [
+      "named_wearable_0",
+      1
+    ],
+    "Grove Shield": [
+      "named_wearable_0",
+      2
+    ],
+    "Steel Gauntlets": [
+      "named_wearable_0",
+      3
+    ],
+    "Leather Gloves": [
+      "named_wearable_0",
+      4
+    ],
+    "Steel Greaves": [
+      "named_wearable_0",
+      5
+    ],
+    "Ranger Trousers": [
+      "named_wearable_0",
+      6
+    ],
+    "Steel Sabatons": [
+      "named_wearable_0",
+      7
+    ],
+    "Trail Boots": [
+      "named_wearable_0",
+      8
+    ],
+    "Sunstone Pendant": [
+      "named_wearable_0",
+      9
+    ],
+    "Moonleaf Charm": [
+      "named_wearable_1",
+      0
+    ],
+    "Traveler's Pendant": [
+      "named_wearable_1",
+      1
+    ],
+    "Fenwarden Pendant": [
+      "named_wearable_1",
+      2
+    ],
+    "Prismheart Pendant": [
+      "named_wearable_1",
+      3
+    ],
+    "Ironroot Signet": [
+      "named_wearable_1",
+      4
+    ],
+    "Pilgrim Ring": [
+      "named_wearable_1",
+      5
+    ],
+    "Sentinel Shield": [
+      "named_wearable_1",
+      6
+    ],
+    "Rootheart Amulet": [
+      "named_wearable_1",
+      7
+    ],
+    "Emberglass Locket": [
+      "named_wearable_1",
+      8
+    ],
+    "Tempest Seal": [
+      "named_wearable_1",
+      9
+    ],
+    "Covenant Sigil": [
+      "named_wearable_2",
+      0
+    ],
+    "Ashen Covenant": [
+      "named_wearable_2",
+      1
+    ],
+    "Serens Ward": [
+      "named_wearable_2",
+      2
+    ],
+    "Chosen Oath Ring": [
+      "named_wearable_2",
+      3
+    ],
+    "Free Crossing Sigil": [
+      "named_wearable_2",
+      4
+    ],
+    "Crownless Covenant": [
+      "named_wearable_2",
+      5
+    ],
+    "Oathforged Shield": [
+      "named_wearable_2",
+      6
+    ],
+    "Orebound Brooch": [
+      "named_wearable_2",
+      7
+    ],
+    "Orchid Lens": [
+      "named_wearable_2",
+      8
+    ],
+    "Snowglass Pin": [
+      "named_wearable_2",
+      9
+    ],
+    "Dawnsail Token": [
+      "named_wearable_3",
+      0
+    ],
+    "Scribe\u2019s Keepsake": [
+      "named_wearable_3",
+      1
+    ],
+    "Cinder Lantern Charm": [
+      "named_wearable_3",
+      2
+    ],
+    "Refuge Bell": [
+      "named_wearable_3",
+      3
+    ],
+    "Copper Waymark": [
+      "named_wearable_3",
+      4
+    ]
   }
 }

@@ -54,7 +54,7 @@ func _ready():
  camera.look_at(Vector3(0,1.6,0))
  camera.current=true
  # Four short corner gauges leave the entire central battle stage clear.
- var party=UI.panel(self,Vector2(20,16),Vector2(334,132))
+ var party=UI.panel(self,Vector2(20,16),Vector2(342,140),false)
  var hero_heading=UI.label(party,State.hero.profile.name+" · Lv "+str(State.hero.level))
  UI.readable_label(hero_heading,18)
  hero_heading.autowrap_mode=TextServer.AUTOWRAP_OFF
@@ -67,7 +67,7 @@ func _ready():
  companion_heading.autowrap_mode=TextServer.AUTOWRAP_OFF
  companion_heading.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
  companion_hp_meter=UI.vital_meter(party,300,26,Color("407a66"))
- var enemy=UI.panel(self,Vector2(918,16),Vector2(342,108))
+ var enemy=UI.panel(self,Vector2(918,16),Vector2(342,108),false)
  var enemy_heading=UI.label(enemy,str(sim.enemy.name))
  UI.readable_label(enemy_heading,18)
  enemy_heading.autowrap_mode=TextServer.AUTOWRAP_OFF
@@ -83,7 +83,7 @@ func _ready():
  UI.readable_label(family_label,17)
  family_label.autowrap_mode=TextServer.AUTOWRAP_OFF
  family_label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
- UI.button(UI.panel(self,Vector2(1110,134),Vector2(150,56)),"Settings",func():
+ UI.button(UI.panel(self,Vector2(1110,134),Vector2(150,60),false),"Settings",func():
   if not busy and not dialogue.active: options.open())
  var report=UI.panel(self,Vector2(762,548),Vector2(498,154))
  log_label=UI.label(report,("FIRST STRIKE! Caught unaware · %s damage."%opening_damage) if opening_damage>0 else "%s approaches!" % sim.enemy.name)
@@ -106,16 +106,22 @@ func refresh(snapshot: Dictionary={}):
  var hp=int(snapshot.get("hp",sim.h.hp))
  var mp=int(snapshot.get("mp",sim.h.mp))
  var wolf_hp=int(snapshot.get("wolf_hp",sim.wolf_hp))
- if wolf_hp<=0 and actors.has("Wolf") and actors.Wolf is CompanionActor and not actors.Wolf.locked_pose:
-  actors.Wolf.play_action("Defeat")
- var enemy_hp=int(snapshot.get("enemy_hp",sim.enemy_hp))
  var pet=UI.companion_vitals(sim.h)
+ if actors.has("Wolf") and actors.Wolf is CompanionActor:
+  if wolf_hp<=0 and not actors.Wolf.locked_pose:
+   actors.Wolf.play_action("Defeat")
+  elif wolf_hp>0 and pet.active and actors.Wolf.locked_pose:
+   # Combat snapshots can contain an actual revival from a ration even
+   # when the companion started this encounter at zero HP.
+   actors.Wolf.revive()
+ var enemy_hp=int(snapshot.get("enemy_hp",sim.enemy_hp))
  UI.set_meter(hero_hp_meter,"HP",hp,int(sim.stats.max_hp),true)
  UI.set_meter(hero_mp_meter,"MP",mp,int(sim.stats.max_mp))
  UI.set_meter(companion_hp_meter,"HP",wolf_hp,int(pet.max_hp),true)
  UI.set_meter(enemy_hp_meter,"HP",enemy_hp,int(sim.enemy.hp))
  companion_hp_meter.bar.modulate=Color(1,1,1,.72) if not pet.active else Color.WHITE
- status.text="Round %s · %s" % [sim.turns,"Companion active" if pet.active else "Companion resting"]
+ var pet_status="Companion resting" if not pet.active else ("Companion down" if wolf_hp<=0 else "Companion active")
+ status.text="Round %s · %s" % [sim.turns,pet_status]
  if sim.demo_rules:
   status.text+="\n"+str(snapshot.get("statuses",sim.status_summary()))+"\nAgility: hero %s · companion %s · enemy %s" % [sim.current_stat("agility"),sim.companion_speed(),int(sim.enemy.agility)]
 func clear_menu():

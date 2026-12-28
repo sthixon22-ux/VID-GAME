@@ -269,8 +269,9 @@ func _process(delta:float)->void:
  for i in reeds.size():reeds[i].visible=not State.hero.campaign.reeds.has(i)
  for i in active_enemies.size():
   active_enemies[i].visible=Time.get_ticks_msec()>int(State.cleared_until.get(2000+i,0))
-  if active_enemies[i].visible and free:FieldEncounter.track(active_enemies[i],hero.position)
-  Art.animate(active_enemies[i],clock,false)
+  var patrol_moving=FieldEncounter.patrol(active_enemies[i],hero.position,walkable,clock,delta,2000+i,1.35,free,true)
+  active_enemies[i].position.y=MirefenLayout.bridge_height(active_enemies[i].position)
+  Art.animate(active_enemies[i],clock,patrol_moving,int(bool(active_enemies[i].get_meta("field_alerted",false))))
   if active_enemies[i].visible and hero.position.distance_to(active_enemies[i].position)<1.5 and grace<=0 and free:
    if State.hero.hp>0 and State.starter_ready():
     FieldEncounter.arm(hero,active_enemies[i],contact_from,SPECIES[i],2000+i);_battle(i);return

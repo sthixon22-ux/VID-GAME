@@ -175,20 +175,23 @@ func _process(delta):
  for i in range(goblins.size()):
   var gob=goblins[i]
   gob.visible=Time.get_ticks_msec()>int(State.cleared_until.get(i,0))
-  if gob.visible:
+  if gob.visible and not modal_active():
    var target=goblin_homes[i]+Vector3(sin(time_*0.5+i)*0.9,0,cos(time_*0.5+i)*0.9)
    if FieldEncounter.notices(gob,hero.position):gob.set_meta("field_alerted",true)
    if hero.position.distance_to(goblin_homes[i])>=8 or hero.position.distance_to(gob.position)>7:gob.set_meta("field_alerted",false)
    if gob.get_meta("field_alerted",false) and hero.position.distance_to(goblin_homes[i])<8 and State.starter_ready():target=hero.position
    var step=(target-gob.position).limit_length(delta*1.9)
-   gob.position=ExplorationMotion.move(gob.position,step,forest.can_walk)
-   if step.length()>.01:gob.rotation.y=atan2(-step.x,-step.z)
-   animate_actor(gob,true)
+   var before=gob.position
+   gob.position=ExplorationMotion.move(before,step,forest.can_walk)
+   var moved=gob.position-before
+   if moved.length()>.001:gob.rotation.y=lerp_angle(gob.rotation.y,atan2(-moved.x,-moved.z),minf(1,delta*15))
+   Art.animate(gob,time_,moved.length()>.001,int(bool(gob.get_meta("field_alerted",false))))
+  else:Art.animate(gob,time_,false,0)
  for i in range(forest.herbs.size()): forest.herbs[i].visible=not State.hero.exploration.herbs.has(i)
  for i in range(field_guards.size()):
   field_guards[i].visible=not State.hero.demo.field_guards.has(i)
-  if field_guards[i].visible and not modal_active():FieldEncounter.track(field_guards[i],hero.position)
-  animate_actor(field_guards[i],false)
+  var patrol_moving=FieldEncounter.patrol(field_guards[i],hero.position,forest.can_walk,time_,delta,300+i,.55,not modal_active())
+  Art.animate(field_guards[i],time_,patrol_moving,0)
  camera.update_view(hero.position+Vector3.UP*(1.70 if mount.mounted else 1.2),Vector3(sin(yaw)*cos(pitch)*8,-sin(pitch)*8+0.3,cos(yaw)*cos(pitch)*8),delta)
  var goal="Talk to Mira in Willowbrook"
  if State.hero.journey.started: goal="Gather Moonleaf: %s/3" % State.hero.exploration.herbs.size()

@@ -2,27 +2,36 @@ from pathlib import Path
 p=Path(__file__).resolve().parents[1]/'assets'/'retro_ui'
 def write(name, svg):
     (p/(name+'.svg')).write_text(svg)
-def pill(name, outer, border, glint, top, mid, bottom, shine, shadow, focus=False):
+def plaque(name, edge, brass, glint, top, middle, bottom, leaf, shade):
+    # Verdant Oath's own clipped/jointed metal-work silhouette: no capsule,
+    # mirror highlight stripe or familiar borrowed game art.
     write(name, f'''<svg xmlns="http://www.w3.org/2000/svg" width="96" height="40" viewBox="0 0 96 40">
-    <rect x="1" y="2" width="94" height="37" rx="18" fill="#29162a"/>
-    <rect x="1" y="1" width="94" height="37" rx="18" fill="{outer}"/>
-    <rect x="3.5" y="3" width="89" height="32" rx="15.5" fill="{border}"/>
-    <path d="M88 17H8C9 10 14 5 22 5h52c8 0 13 5 14 12z" fill="{glint}"/>
-    <rect x="6" y="5.5" width="84" height="28" rx="13.5" fill="{top}"/>
-    <path d="M6.4 19H89.6v1.1c0 7.3-5.8 13-13 13H19.4c-7.2 0-13-5.7-13-13Z" fill="{mid}"/>
-    <path d="M9 26H87c-2 4.4-6 7.1-11 7.1H20C15 33.1 11 30.4 9 26Z" fill="{bottom}"/>
-    <rect x="18" y="7.5" width="60" height="3.5" rx="1.75" fill="{shine}"/>
-    <path d="M9 24c0 2.3 2.9 5.8 5.8 7.2M87 24c0 2.3-2.9 5.8-5.8 7.2" fill="none" stroke="{shadow}" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M8 1H88L95 8v26l-6 5H7L1 33V8Z" fill="#201824"/>
+    <path d="M8 1H88L95 8v24l-7 6H8L1 31V8Z" fill="{edge}"/>
+    <path d="M9 3H87L92 8v23l-5 4H9l-5-4V8Z" fill="{brass}"/>
+    <path d="M10 5H86l4 4v20l-4 4H10l-4-4V9Z" fill="{shade}"/>
+    <path d="M12 7H84l4 4v16l-4 4H12l-4-4V11Z" fill="{middle}"/>
+    <path d="M12 7H84l4 4v2H8v-2Z" fill="{top}"/>
+    <path d="M8 27h80l-4 4H12Z" fill="{bottom}"/>
+    <path d="M11 3H85" stroke="{glint}" stroke-width="1"/>
+    <path d="M10 32H86" stroke="{edge}" stroke-width="1"/>
+    <path d="M3 10v8M93 10v8" stroke="{glint}" stroke-width="1"/>
+    <!-- A small brass leaf clasp on each end, distinct from a glossy pill. -->
+    <g fill="{leaf}" stroke="{shade}" stroke-width=".65">
+      <path d="M10 14l4 4-4 7-3-5Z"/>
+      <path d="M86 14l-4 4 4 7 3-5Z"/>
+    </g>
+    <path d="M10 17v5M86 17v5" stroke="{glint}" stroke-width=".9" stroke-linecap="square"/>
     </svg>''')
-pill('button_red','#7d451c','#e5b94a','#fff1a0','#811e2d','#b62f36','#e25842','#d86c66','#74302b')
-pill('button_hover','#835921','#ffe26e','#fff7bb','#9c2d33','#d14840','#f47e52','#ffae8e','#92422e')
-pill('button_pressed','#663616','#cb8d30','#f3ce6e','#5c192b','#9c2332','#c54534','#bf4e51','#602126')
-pill('button_disabled','#4a3c42','#857459','#b3a181','#393a43','#494851','#56545d','#73717a','#302c37')
-pill('button_learned','#705124','#e8ca73','#fff0bf','#755726','#a27833','#c89d43','#dec381','#74542e')
-pill('button_learned_hover','#816027','#f8de8e','#ffefb7','#8f682d','#b99142','#d9b555','#f2d692','#8a6433')
-pill('button_locked','#433c4e','#897b63','#b7a995','#313046','#47465c','#5b596f','#7e7b8e','#36364a')
-pill('button_locked_hover','#635042','#cda76d','#f7d493','#544451','#6d5762','#856a6c','#ab8d8f','#56434d')
-write('focus','''<svg xmlns="http://www.w3.org/2000/svg" width="96" height="40" viewBox="0 0 96 40"><rect x="0.8" y="0.8" width="94.4" height="38.4" rx="19" fill="none" stroke="#fff4bb" stroke-width="1.6"/><path d="M9 11 5 20l4 9m78-18 4 9-4 9" fill="none" stroke="#fff4bc" stroke-width="2"/></svg>''')
+plaque('button_red','#5e3930','#c99b57','#f1d195','#833843','#682b35','#943f40','#bd9255','#37212e')
+plaque('button_hover','#82532f','#e4bf77','#fff1b1','#a04b49','#863744','#b65747','#e7c478','#512c36')
+plaque('button_pressed','#4c302c','#a87a43','#c5a36d','#622a35','#4d212c','#743339','#a17d43','#2b1b24')
+plaque('button_disabled','#4b4043','#91816c','#b0a28d','#45414a','#363943','#514f57','#7e766a','#2a2b34')
+plaque('button_learned','#57472e','#c9af65','#f7e3a3','#627951','#375d43','#55794d','#cfb76d','#293c32')
+plaque('button_learned_hover','#7d5f37','#e7cf88','#fff2bd','#7d985b','#49734b','#6a8c54','#ebd390','#3a5238')
+plaque('button_locked','#403d4a','#8f8065','#c0ad82','#505164','#373b4c','#575c68','#8c8172','#2b2938')
+plaque('button_locked_hover','#605142','#c6a16c','#eedaad','#65586b','#494a5d','#726578','#c1a275','#3c3142')
+write('focus','''<svg xmlns="http://www.w3.org/2000/svg" width="96" height="40" viewBox="0 0 96 40"><path d="M8 1H88l7 7v24l-7 7H8l-7-7V8Z" fill="none" stroke="#fff0b4" stroke-width="1.5"/><path d="M3 11v16m90-16v16" fill="none" stroke="#fff4bf" stroke-width="2"/></svg>''')
 # Complete 9-slice; large corners feature angular pressed-metal fittings.
 write('frame','''<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
 <defs><linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22213b"/><stop offset="1" stop-color="#101829"/></linearGradient></defs>
@@ -83,7 +92,7 @@ content_margin_top = 3.0
 content_margin_bottom = 3.0
 ''')
 for n in ['red','hover','pressed','disabled','learned','learned_hover','locked','locked_hover']:
-    add_tex(n,'button_'+n,20,20,11,12,(13,13,6,6))
+    add_tex(n,'button_'+n,20,20,11,12,(15,15,6,6))
 add_tex('focus','focus',20,20,11,12,(4,4,3,3))
 add_tex('frame','frame',13,13,13,13,(14,14,10,10))
 add_tex('inset','inset',8,8,8,8,(11,11,6,6))

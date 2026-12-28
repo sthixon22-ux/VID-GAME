@@ -1,11 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="96" height="40" viewBox="0 0 96 40">
-    <rect x="1" y="2" width="94" height="37" rx="18" fill="#29162a"/>
-    <rect x="1" y="1" width="94" height="37" rx="18" fill="#7d451c"/>
-    <rect x="3.5" y="3" width="89" height="32" rx="15.5" fill="#e5b94a"/>
-    <path d="M88 17H8C9 10 14 5 22 5h52c8 0 13 5 14 12z" fill="#fff1a0"/>
-    <rect x="6" y="5.5" width="84" height="28" rx="13.5" fill="#811e2d"/>
-    <path d="M6.4 19H89.6v1.1c0 7.3-5.8 13-13 13H19.4c-7.2 0-13-5.7-13-13Z" fill="#b62f36"/>
-    <path d="M9 26H87c-2 4.4-6 7.1-11 7.1H20C15 33.1 11 30.4 9 26Z" fill="#e25842"/>
-    <rect x="18" y="7.5" width="60" height="3.5" rx="1.75" fill="#d86c66"/>
-    <path d="M9 24c0 2.3 2.9 5.8 5.8 7.2M87 24c0 2.3-2.9 5.8-5.8 7.2" fill="none" stroke="#74302b" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M8 1H88L95 8v26l-6 5H7L1 33V8Z" fill="#201824"/>
+    <path d="M8 1H88L95 8v24l-7 6H8L1 31V8Z" fill="#5e3930"/>
+    <path d="M9 3H87L92 8v23l-5 4H9l-5-4V8Z" fill="#c99b57"/>
+    <path d="M10 5H86l4 4v20l-4 4H10l-4-4V9Z" fill="#37212e"/>
+    <path d="M12 7H84l4 4v16l-4 4H12l-4-4V11Z" fill="#682b35"/>
+    <path d="M12 7H84l4 4v2H8v-2Z" fill="#833843"/>
+    <path d="M8 27h80l-4 4H12Z" fill="#943f40"/>
+    <path d="M11 3H85" stroke="#f1d195" stroke-width="1"/>
+    <path d="M10 32H86" stroke="#5e3930" stroke-width="1"/>
+    <path d="M3 10v8M93 10v8" stroke="#f1d195" stroke-width="1"/>
+    <!-- A small brass leaf clasp on each end, distinct from a glossy pill. -->
+    <g fill="#bd9255" stroke="#37212e" stroke-width=".65">
+      <path d="M10 14l4 4-4 7-3-5Z"/>
+      <path d="M86 14l-4 4 4 7 3-5Z"/>
+    </g>
+    <path d="M10 17v5M86 17v5" stroke="#f1d195" stroke-width=".9" stroke-linecap="square"/>
     </svg>
