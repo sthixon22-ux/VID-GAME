@@ -1386,7 +1386,7 @@ When the player encounters a monster:
 5. Apply the result.
 6. Return to exploration.
 
-Ensure scene transitions do not duplicate enemies, lose progress, or incorrectly reset character state.
+Ensure scene transitions do not duplicate enemies, lose progress, or incorrectly reset character state. Contact should show a brief visible exclamation mark before the transition. For ordinary normal combat, a genuine moving approach from an unaware enemy’s rear can earn one bounded, nonlethal first strike at entry. It is encounter-specific, does not automatically grant rewards or skip a guardian, and must not leak to other encounters, alter auto-battle mastery rules, or apply to scripted bosses. An alerted enemy or one making contact with the player does not grant the player a surprise bonus.
 
 ---
 
@@ -1406,6 +1406,9 @@ Create a coherent visual language for the entire game.
 - Consistent typography.
 - Consistent spacing.
 - Clear hierarchy.
+- Keep the battle stage and character animation visible: health and mana use compact readable edge gauges; hide combat and exploration overlays during story cinematics, and minimize dialogue footprint.
+- Make usable nearby interactions and encounter contact unmistakable with contrasting yellow/red exclamation signals, never a tiny floating text wall.
+- Keep the UI and world stable over protracted play sessions; avoid unnecessary live preview allocations and log local diagnostics.
 - Responsive layouts.
 - Controller-friendly architecture where practical.
 
@@ -1419,7 +1422,7 @@ Create a coherent visual language for the entire game.
 - Interaction prompts.
 
 **Combat HUD**
-- Hero HP/MP.
+- Compact hero HP/MP.
 - Companion HP.
 - Enemy information.
 - Battle commands.

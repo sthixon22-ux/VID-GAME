@@ -7,38 +7,45 @@ var index=0
 var callback: Callable
 var panel: PanelContainer
 var portrait: TextureRect
-var face_view:DialoguePortrait
 var speaker: Label
 var words: Label
 var next: Button
 var cinematic:CinematicBeat
 var cinematic_id=""
+var hidden_overlays:Dictionary={}
+var hidden_labels:Dictionary={}
 var database: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue.json"))
 func _ready():
  layer=20
- var content=UI.panel(self,Vector2(100,430),Vector2(1080,260))
- # UI.panel owns an inner CanvasLayer; give it dialogue priority as well.
+ var content=UI.panel(self,Vector2(106,552),Vector2(1068,154))
+ # Dialogue is the only foreground UI during a conversation.
  content.get_parent().get_parent().get_parent().layer=20
  panel=content.get_parent().get_parent()
  var row=HBoxContainer.new()
- row.add_theme_constant_override("separation",22)
+ row.add_theme_constant_override("separation",14)
  content.add_child(row)
- face_view=DialoguePortrait.new();add_child(face_view)
  portrait=TextureRect.new()
- portrait.custom_minimum_size=Vector2(175,175)
+ portrait.custom_minimum_size=Vector2(88,88)
  portrait.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
  portrait.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+ portrait.size_flags_vertical=Control.SIZE_SHRINK_CENTER
  row.add_child(portrait)
  var text=VBoxContainer.new()
+ text.add_theme_constant_override("separation",3)
  text.size_flags_horizontal=Control.SIZE_EXPAND_FILL
  row.add_child(text)
- speaker=UI.label(text,"")
- speaker.add_theme_font_size_override("font_size",24)
+ var heading=HBoxContainer.new();text.add_child(heading)
+ speaker=UI.label(heading,"")
+ speaker.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+ UI.readable_label(speaker,20)
  words=UI.label(text,"")
  words.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
- words.custom_minimum_size=Vector2(780,110)
- words.add_theme_font_size_override("font_size",21)
- next=UI.button(text,"Continue  [E / Space]",advance)
+ UI.readable_label(words,19)
+ words.custom_minimum_size=Vector2(0,48)
+ next=UI.button(heading,"Continue  [E / Space]",advance)
+ next.size_flags_horizontal=Control.SIZE_SHRINK_END
+ next.custom_minimum_size=Vector2(220,0)
+ next.add_theme_font_size_override("font_size",17)
  panel.hide()
 func show_id(id: String, on_finished: Callable=Callable()):
  lines=database.get(id,[]).duplicate(true)
@@ -55,7 +62,8 @@ func show_id(id: String, on_finished: Callable=Callable()):
  if active and get_parent() is Node3D and CinematicBeat.qualifies(id,State.hero):
   cinematic=CinematicBeat.new();add_child(cinematic)
   if cinematic.start(get_parent(),id,skip_scene):
-   cinematic_id=id;cinematic.frame_line(index,str(lines[index][0]))
+   cinematic_id=id;portrait.hide();panel.position.y=572;panel.size.y=134
+   cinematic.frame_line(index,str(lines[index][0]))
   else:cinematic.queue_free();cinematic=null
 func show_lines(dialogue_lines:Array,on_finished:Callable=Callable()):
  if dialogue_lines.is_empty():return
@@ -65,13 +73,36 @@ func show_lines(dialogue_lines:Array,on_finished:Callable=Callable()):
  callback=on_finished
  index=0
  active=true
+ panel.position.y=552;panel.size.y=154
+ suppress_world_overlays(get_parent())
  panel.show()
  render_line()
+# CanvasLayers have independent rendering, even when nested in other
+# CanvasLayers. Snapshot each one separately, preserving preexisting menus.
+# Ignore our own subtree so the dialogue and cinematic skip remain usable.
+func suppress_world_overlays(root:Node):
+ if root==self:return
+ if root is CanvasLayer and not hidden_overlays.has(root):
+  hidden_overlays[root]=root.visible
+  root.hide()
+ if root is Label3D and not hidden_labels.has(root):
+  # World-space directional signs have real geometry and can remain;
+  # floating names/prompts and combat damage numbers are not scenery.
+  if root.billboard!=BaseMaterial3D.BILLBOARD_DISABLED or root.get_parent()==get_parent() and "actors" in get_parent():
+   hidden_labels[root]=root.visible
+   root.hide()
+ for child in root.get_children():suppress_world_overlays(child)
+func restore_world_overlays():
+ for node in hidden_overlays:
+  if is_instance_valid(node):node.visible=hidden_overlays[node]
+ for node in hidden_labels:
+  if is_instance_valid(node):node.visible=hidden_labels[node]
+ hidden_overlays.clear();hidden_labels.clear()
 func render_line():
  speaker.text=str(State.hero.profile.get("name","Hero")) if str(lines[index][0])=="Hero" else str(lines[index][0])
  words.text=str(lines[index][1])
- face_view.show_speaker(str(lines[index][0]))
- portrait.texture=face_view.get_texture()
+ portrait.texture=null if is_instance_valid(cinematic) else DialoguePortrait.texture_for(str(lines[index][0]))
+ portrait.visible=portrait.texture!=null
  next.text="Continue  [E / Space]" if index<lines.size()-1 else "Close  [E / Space]"
  if is_instance_valid(cinematic):cinematic.frame_line(index,str(lines[index][0]))
 func advance():
@@ -86,8 +117,9 @@ func finish_lines():
  if not active:return
  active=false
  panel.hide()
- face_view.render_target_update_mode=SubViewport.UPDATE_DISABLED
- face_view.identity=""
+ restore_world_overlays()
+ portrait.texture=null
+ portrait.hide()
  var seen_id=cinematic_id
  cinematic_id=""
  if is_instance_valid(cinematic):cinematic.stop();cinematic=null

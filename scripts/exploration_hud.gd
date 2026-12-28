@@ -13,6 +13,7 @@ var mp_meter:Dictionary={}
 var companion_meter:Dictionary={}
 var elapsed=0.0
 var last_notice=""
+var interaction_mark:Sprite3D
 func _ready():
  layer=2
  var root=Control.new()
@@ -39,10 +40,14 @@ func _ready():
  notification=make_label(root,Vector2(210,30),Vector2(860,56),20)
  notification.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  notification.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ interaction_mark=FieldCue.icon(Color("ffd34e"))
+ add_child(interaction_mark);interaction_mark.hide()
  map=TrailMap.new()
  map.position=Vector2(1050,510)
  map.size=Vector2(210,190)
  root.add_child(map)
+func _process(_delta):
+ if is_instance_valid(interaction_mark) and FieldCue.blocked(get_parent()):interaction_mark.hide()
 func make_label(root:Node,pos:Vector2,size_:Vector2,font_size:int)->Label:
  var label=Label.new()
  label.position=pos
@@ -66,8 +71,17 @@ func update_view(hero_pos:Vector3,goal:String,context:String,notice:String,delta
  UI.set_meter(companion_meter,"HP",int(pet.hp),int(pet.max_hp),true)
  companion_meter.bar.modulate=Color(1,1,1,.72) if not pet.active else Color.WHITE
  objective.text=goal
- control_hint.text="[Esc] Menu   [Tab] Inventory   [J] Journal"+("   [M] Mount / dismount" if MountTravel.outdoor(str(State.hero.journey.region)) and MountTravel.eligible(State.hero) else "")
- prompt.text=context
+ control_hint.text="[E] Interact   [Esc] Menu   [Tab] Inventory   [J] Journal"+("   [M] Mount / dismount" if MountTravel.outdoor(str(State.hero.journey.region)) and MountTravel.eligible(State.hero) else "")
+ var scene=get_parent()
+ var target=FieldCue.point(scene,hero_pos,context)
+ interaction_mark.visible=target!=Vector3.INF
+ if interaction_mark.visible:
+  interaction_mark.global_position=target+Vector3.UP*(2.8+.09*sin(Time.get_ticks_msec()*.005))
+  prompt.text="!  "+context.replace("[E] ","").replace(" · [Esc] Menu","") if context.begins_with("[E]") else "!  Interact"
+  prompt.modulate=Color("ffd34e")
+ else:
+  prompt.text=context.replace("[E] Interact · [Esc] Menu","")
+  prompt.modulate=Color.WHITE
  if notice!=last_notice:
   last_notice=notice
   notification.text=notice

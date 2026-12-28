@@ -49,6 +49,9 @@ func _ready():
  layer.add_child(body)
  show_page(State.menu_page)
 func clear_body():
+ # Retire visible preview targets before detaching their actor hierarchy.
+ for view in body.find_children("*","SubViewport",true,false):
+  view.render_target_update_mode=SubViewport.UPDATE_DISABLED
  for child in body.get_children():
   body.remove_child(child)
   child.queue_free()
@@ -99,6 +102,8 @@ func build_equipment():
  preview=SubViewport.new()
  preview.size=Vector2i(450,450)
  preview.own_world_3d=true
+ preview.msaa_3d=Viewport.MSAA_DISABLED
+ preview.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
  viewport_container.add_child(preview)
  preview_root=Node3D.new()
  preview.add_child(preview_root)
@@ -503,6 +508,8 @@ func companion_preview(parent: Node, id: String):
  var viewport=SubViewport.new()
  viewport.size=Vector2i(780,245)
  viewport.own_world_3d=true
+ viewport.msaa_3d=Viewport.MSAA_DISABLED
+ viewport.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
  container.add_child(viewport)
  var root=Node3D.new()
  viewport.add_child(root)

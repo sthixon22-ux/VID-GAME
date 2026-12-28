@@ -150,6 +150,7 @@ func _process(delta: float) -> void:
  elapsed += delta
  grace=maxf(0,grace-delta)
  var direction := Vector3.ZERO
+ var contact_from=hero.position
  if not options.active and not auto_panel.active and not dialogue.active:
   var input := Vector3(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), 0, float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
   direction = input.rotated(Vector3.UP, yaw).normalized()
@@ -168,20 +169,23 @@ func _process(delta: float) -> void:
  if keeper.visible and grace<=0 and not options.active and not auto_panel.active and not dialogue.active and _open() and hero.position.distance_to(BOSS_GATE)<3:
   interact();return
  sentinel.visible=Time.get_ticks_msec()>int(State.cleared_until.get(2200,0))
+ if sentinel.visible and not dialogue.active:FieldEncounter.track(sentinel,hero.position)
  Art.animate(sentinel,elapsed,false)
  if sentinel.visible and grace<=0 and not options.active and not auto_panel.active and not dialogue.active and hero.position.distance_to(SENTINEL)<1.5 and State.hero.hp>0:
   pending_species="drowned_sentinel";pending_id=2200
   State.enemy_id="drowned_sentinel"
   State.encounter_id=2200
   State.remember_position(hero.position)
-  if State.species_wins("drowned_sentinel")>=10:auto_panel.open("drowned_sentinel",true)
+  FieldEncounter.arm(hero,sentinel,contact_from,pending_species,pending_id)
+  if State.species_wins("drowned_sentinel")>=10:FieldEncounter.alert(sentinel);auto_panel.open("drowned_sentinel",true)
   else:_sentinel_battle()
   return
  for mob in extra_mobs:
   mob.model.visible=not ExpeditionRules.progress(State.hero).rooms.has(str(mob.id))
+  if mob.model.visible and not dialogue.active:FieldEncounter.track(mob.model,hero.position)
   Art.animate(mob.model,elapsed,false)
   if mob.model.visible and grace<=0 and not options.active and not auto_panel.active and not dialogue.active and hero.position.distance_to(mob.model.position)<1.4:
-   pending_species=mob.species;pending_id=mob.id;_sentinel_battle();return
+   pending_species=mob.species;pending_id=mob.id;FieldEncounter.arm(hero,mob.model,contact_from,pending_species,pending_id);_sentinel_battle();return
  hud.update_view(hero.position, MirefenRules.goal(State.hero), _prompt(), message, delta)
 
 func _campaign() -> Dictionary:
@@ -210,7 +214,10 @@ func _sentinel_battle():
  State.encounter_id=pending_id
  State.remember_position(hero.position)
  State.save_game()
- get_tree().change_scene_to_file.call_deferred("res://scenes/battle.tscn")
+ var target:Node3D=sentinel
+ for mob in extra_mobs:
+  if mob.id==pending_id:target=mob.model;break
+ FieldEncounter.launch(self,target)
 
 func _open() -> bool:
  var c = _campaign()

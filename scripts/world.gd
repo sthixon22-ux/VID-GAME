@@ -181,14 +181,17 @@ func _process(delta):
   gob.visible=Time.get_ticks_msec()>int(State.cleared_until.get(i,0))
   if gob.visible:
    var target=goblin_homes[i]+Vector3(sin(time_*0.5+i)*0.9,0,cos(time_*0.5+i)*0.9)
-   if hero.position.distance_to(gob.position)<5 and hero.position.distance_to(goblin_homes[i])<8 and State.starter_ready(): target=hero.position
+   if FieldEncounter.notices(gob,hero.position):gob.set_meta("field_alerted",true)
+   if hero.position.distance_to(goblin_homes[i])>=8 or hero.position.distance_to(gob.position)>7:gob.set_meta("field_alerted",false)
+   if gob.get_meta("field_alerted",false) and hero.position.distance_to(goblin_homes[i])<8 and State.starter_ready():target=hero.position
    var step=(target-gob.position).limit_length(delta*1.9)
    gob.position=ExplorationMotion.move(gob.position,step,forest.can_walk)
-   gob.rotation.y=-time_*0.5-i
+   if step.length()>.01:gob.rotation.y=atan2(-step.x,-step.z)
    animate_actor(gob,true)
  for i in range(forest.herbs.size()): forest.herbs[i].visible=not State.hero.exploration.herbs.has(i)
  for i in range(field_guards.size()):
   field_guards[i].visible=not State.hero.demo.field_guards.has(i)
+  if field_guards[i].visible and not modal_active():FieldEncounter.track(field_guards[i],hero.position)
   animate_actor(field_guards[i],false)
  camera.update_view(hero.position+Vector3.UP*(1.70 if mount.mounted else 1.2),Vector3(sin(yaw)*cos(pitch)*8,-sin(pitch)*8+0.3,cos(yaw)*cos(pitch)*8),delta)
  var goal="Talk to Mira in Willowbrook"
@@ -229,10 +232,12 @@ func check_contact(from_position:Vector3=Vector3.INF):
  if State.hero.hp<=0 or not State.starter_ready(): return
  for i in range(goblins.size()):
   if goblins[i].visible and goblins[i].position.distance_to(Geometry3D.get_closest_point_to_segment(goblins[i].position,from_position,hero.position))<1.25:
+   FieldEncounter.arm(hero,goblins[i],from_position,species_list[i],i)
    request_encounter(species_list[i],i,true)
    return
  for i in range(field_guards.size()):
   if field_guards[i].visible and field_guards[i].position.distance_to(Geometry3D.get_closest_point_to_segment(field_guards[i].position,from_position,hero.position))<1.25:
+   FieldEncounter.arm(hero,field_guards[i],from_position,"goblin",300+i)
    request_encounter("goblin",300+i,true)
    return
 func request_encounter(species:String,id:int,can_auto:bool):
@@ -242,7 +247,10 @@ func request_encounter(species:String,id:int,can_auto:bool):
  State.enemy_id=species
  State.encounter_id=id
  State.remember_position(hero.position)
- if can_auto and State.species_wins(species)>=10: auto_panel.open(species,true)
+ if can_auto and State.species_wins(species)>=10:
+  if id>=0 and id<goblins.size():FieldEncounter.alert(goblins[id])
+  elif id>=300 and id-300<field_guards.size():FieldEncounter.alert(field_guards[id-300])
+  auto_panel.open(species,true)
  else: start_normal_battle(species,id)
 func start_normal_battle(species:String,id:int):
  if encounter_busy: return
@@ -250,7 +258,10 @@ func start_normal_battle(species:String,id:int):
  State.enemy_id=species
  State.encounter_id=id
  State.remember_position(hero.position)
- get_tree().change_scene_to_file.call_deferred("res://scenes/battle.tscn")
+ var target:Node3D=null
+ if id>=0 and id<goblins.size():target=goblins[id]
+ elif id>=300 and id-300<field_guards.size():target=field_guards[id-300]
+ FieldEncounter.launch(self,target)
 func animate_actor(model: Node3D, moving: bool):
  Art.animate(model,time_,moving)
 func context_prompt() -> String:

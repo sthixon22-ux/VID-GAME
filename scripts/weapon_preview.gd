@@ -10,8 +10,9 @@ func _ready():
  mouse_filter=Control.MOUSE_FILTER_IGNORE
  viewport=SubViewport.new()
  viewport.size=Vector2i(350,190)
+ viewport.msaa_3d=Viewport.MSAA_DISABLED
  viewport.own_world_3d=true
- viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+ viewport.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
  add_child(viewport)
  var environment=WorldEnvironment.new()
  environment.environment=Environment.new()
@@ -32,6 +33,7 @@ func _ready():
  camera.near=0.01
  viewport.add_child(camera)
 func show_item(value: String):
+ if item_name==value and is_instance_valid(pivot) and pivot.get_child_count()>0:return
  item_name=value
  for child in pivot.get_children():
   pivot.remove_child(child)

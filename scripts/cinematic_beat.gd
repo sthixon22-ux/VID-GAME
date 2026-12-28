@@ -90,12 +90,13 @@ func start(world:Node3D,id:String,skip:Callable)->bool:
  for upper in [true,false]:
   var bar=ColorRect.new();bar.color=Color("101923");bar.mouse_filter=Control.MOUSE_FILTER_IGNORE
   bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE if upper else Control.PRESET_BOTTOM_WIDE)
-  if upper:bar.offset_bottom=74
-  else:bar.offset_top=-26
+  if upper:bar.offset_bottom=54
+  else:bar.offset_top=-14
   screen.add_child(bar)
- chapter=Label.new();chapter.text="VERDANT OATH  /  "+title_for(id).to_upper();chapter.position=Vector2(32,22)
+ chapter=Label.new();chapter.text="VERDANT OATH  /  "+title_for(id).to_upper();chapter.position=Vector2(32,15)
+ UI.readable_label(chapter,20)
  chapter.add_theme_color_override("font_color",Color("e5d5a8"));chapter.add_theme_font_size_override("font_size",21);screen.add_child(chapter)
- var b=Button.new();b.text="Skip scene [Esc]";b.position=Vector2(1070,15);b.size=Vector2(180,42);b.pressed.connect(skip);screen.add_child(b)
+ var b=Button.new();b.text="Skip scene [Esc]";b.position=Vector2(1070,7);b.size=Vector2(180,42);b.add_theme_font_override("font",UI.readable_font());b.pressed.connect(skip);screen.add_child(b)
  return true
 
 func actor_position(property:String,fallback:Vector3)->Vector3:
@@ -232,7 +233,8 @@ func stop():
  if finished:return
  finished=true;set_process(false)
  if is_instance_valid(old_camera) and old_camera.is_inside_tree():old_camera.make_current()
- if is_instance_valid(overlay):overlay.queue_free()
+ if is_instance_valid(overlay):
+  overlay.hide();overlay.queue_free()
  if is_instance_valid(cinematic_camera):cinematic_camera.queue_free()
  if is_instance_valid(emblem):emblem.queue_free()
  if is_instance_valid(cameo):cameo.queue_free()

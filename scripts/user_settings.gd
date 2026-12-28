@@ -23,6 +23,14 @@ func _ready():
   "api":RenderingServer.get_video_adapter_api_version(),
   "msaa_3d":ProjectSettings.get_setting_with_override("rendering/anti_aliasing/quality/msaa_3d")
  }))
+ if OS.is_debug_build():
+  # Long sessions can be diagnosed without asking players to replay the
+  # campaign. Sample only once a real minute; no frame-by-frame logging.
+  var timer=Timer.new();timer.name="LocalResourceDiagnostics";timer.wait_time=60.0;timer.ignore_time_scale=true;timer.autostart=true
+  timer.timeout.connect(sample_resources);add_child(timer)
+func sample_resources():
+ var current=get_tree().current_scene
+ TravelRules.resource_sample(current.scene_file_path.get_file().get_basename() if is_instance_valid(current) else "transition")
 func reload():
  config=ConfigFile.new()
  config.load(PATH)

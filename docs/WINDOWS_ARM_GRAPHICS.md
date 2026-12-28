@@ -4,7 +4,13 @@ The playtest screenshot reported Godot 4.7.2, a Compatibility/OpenGL renderer th
 
 This release disables 3D MSAA on Windows only to reduce multisample framebuffer allocation. The gameplay code also records local graphics and sanctuary load-stage breadcrumbs, and permanently cleared sanctuary opponents no longer allocate their procedural models upon reentry.
 
-## Try alternate backends, separately
+## Quick standalone graphics helper
+
+The later screenshots show the editor-embedded game, with battle status overlays still visible during cinematic dialogue and a blank white portrait. The layout overlap was a game issue; the persistent random rendering corruption may also involve the graphics backend. A separate published [Godot issue](https://github.com/godotengine/godot/issues/106853) records a Windows ARM OpenGLOn12 failure on different hardware/engine builds. It is supporting evidence for testing another backend, not proof of the cause here.
+
+After importing the extracted project once in Godot, stop any running test game. Double-click **Play Verdant Oath - Standalone Graphics.cmd**, select the same installed Godot executable, and choose **A** (ANGLE) first, **D** (Mobile with Direct3D 12) if ANGLE is unavailable, or **C** (original Compatibility renderer). The helper launches the game separately from the editor rather than changing global settings, writes a local diagnostic log in the Windows temporary folder, and does not install anything. The native launch helper was reviewed but not executable on this Linux test machine. The original F5 path remains available. All modes use the same normal save, so do not run multiple instances simultaneously. To back up a save, use Godot's **Project → Open User Data Folder** and copy `hero.json` before testing.
+
+## Try alternate backends manually, separately
 
 Close any running test game. Open PowerShell in the extracted project folder (where project.godot lives). Replace the example executable path with the actual Godot executable. These launch flags affect only the launched instance; they do not change installed graphics drivers or permanently modify the project. Use the same game save, and do not run two game instances simultaneously.
 
@@ -35,7 +41,7 @@ For an editor launch rather than direct game launch, add --editor before --path;
 ## If the game stops again
 
 - Copy the final lines of the relevant verdant-*.log (and any crash report). In the editor, expand Debugger > Errors; an Output panel showing zero is not proof that the debugger reported none.
-- From Godot, Project > Open User Data Folder can locate journey-events.log. It includes actual detected rendering method/driver, GPU adapter, engine version, and sanctuary scene load-stage markers written locally. No telemetry is sent; share only the relevant lines.
+- From Godot, Project > Open User Data Folder can locate journey-events.log. It includes the detected rendering method/driver, GPU adapter, engine version, sanctuary scene load stages and once-per-minute debug-build resource counters written locally. Some graphics backends report zero video-memory counters; zero does not prove no allocation. No telemetry is sent; share only the relevant lines.
 - If a Windows native crash remains, Windows Reliability Monitor's application failure detail can provide the faulting module and exception code. Do not expose unrelated personal information.
 
 Official Godot documentation:

@@ -724,6 +724,7 @@ func _process(delta):
  if transitioning or (is_instance_valid(auto_panel) and auto_panel.defeated):return
  clock+=delta;grace=maxf(0,grace-delta)
  var direction=Vector3.ZERO
+ var contact_from=hero.position
  if not modal():
   var orbit=CameraOrbit.step(yaw,pitch,delta);yaw=orbit.x;pitch=orbit.y
   direction=Vector3(float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),0,float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W))).rotated(Vector3.UP,yaw).normalized()
@@ -737,8 +738,10 @@ func _process(delta):
  camera.update_view(hero.position+Vector3.UP*(1.70 if mount.mounted else 1.2),Vector3(sin(yaw)*cos(pitch)*8,-sin(pitch)*8+.3,cos(yaw)*cos(pitch)*8),delta)
  for i in mobs.size():
   var mob=mobs[i];mob.model.visible=not progress().rooms.has(str(mob.id)) if dungeon else Time.get_ticks_msec()>int(State.cleared_until.get(mob.id,0))
+  if mob.model.visible and not modal():FieldEncounter.track(mob.model,hero.position)
   Art.animate(mob.model,clock,false)
-  if not modal() and grace<=0 and mob.model.visible and hero.position.distance_to(mob.model.position)<1.4 and State.hero.hp>0 and State.starter_ready():start_battle(i);return
+  if not modal() and grace<=0 and mob.model.visible and hero.position.distance_to(mob.model.position)<1.4 and State.hero.hp>0 and State.starter_ready():
+   FieldEncounter.arm(hero,mob.model,contact_from,mob.species,mob.id);start_battle(i);return
  if dungeon:
   for i in mechanism_models.size():
    if region_id=="sahir":
@@ -1029,10 +1032,11 @@ func start_battle(index:int,force=false):
  pending=index
  State.enemy_id=mobs[index].species;State.encounter_id=mobs[index].id
  State.remember_position(hero.position);State.save_game()
- if State.species_wins(State.enemy_id)>=10 and not force:auto_panel.open(State.enemy_id,true)
+ if State.species_wins(State.enemy_id)>=10 and not force:
+  FieldEncounter.alert(mobs[index].model);auto_panel.open(State.enemy_id,true)
  else:
   transitioning=true
-  get_tree().change_scene_to_file.call_deferred("res://scenes/battle.tscn")
+  FieldEncounter.launch(self,mobs[index].model)
 func boss_intro():
  if progress().cleared.has(region_id):
   dialogue.show_id(region_id+"_boss_after",func():ExpeditionRules.complete_guardian_dialogue(region_id))
@@ -1041,7 +1045,7 @@ func boss_intro():
  dialogue.show_id(region_id+"_boss_before",func():
   transitioning=true
   State.enemy_id=info.boss;State.encounter_id=int(info.boss_id);State.remember_position(hero.position);State.save_game()
-  get_tree().change_scene_to_file.call_deferred("res://scenes/battle.tscn"))
+  FieldEncounter.launch(self,boss))
 func destination_label(destination:String)->String:
  if ExpeditionRules.is_dungeon(destination):return str(ExpeditionRules.regions[ExpeditionRules.region_for(destination)].title)
  return str(TravelRules.TOWNS.get(destination,destination.replace("_"," ").capitalize()))

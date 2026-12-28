@@ -72,9 +72,10 @@ static func tree(root:Node3D,pos:Vector3,size_:float=1.0):
  LandscapeFlora.tree(root,pos,size_)
 static func sign_(root: Node3D, pos: Vector3, text_: String) -> Label3D:
  var label=Label3D.new()
+ label.font=UI.readable_font()
  root.add_child(label)
  label.position=pos
- label.text=text_
+ label.text=text_.replace("[E] ","").replace(" · [E]","").replace(" [E]","")
  label.font_size=22
  label.pixel_size=0.0065
  label.visibility_range_end=10

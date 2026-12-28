@@ -8,6 +8,7 @@ var shade: ColorRect
 var species="goblin"
 var resolved=false
 var defeated=false
+var normal_requested=false
 func _ready():
  layer=30
  shade=ColorRect.new()
@@ -22,6 +23,8 @@ func clear():
   content.remove_child(child)
   child.queue_free()
 func open(species_: String="goblin", offer_normal:bool=false):
+ if FieldEncounter.pending.get("species","")!=species_:FieldEncounter.clear()
+ normal_requested=false
  species=species_
  resolved=false
  defeated=false
@@ -50,7 +53,10 @@ func open(species_: String="goblin", offer_normal:bool=false):
   UI.label(content,"Estimated wins: %s / 24 simulated seeds (%.0f%%).\nActual current-seed forecast: %s HP · %s MP · %s potions remaining." % [successes,successes/24.0*100,forecast.h.hp,forecast.h.mp,forecast.h.potions])
   if offer_normal:
    UI.button(content,"Fight normally",func():
+    normal_requested=true
+    if not FieldEncounter.pending.is_empty():FieldEncounter.pending.ms=Time.get_ticks_msec()
     close()
+    normal_requested=false
     fight_requested.emit())
   UI.button(content,"Auto-Battle · resolve with these resources",resolve)
  UI.button(content,"Back",close)
@@ -59,6 +65,7 @@ func resolve():
  var wins=State.species_wins(species)
  if (species in ["warden","reliquary_keeper"] or not ExpeditionRules.boss_region(species).is_empty()) or wins<10: return
  resolved=true
+ FieldEncounter.clear()
  var hp=int(State.hero.hp)
  var mp=int(State.hero.mp)
  var supplies:Dictionary=State.hero.items.duplicate(true)
@@ -87,6 +94,7 @@ func resolve():
  if not spent.is_empty():UI.label(content,"Supplies spent: "+", ".join(spent))
  UI.button(content,"Recover at checkpoint" if defeated else "Return to exploration",close)
 func close():
+ if not normal_requested:FieldEncounter.clear()
  active=false
  if is_instance_valid(shade): shade.hide()
  if is_instance_valid(content): content.get_parent().get_parent().hide()

@@ -93,8 +93,8 @@ Godot is the only runtime dependency. No account, external API, paid asset or pl
 |---|---|
 | WASD / Shift | Move / sprint |
 | Hold right mouse + move / Arrow keys | Orbit camera (arrows also tilt) |
-| Touch an enemy | Start an encounter; mastered species offer a mode choice first |
-| E | Talk, gather, shop, read puzzles, cleanse seals and enter/leave the shrine |
+| Touch an enemy | Red ! signals contact; mastered species offer a mode choice first. A moving rear approach to an unaware ordinary enemy may earn a first strike. |
+| E | Interact with the nearby yellow !: talk, gather, shop, puzzle or enter/leave |
 | Tab | Inventory: healing potions, MP ether and companion rations |
 | Escape | Pause menu / close page or modal |
 | I / K / C / J | Equipment / class trees / companion / journal |
@@ -103,7 +103,7 @@ Godot is the only runtime dependency. No account, external API, paid asset or pl
 | E / Space / Enter | Advance dialogue |
 | Mouse / Tab + Enter | Menu controls; scroll longer panels |
 
-Exploration has a compact bottom status strip, contextual interaction prompt and bottom-right minimap. Purple dots mark Moonleaf, red dots mark roaming monsters, gold marks town services and blue marks shrine/active skyglass objectives. Quest details and controls live in the journal and pause menu. Settings include battle speed, minimal animations, camera motion/sensitivity and audio levels.
+Exploration has a compact bottom status strip, a font-independent gold exclamation mark at nearby interactions, and a bottom-right minimap. Battle meters are in short edge panels and gameplay overlays are hidden during cinematic dialogue. In normal combat, a qualified unaware-enemy first strike happens before the first turn, deals bounded nonlethal damage, and grants no separate reward. Purple dots mark Moonleaf, red dots mark roaming monsters, gold marks town services and blue marks shrine/active skyglass objectives. Quest details and controls live in the journal and pause menu. Settings include battle speed, minimal animations, camera motion/sensitivity and audio levels.
 
 ## Character and equipment
 

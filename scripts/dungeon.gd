@@ -183,6 +183,7 @@ func _process(delta):
  clock+=delta
  contact_grace=maxf(0,contact_grace-delta)
  var direction=Vector3.ZERO
+ var contact_from=hero.position
  if not auto_panel.active and not options.active and not dialogue.active and not pause_menu.get_parent().get_parent().visible and not puzzle_panel.get_parent().get_parent().visible and not encounter_busy:
   if State.hero.profile.economy:
    elapsed_fraction+=delta
@@ -198,6 +199,7 @@ func _process(delta):
  Art.animate(wolf,clock,follower.follow(wolf,hero,can_walk,delta))
  for i in range(enemies.size()):
   enemies[i].visible=not State.hero.journey.guards.has(i)
+  if enemies[i].visible and not dialogue.active:FieldEncounter.track(enemies[i],hero.position)
   Art.animate(enemies[i],clock,false)
  for i in range(seals.size()):
   seals[i].rotation.y=clock*0.3
@@ -216,6 +218,7 @@ func _process(delta):
  if contact_grace<=0 and not auto_panel.active and not dialogue.active and not options.active and not pause_menu.get_parent().get_parent().visible and not puzzle_panel.get_parent().get_parent().visible and not encounter_busy:
   for index in range(enemies.size()):
    if enemies[index].visible and hero.position.distance_to(enemies[index].position)<1.25:
+    FieldEncounter.arm(hero,enemies[index],contact_from,"mossling",100+index)
     start_battle("mossling",100+index)
     return
   if boss.visible and State.hero.journey.seals.size()==2 and hero.position.distance_to(boss.position)<2.5:
@@ -268,10 +271,12 @@ func start_battle(species: String, id: int, force_normal:bool=false):
  State.encounter_id=id
  State.remember_position(hero.position)
  if species!="warden" and State.species_wins(species)>=10 and not force_normal:
+  if id>=100 and id-100<enemies.size():FieldEncounter.alert(enemies[id-100])
   auto_panel.open(species,true)
   return
  encounter_busy=true
- get_tree().change_scene_to_file.call_deferred("res://scenes/battle.tscn")
+ var target:Node3D=boss if species=="warden" else enemies[id-100] if id>=100 and id-100<enemies.size() else null
+ FieldEncounter.launch(self,target)
 
 func open_character(page: String):
  if leaving or encounter_busy:return

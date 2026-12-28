@@ -28,6 +28,7 @@ func _ready():
  reset()
  load_game()
 func reset():
+ FieldEncounter.clear()
  field_reveal_area=""
  shop_id="willowbrook"
  notice=""
@@ -181,6 +182,7 @@ func save_game() -> bool:
  if not success: save_notice="Save failed. Your previous file has been preserved."
  return success
 func load_game():
+ FieldEncounter.clear()
  if tour_active:return
  var result=SaveStore.load_hero(SAVE)
  save_notice=result.notice
@@ -286,6 +288,7 @@ func mark_rest_checkpoint(region:String,kind:String="inn"):
  elif TownServices.DOORS.has(region):
   hero.checkpoint={"region":region,"kind":"inn"}
 func retreat_to_safety():
+ FieldEncounter.clear()
  # Only an actually completed paid rest records an inn. Death must not
  # teleport to an unvisited inn, award a victory, or erase story progress.
  var checkpoint:Dictionary=hero.get("checkpoint",{"region":"forest","kind":"camp"})
@@ -643,6 +646,7 @@ func begin_tour()->bool:
  tour_badge.add_child(badge)
  return true
 func end_tour()->bool:
+ FieldEncounter.clear()
  if not tour_active:return false
  for key in tour_original:set(key,tour_original[key])
  tour_original.clear()
@@ -656,5 +660,6 @@ func _input(event):
  if scene.scene_file_path=="res://scenes/developer_tour.tscn":return
  for flag in ["busy","transitioning","encounter_busy","shrine_entering","stable_entering","reedcross_entering","leaving"]:
   if flag in scene and bool(scene.get(flag)):return
+ FieldEncounter.clear()
  get_viewport().set_input_as_handled()
  get_tree().change_scene_to_file.call_deferred("res://scenes/developer_tour.tscn")

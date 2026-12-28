@@ -86,11 +86,16 @@ func run():
  check(CompanionRules.threshold(20)>2000,"Companion XP progression grows slowly")
  var sim=Combat.new(State.hero,State.stats())
  check(sim.damage(40,100)>1,"High defense cannot trivially reduce all hits to one")
- # Portrait identity is actual model/appearance rather than a default SVG woman.
+ # Imported story art is shared; customized and unillustrated speakers
+ # remain correctly named, without a transient 3D viewport or stock face.
  var box=Dialogue.new();add_child(box);await settle()
- for who in ["Hero","King Aldren","Archivist Safiya","Vorr"]:
+ for who in ["Hero","King Aldren","Archivist Safiya","Vorr","Mira","The Hollow Warden","Wolf"]:
   box.database.test=[[who,"Portrait test"]];box.show_id("test");await settle()
-  check(box.face_view.identity==who and box.face_view.model!=null,"Portrait renders speaker: "+who)
+  var expected=DialoguePortrait.texture_for(who)
+  check(box.speaker.text==(State.hero.profile.name if who=="Hero" else who) and box.words.text=="Portrait test","Named dialogue remains complete: "+who)
+  check(box.find_children("*","SubViewport",true,false).is_empty(),"No dynamic portrait viewport: "+who)
+  check(box.portrait.texture==expected and box.portrait.visible==(expected!=null),"Only known imported portrait displayed: "+who)
+  if expected!=null:check(not expected is ViewportTexture and DialoguePortrait.texture_for(who)==expected,"Portrait texture is reused")
   box.advance()
  box.queue_free();await settle()
  # Repeat dungeon-four actual valve UI, deferred travel and model action paths.

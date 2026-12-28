@@ -258,6 +258,7 @@ func _process(delta:float)->void:
   var orbit=CameraOrbit.step(yaw,pitch,delta);yaw=orbit.x;pitch=orbit.y
  clock+=delta;grace=maxf(0,grace-delta)
  var direction:=Vector3.ZERO
+ var contact_from=hero.position
  if free:
   var input:=Vector3(float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),0,float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W)))
   direction=input.rotated(Vector3.UP,yaw).normalized()
@@ -276,9 +277,11 @@ func _process(delta:float)->void:
  for i in reeds.size():reeds[i].visible=not State.hero.campaign.reeds.has(i)
  for i in active_enemies.size():
   active_enemies[i].visible=Time.get_ticks_msec()>int(State.cleared_until.get(2000+i,0))
+  if active_enemies[i].visible and free:FieldEncounter.track(active_enemies[i],hero.position)
   Art.animate(active_enemies[i],clock,false)
   if active_enemies[i].visible and hero.position.distance_to(active_enemies[i].position)<1.5 and grace<=0 and free:
-   if State.hero.hp>0 and State.starter_ready():_battle(i);return
+   if State.hero.hp>0 and State.starter_ready():
+    FieldEncounter.arm(hero,active_enemies[i],contact_from,SPECIES[i],2000+i);_battle(i);return
  hud.update_view(hero.position,MirefenRules.goal(State.hero),_prompt(),message,delta)
 func walkable(pos:Vector3)->bool:
  if river_area:return MirefenLayout.river_walkable(pos)
@@ -375,12 +378,14 @@ func _travel(region:String,path:String,pos:Vector3)->void:
 func _battle(index:int)->void:
  if not river_area or index<0 or index>=SPECIES.size() or transitioning:return
  pending_index=index;State.enemy_id=SPECIES[index];State.encounter_id=2000+index;State.remember_position(hero.position)
- if State.species_wins(State.enemy_id)>=10:auto_panel.open(State.enemy_id,true)
+ if State.species_wins(State.enemy_id)>=10:FieldEncounter.alert(active_enemies[index]);auto_panel.open(State.enemy_id,true)
  else:_normal_battle(index)
 func _normal_battle(index:int)->void:
  if transitioning:return
  State.enemy_id=SPECIES[index];State.encounter_id=2000+index
- _travel(current_region(),"res://scenes/battle.tscn",hero.position)
+ transitioning=true
+ State.remember_position(hero.position);State.save_game()
+ FieldEncounter.launch(self,active_enemies[index])
 func _character(page:String)->void:
  State.menu_page=page
  _travel(current_region(),"res://scenes/character.tscn",hero.position)

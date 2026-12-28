@@ -30,6 +30,7 @@ func _ready():
  var underground=ExpeditionRules.is_dungeon(area) or area in ["dungeon","reliquary"]
  BattleStage.build(self,region,underground,bool(enemy_data.get("boss",false)))
  sim=Combat.new(State.hero,State.stats(),State.enemy_id)
+ var opening_damage=FieldEncounter.consume(sim)
  Art.sign_(self,Vector3(2,4.5 if State.enemy_id=="warden" else 3,0),str(sim.enemy.name).to_upper())
  dialogue=Dialogue.new()
  add_child(dialogue)
@@ -50,37 +51,51 @@ func _ready():
  camera.position=camera_home
  camera.look_at(Vector3(0,1.3,0))
  camera.current=true
- UI.button(UI.panel(self,Vector2(1080,20),Vector2(180,65)),"Settings",func():
-  if not busy: options.open())
- var panel=UI.panel(self,Vector2(20,20),Vector2(960,287))
- status=UI.label(panel,"")
- UI.readable_label(status,18)
- # Present separate HP/MP and party/target vitals with two lines of large
- # high-contrast gauges; no tiny yellow glyphs. Keep old public bar refs
- # for battle scripts/tests.
- var gauge_grid=GridContainer.new()
- gauge_grid.columns=2
- gauge_grid.add_theme_constant_override("h_separation",12)
- gauge_grid.add_theme_constant_override("v_separation",6)
- panel.add_child(gauge_grid)
- hero_hp_meter=UI.vital_meter(gauge_grid,440,29,Color("347a56"))
- companion_hp_meter=UI.vital_meter(gauge_grid,440,29,Color("407a66"))
- hero_mp_meter=UI.vital_meter(gauge_grid,440,29,Color("365e92"))
- enemy_hp_meter=UI.vital_meter(gauge_grid,440,29,Color("8a4145"))
+ # Four short corner gauges leave the entire central battle stage clear.
+ var party=UI.panel(self,Vector2(20,16),Vector2(334,132))
+ var hero_heading=UI.label(party,State.hero.profile.name+" · Lv "+str(State.hero.level))
+ UI.readable_label(hero_heading,18)
+ hero_heading.autowrap_mode=TextServer.AUTOWRAP_OFF
+ hero_heading.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+ var hero_row=HBoxContainer.new();party.add_child(hero_row)
+ hero_hp_meter=UI.vital_meter(hero_row,149,26,Color("347a56"))
+ hero_mp_meter=UI.vital_meter(hero_row,149,26,Color("365e92"))
+ var companion_heading=UI.label(party,UI.companion_vitals(State.hero).name)
+ UI.readable_label(companion_heading,18)
+ companion_heading.autowrap_mode=TextServer.AUTOWRAP_OFF
+ companion_heading.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+ companion_hp_meter=UI.vital_meter(party,300,26,Color("407a66"))
+ var enemy=UI.panel(self,Vector2(918,16),Vector2(342,108))
+ var enemy_heading=UI.label(enemy,str(sim.enemy.name))
+ UI.readable_label(enemy_heading,18)
+ enemy_heading.autowrap_mode=TextServer.AUTOWRAP_OFF
+ enemy_heading.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+ enemy_hp_meter=UI.vital_meter(enemy,300,26,Color("8a4145"))
  hero_bar=hero_hp_meter.bar
  enemy_bar=enemy_hp_meter.bar
  enemy_bar.mouse_filter=Control.MOUSE_FILTER_PASS
  var matchups=[]
  for element in sim.enemy.get("affinities",{}):matchups.append(element.capitalize()+" x"+str(sim.enemy.affinities[element]))
  enemy_bar.tooltip_text="Families: "+", ".join(sim.enemy.get("tags",[]))+"\nDamage multipliers: "+(", ".join(matchups) if not matchups.is_empty() else "All neutral")
- var family_label=UI.label(panel,"Enemy family: "+", ".join(sim.enemy.get("tags",[]))+" · Hover skills for effects")
- UI.readable_label(family_label,18)
- log_label=UI.label(panel,"%s approaches!" % sim.enemy.name)
+ var family_label=UI.label(enemy,"Family: "+", ".join(sim.enemy.get("tags",[])))
+ UI.readable_label(family_label,17)
+ family_label.autowrap_mode=TextServer.AUTOWRAP_OFF
+ family_label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+ UI.button(UI.panel(self,Vector2(1110,134),Vector2(150,56)),"Settings",func():
+  if not busy and not dialogue.active: options.open())
+ var report=UI.panel(self,Vector2(762,548),Vector2(498,154))
+ log_label=UI.label(report,("FIRST STRIKE! Caught unaware · %s damage."%opening_damage) if opening_damage>0 else "%s approaches!" % sim.enemy.name)
  log_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  UI.readable_label(log_label,18)
- commands=UI.panel(self,Vector2(20,390),Vector2(350,300))
+ status=UI.label(report,"")
+ UI.readable_label(status,17)
+ commands=UI.panel(self,Vector2(20,418),Vector2(300,284))
  main_menu()
  refresh()
+ if opening_damage>0 and not UserSettings.minimal_animations:
+  if actors.Hero.has_method("play_action"):actors.Hero.play_action("Attack")
+  if actors.Goblin.has_method("play_reaction"):actors.Goblin.play_reaction()
+  Sound.cue("hit")
 func _process(delta):
  breath+=delta
  if not busy:
@@ -93,10 +108,10 @@ func refresh(snapshot: Dictionary={}):
   actors.Wolf.play_action("Defeat")
  var enemy_hp=int(snapshot.get("enemy_hp",sim.enemy_hp))
  var pet=UI.companion_vitals(sim.h)
- UI.set_meter(hero_hp_meter,State.hero.profile.name+" HP",hp,int(sim.stats.max_hp),true)
+ UI.set_meter(hero_hp_meter,"HP",hp,int(sim.stats.max_hp),true)
  UI.set_meter(hero_mp_meter,"MP",mp,int(sim.stats.max_mp))
- UI.set_meter(companion_hp_meter,pet.name+" HP",wolf_hp,int(pet.max_hp),true)
- UI.set_meter(enemy_hp_meter,sim.enemy.name+" HP",enemy_hp,int(sim.enemy.hp))
+ UI.set_meter(companion_hp_meter,"HP",wolf_hp,int(pet.max_hp),true)
+ UI.set_meter(enemy_hp_meter,"HP",enemy_hp,int(sim.enemy.hp))
  companion_hp_meter.bar.modulate=Color(1,1,1,.72) if not pet.active else Color.WHITE
  status.text="Round %s · %s" % [sim.turns,"Companion active" if pet.active else "Companion resting"]
  if sim.demo_rules:

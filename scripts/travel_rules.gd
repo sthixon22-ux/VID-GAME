@@ -23,12 +23,21 @@ static func town(hero:Dictionary,destination:String)->bool:
  return true
 static func breadcrumb(area:String,action:String):
  var path="user://journey-events.log"
- if FileAccess.file_exists(path) and FileAccess.get_file_as_bytes(path).size()>262144:
-  if FileAccess.file_exists(path+".previous"):DirAccess.remove_absolute(path+".previous")
-  DirAccess.rename_absolute(path,path+".previous")
+ if FileAccess.file_exists(path):
+  var existing=FileAccess.open(path,FileAccess.READ)
+  var length=existing.get_length() if existing else 0
+  if existing:existing.close()
+  if length>262144:
+   if FileAccess.file_exists(path+".previous"):DirAccess.remove_absolute(path+".previous")
+   DirAccess.rename_absolute(path,path+".previous")
  var file=FileAccess.open(path,FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)
  if file:
   file.seek_end();file.store_line(JSON.stringify({"time":Time.get_datetime_string_from_system(),"area":area,"action":action}));file.close()
+static func resource_sample(area:String):
+ # These are local coarse diagnostics only. Some backends report 0 for
+ # video/texture bytes, so that value is not evidence of no GPU allocation.
+ var counters={"nodes":int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),"objects":int(Performance.get_monitor(Performance.OBJECT_COUNT)),"resources":int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),"static_bytes":int(Performance.get_monitor(Performance.MEMORY_STATIC)),"video_bytes":int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)),"texture_bytes":int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)),"fps":int(Performance.get_monitor(Performance.TIME_FPS))}
+ breadcrumb(area,"resource sample "+JSON.stringify(counters))
 static func waypoints(hero:Dictionary)->Array:
  return {
   "forest":[["Willowbrook",Vector3.ZERO],["Woodland crossing",Vector3(0,0,-20)],["Sunmeadow trail",Vector3(40,0,-54)],["Shrine approach",Vector3(64,0,-57)]],
