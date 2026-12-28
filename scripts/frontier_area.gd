@@ -197,7 +197,8 @@ func build_region():
   LandscapeEdge.trail(self,trail,3.25 if trail.size()>4 else 2.35,terrain(Color(info.color).lightened(.20),true))
  var homes=[Vector3(-8,0,5),Vector3(8,0,5),Vector3(-8,0,-3),Vector3(8,0,-3)]
  for pos in homes:VillageArt.cottage(self,pos)
- RetroWorld.cobbles(self,Vector3(0,.052,1),Vector2(12.1,21.0))
+ RetroWorld.cobbles(self,Vector3(0,.052,1),Vector2(4.8,21.0))
+ RetroWorld.cobbles(self,Vector3(0,.056,1),Vector2(9.1,6.6))
  RetroWorld.town_dressing(self,homes,region_id)
  for side in [-1,1]:
   for z in [-6.5,3.7,9.2]:

@@ -165,6 +165,14 @@ func direction()->int:
  var host=get_parent() as Node3D
  if host==null or not host.is_inside_tree():return 0
  var forward=-host.global_basis.z;forward.y=0
+ # In overhead villages a stationary resident faces the road, then turns
+ # to greet a nearby hero. Only the rendered facing changes; encounter
+ # awareness, combat rotations, and player movement still use the rig.
+ var scene=get_tree().current_scene
+ if identity.begins_with("hero:") and not moving and remaining<=0 and is_instance_valid(scene) and "hero" in scene and is_instance_valid(scene.hero) and scene.hero is Node3D and scene.hero!=host and scene.get_viewport()==get_viewport():
+  var toward=scene.hero.global_position-host.global_position
+  toward.y=0
+  forward=toward.normalized() if toward.length()>.10 and toward.length()<4.2 else Vector3.BACK
  if forward.length_squared()<.001:return last_direction
  forward=forward.normalized()
  var cam=get_viewport().get_camera_3d()

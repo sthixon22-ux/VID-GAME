@@ -11,11 +11,12 @@ static func texture(key:String)->Texture2D:
  if textures.has(key):return textures[key]
  if not banks_loaded:
   banks_loaded=true
-  for i in 32:
-   var path="res://assets/retro/world/bank_%02d.json" % i
-   if not FileAccess.file_exists(path):break
-   var data=JSON.parse_string(FileAccess.get_file_as_string(path))
-   if data is Dictionary:png_bank.merge(data)
+  for prefix in ["bank_","battle_bank_"]:
+   for i in 32:
+    var path="res://assets/retro/world/"+prefix+("%02d.json" % i)
+    if not FileAccess.file_exists(path):break
+    var data=JSON.parse_string(FileAccess.get_file_as_string(path))
+    if data is Dictionary:png_bank.merge(data)
  var raw=Marshalls.base64_to_raw(str(png_bank.get(key,"")))
  var image=Image.new()
  if raw.is_empty() or image.load_png_from_buffer(raw)!=OK:
@@ -100,7 +101,20 @@ static func town_dressing(root:Node3D,positions:Array,region:String):
     ground_sprite(root,"flowerbed_"+str((i+(1 if side>0 else 0))%3),patch,1.55,1.02)
    else:
     ground_sprite(root,"detail_"+r,patch,.85)
-  cobbles(root,p+Vector3(0,.057,2.75),Vector2(1.55,1.45))
+  var doorstep=p+Vector3(0,.059,2.75)
+  cobbles(root,doorstep,Vector2(1.55,1.45))
+  # Town services never have a floating tile disconnected from the road.
+  # Link each standard row to the central street; in Reedcross use the
+  # nearest authored lane, respecting its distinct extended town layout.
+  if r!="mirefen" or absf(p.x)<=10:
+   var edge=signf(p.x)*2.15
+   if absf(p.x)>2.15:
+    var connection=Vector3((p.x+edge)*.5,.053,p.z+2.75)
+    cobbles(root,connection,Vector2(absf(p.x-edge)+.80,1.34))
+  elif p.z<0:
+   var ahead=-17. if p.z<-17. else 0.
+   if ahead>p.z+2.75:
+    cobbles(root,Vector3(p.x,.053,(p.z+2.75+ahead)*.5),Vector2(1.34,ahead-(p.z+2.75)+.65))
 static func soften_environment(root:Node3D):
  for child in root.get_children():
   if child is WorldEnvironment:

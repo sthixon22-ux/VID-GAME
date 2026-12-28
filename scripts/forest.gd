@@ -47,7 +47,11 @@ func build(root:Node3D):
  for pos in homes:
   VillageArt.cottage(root,pos)
   houses.append(pos)
- RetroWorld.cobbles(root,Vector3(0,.052,1),Vector2(11.5,23.1))
+ # A road opens into a proper camp square rather than a single giant
+ # pavement slab. Each doorstep links to a cross-lane in the town.
+ RetroWorld.cobbles(root,Vector3(0,.052,1),Vector2(4.6,23.1))
+ RetroWorld.cobbles(root,Vector3(0,.056,2),Vector2(8.6,6.8))
+ RetroWorld.cobbles(root,Vector3(0,.056,-7.2),Vector2(7.6,3.8))
  RetroWorld.town_dressing(root,homes,"forest")
  # Flowerbeds, lamp posts and colored plaza mosaic fill the village
  # without creating any new route or collision obstacles.

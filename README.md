@@ -1,12 +1,12 @@
 # Verdant Oath — The Bell Beneath the Woods
 
-**Complete twelve-chapter campaign · two finale routes · Godot 4.6+ · GDScript · Original art and credited CC0 assets**
+**Classic Edition · twelve-chapter campaign · two finale routes · Godot 4.6+ · GDScript · Original pixel artwork and retained credited CC0 rigs**
 
-A fully turn-based 3D RPG with twelve main-story chapters and two alternative finale routes: Willowbrook, Mirefen, Sahir, Kharholt, Canopy Reach, Nivehold, Galecrest, Underdeep, Cinderfall, Mournglen, Black March, and the Throne of Two Kings. Create a three-class hero, prepare in town, explore branching wilderness paths, recover hidden treasure, solve dungeon mechanisms and confront the guardians behind an altered covenant. The original 15–20 minute opening is now part of a larger alpha; the expanded campaign has not been timed in a human playtest.
+A turn-based fantasy RPG rendered in a fixed overhead classic pixel-art style, with twelve main-story chapters and two alternative finale routes: Willowbrook, Mirefen, Sahir, Kharholt, Canopy Reach, Nivehold, Galecrest, Underdeep, Cinderfall, Mournglen, Black March, and the Throne of Two Kings. Create a three-class hero, prepare in town, explore branching wilderness paths, recover hidden treasure, solve dungeon mechanisms and confront the guardians behind an altered covenant. The original 15–20 minute opening is now part of a larger alpha; the expanded campaign has not been timed in a human playtest.
 
-![Updated exploration HUD and Willowbrook](docs/screenshots/0_9_town.png)
+[Classic Edition art and verification](docs/CLASSIC_EDITION.md) · [Start here](START_HERE.md)
 
-[Equipment preview](docs/screenshots/0_9_equipment.png) · [Companion skill tree](docs/screenshots/0_9_companion_tree.png)
+Prior-edition screenshots (archival): [Willowbrook](docs/screenshots/0_9_town.png) · [Equipment](docs/screenshots/0_9_equipment.png) · [Companion skill tree](docs/screenshots/0_9_companion_tree.png).
 
 ## Thematic gear, companion field powers and four-limbed dragons
 
@@ -14,7 +14,7 @@ The starter town stays simple. From Reedcross onward, shops cover every weapon f
 
 Use **Tab → Inventory** for Return Threads, Town Waystones, camp supplies and companion field powers. Companion trees now cost **80 bond points**, with slower XP growth; their final powers recharge only after a paid inn rest with that companion active. Existing learned skills remain saved. Sundering Roar is weapon-independent and appears under **Spells**.
 
-Dialogue uses rendered portraits of the actual speaker and your chosen hero. True dragons now have two hind legs plus two supporting wing-arms; drakes remain separate. Dragon Slash and Sacred Strike have expanded thematic effects.
+Ordinary dialogue uses selected original static pixel portraits; cinematic conversations favor compact text and the actual scene. True dragons now have two hind legs plus two supporting wing-arms; drakes remain separate. Dragon Slash and Sacred Strike have expanded thematic effects.
 
 [Changes, previews, balance and crash investigation](docs/THEMATIC_UPDATE.md)
 

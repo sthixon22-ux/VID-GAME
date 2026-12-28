@@ -86,10 +86,8 @@ func build():
    RegionalArt.solid(self,Vector3(side*10.6,.26,z-.9),Vector3(.88,.52,1.55),wood,"wood")
    RegionalArt.solid(self,Vector3(side*10.56,.45,z-.9),Vector3(.65,.07,1.29),Color("d4b966"),"fabric")
    RegionalArt.solid(self,Vector3(side*10.6,.40,z+1.13),Vector3(.85,.8,1.25),Color("bfa45f"),"fabric")
-   var post=Art.shape(self,Vector3(side*4.55,.75,z+.75),Vector3(.18,1.5,.18),wood,"cylinder")
-   post.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-   var lantern=Art.shape(self,Vector3(side*4.55,1.52,z+.75),Vector3(.28,.28,.28),Color("e9c677"))
-   lantern.material_override=CreatureSculpt.clay(Color("e5c78e"),.1,.3,.5)
+   RetroWorld.sprite(self,"lantern",Vector3(side*4.55,0,z+.75),.59)
+   RetroWorld.sprite(self,"crate",Vector3(side*10.5,0,z+1.45),.83)
   # Walls at the front, with a wide real open entrance and wooden lintel.
   RegionalArt.solid(self,Vector3(side*7.2,1.4,11.25),Vector3(8.8,2.8,.28),wall,"plaster")
   CameraObstacles.box(self,Vector3(side*7.2,1.4,11.25),Vector3(8.8,2.8,.28))
@@ -100,6 +98,8 @@ func build():
   RegionalArt.solid(self,Vector3(x,1.51,11.25),Vector3(.32,3.02,.55),wood,"wood")
  Art.sign_(self,Vector3(0,3.75,10.8),"WILLOWBROOK")
  LandscapeEdge.trail(self,[Vector3(0,0,10.5),Vector3(0,0,3.6),Vector3(0,0,-7.8)],2.8,Art.surface(Color("b3a480"),"dirt",1.5))
+ RetroWorld.ground_sprite(self,"plaza_forest",Vector3(0,.072,0),4.8,4.8)
+ for side in [-1,1]:RetroWorld.ground_sprite(self,"flowerbed_"+str(0 if side<0 else 1),Vector3(side*3.15,.067,9.0),1.55,1.05)
  # Companion pens use the actual bonded art (not previews or substitute mobs).
  for entry in STALLS:
   var id:String=entry[0]

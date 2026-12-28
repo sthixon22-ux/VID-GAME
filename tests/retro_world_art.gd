@@ -13,12 +13,13 @@ func run():
  State.create_hero("Retro test","Ranger",0,0,0,["Druid","Paladin"])
  var all_bank_keys=[]
  # Load real compressed source art through the same runtime helper as towns.
- for i in 32:
-  var path="res://assets/retro/world/bank_%02d.json" % i
-  if not FileAccess.file_exists(path):break
-  var data=JSON.parse_string(FileAccess.get_file_as_string(path))
-  if data is Dictionary:all_bank_keys.append_array(data.keys())
- check(all_bank_keys.size()>=230,"Original source assets cover region tiles and props")
+ for prefix in ["bank_","battle_bank_"]:
+  for i in 32:
+   var path="res://assets/retro/world/"+prefix+("%02d.json" % i)
+   if not FileAccess.file_exists(path):break
+   var data=JSON.parse_string(FileAccess.get_file_as_string(path))
+   if data is Dictionary:all_bank_keys.append_array(data.keys())
+ check(all_bank_keys.size()>=260,"Original source assets cover region tiles and props")
  for key in all_bank_keys:
   var tex=RetroWorld.texture(key)
   check(tex!=null and tex.get_width()>10 and tex.get_height()>10,"Decode complete source artwork: "+key)
@@ -47,6 +48,15 @@ func run():
   check(ground==RetroWorld.ground(region),"Regional terrain material cached: "+region)
   var dungeon=DungeonArt.floor_material(region,Color.WHITE)
   check(dungeon.get_shader_parameter("stone").get_width()==48,"Regional hand-painted dungeon tile: "+region)
+  for underground in [false,true]:
+   var stage=Node3D.new();add_child(stage)
+   BattleStage.build(stage,region,underground,underground)
+   var backdrop=stage.get_node_or_null("RetroBattlePanorama") as Sprite3D
+   check(backdrop!=null and backdrop.texture.get_width()==416 and backdrop.texture.get_height()==104,"Composed battle picture: "+region+":"+str(underground))
+   check(backdrop.position.z< -4 and backdrop.billboard==BaseMaterial3D.BILLBOARD_ENABLED,"Backdrop safely behind party and enemy")
+   check(stage.has_meta("regional_battle_stage"),"Stage metadata preserved")
+   stage.queue_free()
+   await get_tree().process_frame
  fixture.queue_free()
  await get_tree().process_frame
  print("Retro world art checks: %s Failures: %s" % [checks,failures])
