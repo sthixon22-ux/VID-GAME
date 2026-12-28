@@ -29,51 +29,79 @@ static func effect_material(color_: Color, alpha: float=0.85) -> StandardMateria
  material.emission_energy_multiplier=1.2
  material.cull_mode=BaseMaterial3D.CULL_DISABLED
  return material
+# Original low-resolution spell artwork. Reused textures retain crisp
+# pixel silhouettes without an extra viewport or screen postprocess.
+static var classic_fx:Dictionary={}
+static func fx_texture(kind:String)->Texture2D:
+ if classic_fx.has(kind):return classic_fx[kind]
+ var w=16 if kind=="spark" else 48
+ var img=Image.create(w,w,false,Image.FORMAT_RGBA8);img.fill(Color.TRANSPARENT)
+ for y in range(w):
+  for x in range(w):
+   var px=float(x)-float(w-1)*.5
+   var py=float(y)-float(w-1)*.5
+   var r=sqrt(px*px+py*py)
+   var color=Color.TRANSPARENT
+   if kind=="ring":
+    if r>=18.0 and r<=23.0:color=Color("776c89") if r<19.0 or r>22.0 else Color("ffffff")
+    if r>=14.5 and r<=15.8 and (int(atan2(py,px)*12.0)%3!=0):color=Color("b2b3ce")
+    if absf(px)<1.5 and absf(py)>15 or absf(py)<1.5 and absf(px)>15:
+     if r<=23.0:color=Color.WHITE
+   elif kind=="slash":
+    var inner=sqrt((px+8)*(px+8)+py*py)
+    if r<22.0 and inner>19.5 and px>-11.0:
+     color=Color.WHITE if r<20.5 else Color("9d9bbf")
+    if r<22 and inner>23 and absf(py)<12 and px>3:color=Color("fff8d8")
+   else:
+    if absf(px)+absf(py)<6.3 and (minf(absf(px),absf(py))<1.5 or r<3.1):
+     color=Color("ffffff") if r<3.8 else Color("b3aace")
+   if color.a>0:img.set_pixel(x,y,color)
+ var texture=ImageTexture.create_from_image(img);classic_fx[kind]=texture
+ return texture
+static func pixel_fx_material(kind:String,tint:Color)->StandardMaterial3D:
+ var m=effect_material(tint)
+ m.albedo_texture=fx_texture(kind)
+ m.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
+ m.emission_enabled=false
+ return m
 static func ring(host: Node3D, position_: Vector3, color_: Color, radius: float=1) -> MeshInstance3D:
  var mesh=MeshInstance3D.new()
- var torus=TorusMesh.new()
- torus.inner_radius=radius*0.92
- torus.outer_radius=radius
- torus.rings=24
- torus.ring_segments=8
- mesh.mesh=torus
- mesh.material_override=effect_material(color_)
- host.add_child(mesh)
- mesh.position=position_
+ var plane=PlaneMesh.new();plane.size=Vector2.ONE*radius*2.08
+ mesh.mesh=plane
+ mesh.material_override=pixel_fx_material("ring",color_)
+ host.add_child(mesh);mesh.position=position_
+ mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  var tween=UserSettings.tween(host)
  tween.set_parallel(true)
- tween.tween_property(mesh,"scale",Vector3(1.6,1,1.6),0.65)
- tween.tween_property(mesh,"transparency",1.0,0.65)
+ tween.tween_property(mesh,"scale",Vector3(1.6,1,1.6),.65)
+ tween.tween_property(mesh,"transparency",1.0,.65)
  tween.chain().tween_callback(mesh.queue_free)
  return mesh
 static func arc(host: Node3D, point: Vector3, color_: Color, wide: bool):
  var mesh=MeshInstance3D.new()
- var surface=SurfaceTool.new()
- surface.begin(Mesh.PRIMITIVE_TRIANGLES)
- var radius=1.35 if wide else 0.65
- for i in range(22):
-  var a=-1.4+i*2.8/22
-  var b=-1.4+(i+1)*2.8/22
-  var vertices=[Vector3(cos(a)*radius,sin(a)*radius,0),Vector3(cos(b)*radius,sin(b)*radius,0),Vector3(cos(a)*(radius-0.14),sin(a)*(radius-0.14),0),Vector3(cos(a)*(radius-0.14),sin(a)*(radius-0.14),0),Vector3(cos(b)*radius,sin(b)*radius,0),Vector3(cos(b)*(radius-0.14),sin(b)*(radius-0.14),0)]
-  for vertex in vertices: surface.add_vertex(vertex)
- mesh.mesh=surface.commit()
- mesh.material_override=effect_material(color_)
- host.add_child(mesh)
- mesh.position=point
- mesh.rotation.z=-0.9
+ var quad=QuadMesh.new();quad.size=Vector2.ONE*(2.7 if wide else 1.4)
+ mesh.mesh=quad
+ mesh.material_override=pixel_fx_material("slash",color_)
+ mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ host.add_child(mesh);mesh.position=point
+ mesh.rotation.z=-.9
  var tween=UserSettings.tween(host)
  tween.set_parallel(true)
- tween.tween_property(mesh,"rotation:z",1.7,0.4)
- tween.tween_property(mesh,"transparency",1.0,0.45)
+ tween.tween_property(mesh,"rotation:z",1.7,.4)
+ tween.tween_property(mesh,"transparency",1.,.45)
  tween.chain().tween_callback(mesh.queue_free)
-static func mote(host: Node3D, start: Vector3, end: Vector3, color_: Color, time_: float=0.7, size_: float=0.09):
- var mesh=Art.shape(host,start,Vector3.ONE*size_,color_)
- mesh.material_override=effect_material(color_)
- var tween=UserSettings.tween(host)
- tween.set_parallel(true)
- tween.tween_property(mesh,"position",end,time_).set_trans(Tween.TRANS_SINE)
- tween.tween_property(mesh,"scale",Vector3.ONE*0.005,time_)
- tween.chain().tween_callback(mesh.queue_free)
+static func mote(host:Node3D,start:Vector3,end:Vector3,color_:Color,time_:float=.7,size_:float=.09):
+ var sprite=Sprite3D.new();sprite.texture=fx_texture("spark")
+ sprite.pixel_size=size_*.20;sprite.shaded=false
+ sprite.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+ sprite.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
+ sprite.modulate=color_
+ host.add_child(sprite);sprite.position=start
+ var tween=UserSettings.tween(host);tween.set_parallel(true)
+ tween.tween_property(sprite,"position",end,time_).set_trans(Tween.TRANS_SINE)
+ tween.tween_property(sprite,"scale",Vector3.ONE*.005,time_)
+ tween.chain().tween_callback(sprite.queue_free)
+
 static func roots(host: Node3D, point: Vector3, count: int=9):
  for i in range(count):
   var angle=i*TAU/count
@@ -169,6 +197,7 @@ static func present(host: Node3D, actor: Node3D, target: Node3D, label: String) 
     if wolf.has_method("motion"):wolf.motion(true,true)
     wolf.position=actor.position+Vector3(0,0,i-1)
     for mesh in wolf.find_children("*","MeshInstance3D",true,false): mesh.material_override=effect_material(Color("a9e4d0"),0.6)
+    for sprite in wolf.find_children("*","Sprite3D",true,false):sprite.modulate=Color(Color("a9e4d0"),.72)
     wolf.look_at(target.position)
     var chase=UserSettings.tween(host)
     chase.tween_property(wolf,"position",point+forward*1.8+Vector3(0,0,i-1),0.6)

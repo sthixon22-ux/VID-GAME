@@ -20,6 +20,7 @@ var height_offset=0.
 var color_=Color("578d81")
 var accent=Color("ddc37c")
 var dark=Color("314a47")
+var retro_sprite:RetroActorSprite
 func _init(id:String="GlassWisp"):kind=id
 
 func joint(parent:Node3D,point:Vector3)->Node3D:
@@ -36,6 +37,8 @@ func _ready():
  elif kind=="Thorncat":thorncat()
  elif kind=="MireLeech":leech()
  else:spirit()
+ retro_sprite=RetroActorSprite.new();add_child(retro_sprite);retro_sprite.use_creature(kind)
+ body.hide()
 func goblin():
  color_=Color("759657");dark=Color("405f45")
  CreatureSculpt.loft(body,[[Vector3(0,.39,.03),.20,.15],[Vector3(0,.61,.02),.25,.18],[Vector3(0,.82,.025),.20,.15],[Vector3(0,.98,.03),.13,.11]],Color("73553d"))
@@ -244,13 +247,16 @@ func spirit():
 
 func motion(moving_:bool,sprint_:bool=false):
  moving=moving_;sprint=sprint_
+ if is_instance_valid(retro_sprite):retro_sprite.locomotion(moving_,sprint_)
 func play_action(label:String)->float:
  action=label;action_time=0.;action_length=.85 if label!="Defeat" else 1.15
  if label=="Defeat":locked_pose=true
+ if is_instance_valid(retro_sprite):retro_sprite.start_action(label,action_length/(UserSettings.battle_speed if battle else 1.0))
  return action_length
 func play_reaction():
  if locked_pose:return
  action="Hit";action_time=0.;action_length=.40
+ if is_instance_valid(retro_sprite):retro_sprite.react(action_length/(UserSettings.battle_speed if battle else 1.0))
 func _process(delta:float):
  elapsed+=delta
  var rate=UserSettings.battle_speed if battle else 1.

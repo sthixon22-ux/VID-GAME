@@ -20,7 +20,7 @@ static func icon(color:Color)->Sprite3D:
   icons[key]=ImageTexture.create_from_image(img)
  var sprite=Sprite3D.new();sprite.texture=icons[key];sprite.pixel_size=.012
  sprite.billboard=BaseMaterial3D.BILLBOARD_ENABLED;sprite.no_depth_test=true
- sprite.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+ sprite.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
  return sprite
 static func blocked(scene:Node)->bool:
  if not is_instance_valid(scene):return true

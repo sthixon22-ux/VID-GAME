@@ -25,7 +25,7 @@ func check_layout(hud:ExplorationHUD):
  var viewport_size=hud.get_viewport().get_visible_rect().size
  for meter in [hud.hp_meter,hud.mp_meter,hud.companion_meter]:
   var rect=meter.bar.get_global_rect()
-  check(rect.position.y>590 and rect.end.x<=viewport_size.x and rect.end.y<=viewport_size.y,"Bottom gauge stays in viewport")
+  check(rect.position.y>=0 and rect.end.x<=viewport_size.x and rect.end.y<=100,"Classic top gauge stays in compact top band")
   check(not rect.intersects(hud.map.get_global_rect()),"Gauge avoids map overlay")
  check(hud.status.get_global_rect().end.x<=hud.companion_name.get_global_rect().position.x,"Hero and companion headings don't overlap")
  check(hud.companion_name.get_global_rect().end.x<=hud.gold_hint.get_global_rect().position.x,"Companion heading avoids gold")

@@ -54,7 +54,7 @@ func camera_anchor(focus:Vector3)->Vector3:
    var candidate=focus+previous.rotated(Vector3.UP,angular)*radius
    if point_clear(candidate):return candidate
  return focus
-func update_view(focus: Vector3, desired_offset: Vector3, delta: float):
+func update_legacy_view(focus: Vector3, desired_offset: Vector3, delta: float):
  var desired_distance=desired_offset.length()
  if desired_distance<0.01 or not is_inside_tree(): return
  var direction=desired_offset/desired_distance
@@ -109,3 +109,23 @@ func update_view(focus: Vector3, desired_offset: Vector3, delta: float):
  near=0.12 if distance>.45 else .04
  far=150.0
  look_at(focus)
+
+# Classic Edition: north-up orthographic framing. The actual world, collision
+# map and quest coordinates are unchanged. High fixed vantage keeps the
+# camera out of roof/wall geometry and eliminates orbit-dependent movement.
+const CLASSIC_OFFSET=Vector3(0,39,24.4)
+const CLASSIC_SIZE=15.8
+func update_view(focus:Vector3,_desired_offset:Vector3,_delta:float):
+ if not is_inside_tree():return
+ projection=Camera3D.PROJECTION_ORTHOGONAL
+ var scene=get_tree().current_scene
+ var compact=is_instance_valid(scene) and scene.scene_file_path in ["res://scenes/town_interior.tscn","res://scenes/stable.tscn"]
+ size=11.8 if compact else CLASSIC_SIZE
+ near=.1;far=180.
+ distance=CLASSIC_OFFSET.length()
+ # Track the feet rather than the old over-the-shoulder head target. The
+ # slight north lead shows approaching roads and village facades.
+ var center=Vector3(focus.x,0,focus.z-.8)
+ position=center+CLASSIC_OFFSET
+ look_at(center,Vector3.UP)
+ initialized=true

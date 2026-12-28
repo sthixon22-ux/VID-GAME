@@ -116,9 +116,6 @@ func _unhandled_input(event):
   return
  if shrine_entering or stable_entering or reedcross_entering or auto_panel.active or options.active or dialogue.active or completion.get_parent().get_parent().visible: return
  if menu.get_parent().get_parent().visible and not (event is InputEventKey and event.keycode==KEY_ESCAPE): return
- if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-  yaw-=event.relative.x*0.005*UserSettings.camera_sensitivity
-  pitch=clampf(pitch-event.relative.y*0.004*UserSettings.camera_sensitivity,-1.1,-0.15)
  if event is InputEventKey and event.pressed and not event.echo:
   match event.keycode:
    KEY_E: interact()
@@ -156,8 +153,7 @@ func _process(delta):
  contact_grace=maxf(0,contact_grace-delta)
  var direction=Vector3.ZERO
  if not modal_active():
-  var input=Vector3(float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),0,float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W)))
-  direction=input.rotated(Vector3.UP,yaw).normalized()
+  direction=ExplorationMotion.input_direction()
   var speed=(7.5 if Input.is_physical_key_pressed(KEY_SHIFT) else 4.3)*State.travel_multiplier()
   if State.hero.profile.economy:
    elapsed_fraction+=delta

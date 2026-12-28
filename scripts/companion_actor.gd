@@ -32,6 +32,7 @@ var last_action=""
 var current_motion=""
 var bind_bounds:AABB
 var action_remaining=0.0
+var retro_sprite:RetroActorSprite
 func _init(id:String="intro_wolf",bonded_:bool=true):
  bonded=bonded_
  companion_id=id if PROFILES.has(id) else "intro_wolf"
@@ -109,8 +110,11 @@ func _ready():
  bind_bounds=GearVisual.bounds(self)
  if bonded and companion_id=="dragon":WyvernDesign.apply(self,"Copperleaf")
  if bonded and companion_id not in ["intro_wolf","drake"]:CompanionDesign.apply(self)
+ retro_sprite=RetroActorSprite.new();add_child(retro_sprite);retro_sprite.use_creature(companion_id)
+ body.hide()
  motion(false)
 func motion(moving:bool,sprint=false):
+ if is_instance_valid(retro_sprite):retro_sprite.locomotion(moving,sprint)
  if locked_pose or action_remaining>0:return
  var clip:String=profile.run if moving and sprint else (profile.walk if moving else (profile.guard if guarding else profile.idle))
  if current_motion==clip:return
@@ -146,6 +150,7 @@ func play_action(label:String)->float:
  player.play(clip,.07)
  current_motion=""
  action_remaining=duration/speed
+ if is_instance_valid(retro_sprite):retro_sprite.start_action(label,action_remaining)
  return duration
 func play_reaction():
  if locked_pose or not player.has_animation(profile.hit):return
@@ -154,6 +159,7 @@ func play_reaction():
  player.play(profile.hit,.05)
  current_motion=""
  action_remaining=.4/speed
+ if is_instance_valid(retro_sprite):retro_sprite.react(action_remaining)
 func _process(delta):
  if action_remaining<=0:return
  action_remaining=maxf(0,action_remaining-delta)

@@ -96,13 +96,15 @@ func run():
  for item in State.equipment_data:
   if State.equipment_data[item].slot=="Any":continue
   menu.preview_shop_weapon(item)
-  check(GearVisual.bounds(menu.shop_preview.pivot).size.length()>.1,"Model preview has geometry: "+item)
+  var sprites=menu.shop_preview.pivot.find_children("*","Sprite3D",true,false)
+  var art=sprites.any(func(sprite):return sprite.is_visible_in_tree() and sprite.texture!=null and sprite.texture.get_width()>1 and sprite.texture.get_height()>1 and sprite.texture_filter==BaseMaterial3D.TEXTURE_FILTER_NEAREST)
+  check(art and menu.shop_preview.item_name==item,"Item preview has visible original pixel art: "+item)
  for id in InventoryBook.data:
   menu.preview_supply(id)
   check(menu.shop_preview.item_name==id,"Supply has a preview: "+id)
  check(State.hero==snapshot,"Previewing all equipment and supplies never alters saved state")
  var world=await scene("res://scenes/world.tscn")
- check(world.hud_layer.map!=null and world.hud_layer.status.position.y>600,"Exploration HUD sits at the bottom with a corner map")
+ check(world.hud_layer.map!=null and world.hud_layer.map.position.x>1000 and world.hud_layer.status.position.y<100 and world.hud_layer.objective.position.y>600,"Classic HUD leaves the central exploration view clear, with a corner map")
  world.hero.position=world.goblins[0].position
  world.contact_grace=0
  world._process(.01)

@@ -7,6 +7,21 @@ static func item(item_name: String) -> Node3D:
  var model=load("res://assets/models/gear/%s.glb" % entry.get("visual_id",entry.id)).instantiate()
  EquipmentStyle.decorate(model,entry)
  return model
+static func display_item(item_name:String)->Node3D:
+ # In-world merchant displays are pixel silhouettes with the exact item hue;
+ # legacy geometry remains solely in the hidden rigs and geometry QA.
+ var root=Node3D.new()
+ var sprite=Sprite3D.new()
+ sprite.name="RetroDisplayItem"
+ sprite.texture=RetroActorSprite.item_texture(item_name)
+ sprite.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
+ sprite.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+ sprite.alpha_cut=SpriteBase3D.ALPHA_CUT_DISCARD
+ sprite.shaded=false
+ sprite.pixel_size=.075
+ sprite.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ root.add_child(sprite)
+ return root
 static func supply(id:String)->Node3D:
  var root=Node3D.new()
  var data:Dictionary=InventoryBook.data[id]

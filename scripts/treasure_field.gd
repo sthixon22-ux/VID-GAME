@@ -11,25 +11,8 @@ func _ready():
   if entry.region!=area:continue
   var chest=Node3D.new();add_child(chest)
   chest.position=Vector3(entry.position[0],0,entry.position[2])
-  var wood=Color("684632")
-  var trim=Color("cba363")
-  # Raised domed lid and bevelled brass accents read as an intentional
-  # adventurer's cache rather than a recycled storage crate.
-  var base=Art.box(chest,Vector3(0,.24,0),Vector3(1.08,.42,.68),wood)
-  base.material_override=Art.surface(Color("98704a"),"wood",1)
-  for x in [-.48,.48]:
-   Art.box(chest,Vector3(x,.21,0),Vector3(.11,.48,.73),trim)
-   for z in [-.32,.32]:Art.box(chest,Vector3(x,.075,z),Vector3(.16,.15,.14),trim.darkened(.18))
-  Art.box(chest,Vector3(0,.43,0),Vector3(1.13,.08,.72),trim.darkened(.18))
-  var lid=Art.shape(chest,Vector3(0,.48,0),Vector3(1.04,.43,.69),wood,"cylinder")
-  lid.rotation.z=PI/2
-  lid.scale=Vector3(.69,1.04,.48)
-  lid.material_override=Art.surface(Color("99684b"),"wood",1)
-  for x in [-.41,.41]:
-   var band=Art.shape(chest,Vector3(x,.48,0),Vector3(.7,.095,.49),trim,"cylinder")
-   band.rotation.z=PI/2
-  Art.box(chest,Vector3(0,.39,.37),Vector3(.22,.23,.055),trim)
-  Art.box(chest,Vector3(0,.39,.404),Vector3(.047,.085,.014),Color("322b2c"))
+  RetroWorld.shadow(chest,Vector3.UP*.047,1.18,.72)
+  RetroWorld.sprite(chest,"chest",Vector3(0,0,.28),1.27)
   Art.sign_(chest,Vector3(0,1.6,0),str(entry.get("label","Treasure chest"))+" · [E]")
   chest.visible=not progress.chests.has(id)
   chests[id]=chest

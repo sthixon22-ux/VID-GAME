@@ -74,7 +74,10 @@ func build():
   var shelter=Node3D.new();add_child(shelter);shelter.position=Vector3(side*8.1,0,0)
   for z in [-8.4,0,8.4]:
    RegionalArt.solid(shelter,Vector3(-side*3.25,1.57,z),Vector3(.30,3.14,.30),wood,"wood")
-  RegionalArt.roof_profile(shelter,6.75,18.0,3.2,1.35,tile,wood,"gabled")
+  # Overhead cutaway keeps every adoptable creature visibly inside its
+  # own stall. Only the rear edge of the stable has a narrow tiled roof.
+  var roof_edge=Node3D.new();shelter.add_child(roof_edge);roof_edge.position.x=side*2.25
+  RegionalArt.roof_profile(roof_edge,2.22,18.0,3.2,.48,tile,wood,"gabled")
   CameraObstacles.box(shelter,Vector3(0,3.60,0),Vector3(6.75,.8,18.0))
   for z in [-5.5,0.,5.5]:
    var platform=RegionalArt.solid(self,Vector3(side*8,.025,z),Vector3(6.35,.052,5.05),Color("c9b18b"),"dirt")
@@ -117,8 +120,7 @@ func _process(delta:float):
  var direction=Vector3.ZERO
  if not modal():
   var orbit=CameraOrbit.step(yaw,pitch,delta);yaw=orbit.x;pitch=orbit.y
-  var input=Vector3(float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),0,float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W)))
-  direction=input.rotated(Vector3.UP,yaw).normalized()
+  direction=ExplorationMotion.input_direction()
   hero.position=ExplorationMotion.move(hero.position,direction*(6.7 if Input.is_physical_key_pressed(KEY_SHIFT) else 4.3)*delta,walkable)
   if direction.length()>.02:hero.rotation.y=lerp_angle(hero.rotation.y,atan2(-direction.x,-direction.z),minf(1,delta*12))
  State.remember_position(hero.position)
@@ -137,9 +139,6 @@ func context_prompt()->String:
   if hero.position.distance_to(entry[2])<1.65:return "[E] Meet "+State.companions[entry[0]].name
  return "Walk along the central aisle to meet each companion"
 func _unhandled_input(event):
- if event is InputEventMouseMotion and not modal() and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-  yaw-=event.relative.x*.005*UserSettings.camera_sensitivity
-  pitch=clampf(pitch-event.relative.y*.004*UserSettings.camera_sensitivity,-1.1,-.15)
  if not event is InputEventKey or not event.pressed or event.echo:return
  if event.keycode==KEY_ESCAPE and selection.get_parent().get_parent().visible:
   close_selection();get_viewport().set_input_as_handled();return

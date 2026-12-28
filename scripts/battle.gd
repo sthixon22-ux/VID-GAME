@@ -17,7 +17,8 @@ var hero_mp_meter:Dictionary={}
 var companion_hp_meter:Dictionary={}
 var enemy_hp_meter:Dictionary={}
 var breath=0.0
-var camera_home=Vector3(-4.8,3.4,6.4)
+var camera_home=Vector3(0,9.3,16.0)
+var classic_battle_size=7.7
 func _ready():
  TravelRules.breadcrumb(str(State.hero.journey.region),"battle load "+State.enemy_id)
  options=OptionsPanel.new()
@@ -31,7 +32,6 @@ func _ready():
  BattleStage.build(self,region,underground,bool(enemy_data.get("boss",false)))
  sim=Combat.new(State.hero,State.stats(),State.enemy_id)
  var opening_damage=FieldEncounter.consume(sim)
- Art.sign_(self,Vector3(2,4.5 if State.enemy_id=="warden" else 3,0),str(sim.enemy.name).to_upper())
  dialogue=Dialogue.new()
  add_child(dialogue)
  Sound.theme_("battle")
@@ -47,9 +47,11 @@ func _ready():
  camera.near=.10
  camera.far=100.0
  add_child(camera)
- if sim.enemy.get("boss",false):camera_home=Vector3(-6.5,4.8,9)
+ camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+ classic_battle_size=9.7 if sim.enemy.get("boss",false) else 7.7
+ camera.size=classic_battle_size
  camera.position=camera_home
- camera.look_at(Vector3(0,1.3,0))
+ camera.look_at(Vector3(0,1.6,0))
  camera.current=true
  # Four short corner gauges leave the entire central battle stage clear.
  var party=UI.panel(self,Vector2(20,16),Vector2(334,132))
@@ -182,25 +184,26 @@ func act(action: String):
   add_child(number)
   number.position=target.position+Vector3(0,2.2,0)
   number.text=str(event.amount) if event.amount>0 else ("+%s" % -event.amount if event.amount<0 else event.text)
-  number.font_size=60
+  number.font=UI.readable_font()
+  number.font_size=48
+  number.pixel_size=.0075
+  number.outline_size=9
+  number.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+  number.no_depth_test=true
   number.modulate=Color.SALMON if event.amount>0 else Color.LIGHT_GREEN
   var float_tween=UserSettings.tween(self)
   float_tween.tween_property(number,"position:y",3.4,0.6)
   float_tween.tween_callback(number.queue_free)
   if not UserSettings.reduced_camera_motion and not UserSettings.minimal_animations:
-   var focus=target.position+Vector3(0,1,0)
-   var shot=focus+Vector3(-3.8 if event.target=="Goblin" else 3.8,2.2,5.0)
+   # A restrained JRPG hit accent never swings past or clips the sprites.
+   # The whole party and enemy remain in frame.
    var cam_tween=UserSettings.tween(self)
-   cam_tween.set_parallel(true)
-   cam_tween.tween_property(camera,"position",shot,0.23).set_trans(Tween.TRANS_SINE)
-   cam_tween.tween_method(func(weight: float): camera.look_at(Vector3(0,1.3,0).lerp(focus,weight)),0.0,1.0,0.23)
+   cam_tween.tween_property(camera,"size",classic_battle_size*.96,.18).set_trans(Tween.TRANS_SINE)
   await get_tree().create_timer(UserSettings.duration(duration*(.18 if actor is HeroVisual and actor.weapon_family=="bow" and actor.weapon_action else .62))).timeout
   if leaving or not is_inside_tree():return
  if not UserSettings.reduced_camera_motion and not UserSettings.minimal_animations:
   var reset_camera=UserSettings.tween(self)
-  reset_camera.set_parallel(true)
-  reset_camera.tween_property(camera,"position",camera_home,0.3)
-  reset_camera.tween_method(func(weight: float): camera.look_at(Vector3(0,1.3,0)),0.0,1.0,0.3)
+  reset_camera.tween_property(camera,"size",classic_battle_size,.25)
  refresh()
  busy=false
  if sim.outcome!="": finish()

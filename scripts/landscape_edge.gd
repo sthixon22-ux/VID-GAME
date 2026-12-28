@@ -26,7 +26,9 @@ static func bluff(root:Node3D,a:Vector3,b:Vector3,outward:Vector3,stone:Color,ca
    var vertices=[points[i][j],points[i][j+1],points[i+1][j+1],points[i+1][j]]
    for idx in [0,1,2,0,2,3]:
     surface.set_color(color)
-    surface.add_vertex(vertices[idx])
+    var v:Vector3=vertices[idx]
+    surface.set_uv(Vector2(v.dot(tangent),v.y if j<2 else v.dot(outward))*.28125)
+    surface.add_vertex(v)
  surface.generate_normals()
  var mesh=MeshInstance3D.new()
  mesh.mesh=surface.commit()
@@ -34,6 +36,9 @@ static func bluff(root:Node3D,a:Vector3,b:Vector3,outward:Vector3,stone:Color,ca
  material.vertex_color_use_as_albedo=true
  material.cull_mode=BaseMaterial3D.CULL_DISABLED
  material.roughness=.96
+ material.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+ material.albedo_texture=RetroWorld.texture("stone")
+ material.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
  mesh.material_override=material
  container.add_child(mesh)
  # Camera collision is out of the playable ground; the rendered rock foot
@@ -87,13 +92,13 @@ static func road_gate(root:Node3D,point:Vector3,stone:Color,roof:Color):
  # existing interaction is in its center; columns remain beyond its radius.
  for side in [-1,1]:
   var p=point+Vector3(side*3.2,0,0)
-  Art.box(root,p+Vector3(0,.25,0),Vector3(1.25,.5,1.1),stone.darkened(.15))
-  Art.box(root,p+Vector3(0,1.9,0),Vector3(.8,3.5,.75),stone)
+  RegionalArt.solid(root,p+Vector3(0,.25,0),Vector3(1.25,.5,1.1),stone.darkened(.15))
+  RegionalArt.solid(root,p+Vector3(0,1.9,0),Vector3(.8,3.5,.75),stone)
   CameraObstacles.box(root,p+Vector3(0,1.75,0),Vector3(.85,3.5,.8))
-  Art.box(root,p+Vector3(0,3.45,0),Vector3(1.1,.28,1.02),stone.lightened(.2))
-  Art.shape(root,p+Vector3(0,3.98,0),Vector3(1.34,.95,1.25),roof,"cone")
- Art.box(root,point+Vector3(0,3.1,0),Vector3(6.4,.38,.68),stone.darkened(.06))
- Art.box(root,point+Vector3(0,3.4,0),Vector3(4.8,.18,.58),roof)
+  RegionalArt.solid(root,p+Vector3(0,3.45,0),Vector3(1.1,.28,1.02),stone.lightened(.2))
+  Art.shape(root,p+Vector3(0,3.98,0),Vector3(1.34,.95,1.25),roof,"cone").material_override=Art.surface(roof,"tile")
+ RegionalArt.solid(root,point+Vector3(0,3.1,0),Vector3(6.4,.38,.68),stone.darkened(.06))
+ RegionalArt.solid(root,point+Vector3(0,3.4,0),Vector3(4.8,.18,.58),roof,"tile")
 
 static func mirefen(root:Node3D,river_area:bool=false):
  var stone=Color("535d51")

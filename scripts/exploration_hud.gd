@@ -20,24 +20,29 @@ func _ready():
  root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  root.mouse_filter=Control.MOUSE_FILTER_IGNORE
  add_child(root)
- # Two visually distinct panels: current quest above the party, and
- # current vitals below. Meters remain readable over bright terrain.
- UI.dark_panel(root,Vector2(20,594),Vector2(1010,112))
- UI.dark_panel(root,Vector2(20,536),Vector2(1010,52))
- status=make_label(root,Vector2(34,602),Vector2(490,28),20)
- companion_name=make_label(root,Vector2(552,602),Vector2(292,28),20)
- gold_hint=make_label(root,Vector2(855,602),Vector2(160,28),18)
- gold_hint.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
- hp_meter=UI.vital_meter(root,244,29,Color("347a56"));hp_meter.bar.position=Vector2(34,634)
- mp_meter=UI.vital_meter(root,244,29,Color("365e92"));mp_meter.bar.position=Vector2(292,634)
- companion_meter=UI.vital_meter(root,300,29,Color("407a66"));companion_meter.bar.position=Vector2(552,634)
- control_hint=make_label(root,Vector2(34,671),Vector2(980,30),18)
- objective=make_label(root,Vector2(34,538),Vector2(980,48),18)
+ # Classic overhead adventure HUD: three small ornate cards at the top,
+ # leaving the entire central field clear. The objective hugs the lower
+ # edge; the minimap has its own corner. The numbers remain actual vitals.
+ UI.dark_panel(root,Vector2(20,16),Vector2(332,80))
+ UI.dark_panel(root,Vector2(362,16),Vector2(305,80))
+ UI.dark_panel(root,Vector2(677,16),Vector2(158,46))
+ UI.dark_panel(root,Vector2(20,654),Vector2(1010,50))
+ UI.dark_panel(root,Vector2(20,617),Vector2(1010,33))
+ status=make_label(root,Vector2(34,22),Vector2(302,28),20)
+ companion_name=make_label(root,Vector2(376,22),Vector2(277,28),18)
+ gold_hint=make_label(root,Vector2(691,24),Vector2(130,28),18)
+ gold_hint.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+ gold_hint.add_theme_color_override("font_color",Color("f7d27f"))
+ hp_meter=UI.vital_meter(root,148,27,Color("a53d42"));hp_meter.bar.position=Vector2(34,55)
+ mp_meter=UI.vital_meter(root,148,27,Color("365e92"));mp_meter.bar.position=Vector2(190,55)
+ companion_meter=UI.vital_meter(root,277,27,Color("407a66"));companion_meter.bar.position=Vector2(376,55)
+ control_hint=make_label(root,Vector2(34,620),Vector2(980,26),17)
+ objective=make_label(root,Vector2(34,655),Vector2(980,48),18)
  objective.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
  objective.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
- prompt=make_label(root,Vector2(20,499),Vector2(1010,32),18)
+ prompt=make_label(root,Vector2(20,578),Vector2(1010,34),18)
  prompt.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
- notification=make_label(root,Vector2(210,30),Vector2(860,56),20)
+ notification=make_label(root,Vector2(210,108),Vector2(860,56),20)
  notification.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  notification.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
  interaction_mark=FieldCue.icon(Color("ffd34e"))

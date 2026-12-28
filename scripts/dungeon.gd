@@ -97,7 +97,7 @@ func build_dungeon():
  light.rotation_degrees=Vector3(-60,-25,0)
  light.light_color=Color("a7c3d4")
  light.light_energy=0.8
- light.shadow_enabled=true
+ light.shadow_enabled=false
  add_child(light)
  for x in range(-6,7):
   for z in range(-16,3):
@@ -115,8 +115,7 @@ func build_dungeon():
   add_child(seal)
   seal.position=Vector3(x,0,-13)
   DungeonArt.altar(seal,Vector3.ZERO,"forest",0 if x<0 else 1)
-  Art.shape(seal,Vector3(0,0.3,0),Vector3(1.8,0.6,1.8),Color("8c9a83"),"cylinder")
-  Art.shape(seal,Vector3(0,1.2,0),Vector3(0.8,1.6,0.8),Color("95cfc1"),"cone")
+  RetroWorld.sprite(seal,"rootseal",Vector3(0,0,.35),1.66)
   Art.sign_(seal,Vector3(0,2.5,0),"Root Seal · [E]")
   seals.append(seal)
  for i in range(enemy_homes.size()):
@@ -132,8 +131,7 @@ func build_dungeon():
  chest=Node3D.new()
  add_child(chest)
  chest.position=Vector3(2,0,-19)
- Art.box(chest,Vector3(0,0.4,0),Vector3(1,0.8,0.7),Color("916846")).material_override=Art.surface(Color("ad8555"),"wood")
- Art.box(chest,Vector3(0,0.4,-0.38),Vector3(0.15,0.4,0.05),Color("e5c57d"))
+ RetroWorld.sprite(chest,"chest",Vector3(0,0,.28),1.23)
  Art.sign_(chest,Vector3(0,1.5,0),"Pilgrim's cache · [E]")
  boss=Node3D.new() if State.hero.journey.boss else Art.actor("Warden")
  add_child(boss)
@@ -160,9 +158,6 @@ func _unhandled_input(event):
  if puzzle_panel.get_parent().get_parent().visible:
   if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE: puzzle_panel.get_parent().get_parent().hide()
   return
- if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-  yaw-=event.relative.x*0.005*UserSettings.camera_sensitivity
-  pitch=clampf(pitch-event.relative.y*0.004*UserSettings.camera_sensitivity,-1.05,-0.3)
  if event is InputEventKey and event.pressed and not event.echo:
   match event.keycode:
    KEY_E: interact()
@@ -190,7 +185,7 @@ func _process(delta):
    if elapsed_fraction>=1:
     State.hero.demo.elapsed+=int(elapsed_fraction)
     elapsed_fraction=fmod(elapsed_fraction,1.0)
-  direction=Vector3(float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),0,float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W))).rotated(Vector3.UP,yaw).normalized()
+  direction=ExplorationMotion.input_direction()
   hero.position=ExplorationMotion.move(hero.position,direction*(6.5 if Input.is_physical_key_pressed(KEY_SHIFT) else 4)*State.travel_multiplier()*delta,can_walk)
   if direction.length()>0: hero.rotation.y=lerp_angle(hero.rotation.y,atan2(-direction.x,-direction.z),minf(1,delta*10))
  State.remember_position(hero.position)

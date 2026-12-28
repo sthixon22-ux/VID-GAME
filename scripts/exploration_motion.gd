@@ -12,3 +12,11 @@ static func move(position_: Vector3, displacement: Vector3, can_walk: Callable) 
   if can_walk.call(Vector3(result.x+step.x,0,result.z)): result.x+=step.x
   if can_walk.call(Vector3(result.x,0,result.z+step.z)): result.z+=step.z
  return result
+
+## Both common RPG movement schemes use the same cardinal world directions.
+static func input_direction()->Vector3:
+ var east=Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)
+ var west=Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)
+ var south=Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)
+ var north=Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)
+ return Vector3(float(east)-float(west),0,float(south)-float(north)).normalized()

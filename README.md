@@ -92,7 +92,7 @@ Godot is the only runtime dependency. No account, external API, paid asset or pl
 | Input | Action |
 |---|---|
 | WASD / Shift | Move / sprint |
-| Hold right mouse + move / Arrow keys | Orbit camera (arrows also tilt) |
+| Arrow keys | Alternative directional movement (fixed north-up view) |
 | Touch an enemy | Red ! signals contact; mastered species offer a mode choice first. A moving rear approach to an unaware ordinary enemy may earn a first strike. |
 | E | Interact with the nearby yellow !: talk, gather, shop, puzzle or enter/leave |
 | Tab | Inventory: healing potions, MP ether and companion rations |

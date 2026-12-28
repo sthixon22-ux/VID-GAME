@@ -25,9 +25,10 @@ func _ready():
  row.add_theme_constant_override("separation",14)
  content.add_child(row)
  portrait=TextureRect.new()
- portrait.custom_minimum_size=Vector2(88,88)
+ portrait.custom_minimum_size=Vector2(96,96)
  portrait.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
  portrait.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+ portrait.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
  portrait.size_flags_vertical=Control.SIZE_SHRINK_CENTER
  row.add_child(portrait)
  var text=VBoxContainer.new()
@@ -38,6 +39,7 @@ func _ready():
  speaker=UI.label(heading,"")
  speaker.size_flags_horizontal=Control.SIZE_EXPAND_FILL
  UI.readable_label(speaker,20)
+ speaker.add_theme_color_override("font_color",Color("f7d27f"))
  words=UI.label(text,"")
  words.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  UI.readable_label(words,19)

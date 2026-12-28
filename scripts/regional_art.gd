@@ -134,105 +134,20 @@ static func service_sign(root:Node3D,service:String,accent:Color,trim:Color):
 
 static func house(root:Node3D,point:Vector3,region:String,service:String):
  var t=theme(region)
- var wall=Color(t.wall);var trim=Color(t.trim);var roof=Color(t.roof);var accent=Color(t.accent)
- var mode=String(t.model)
- if service=="inn":roof=roof.lightened(.08)
- elif service=="armor":roof=roof.darkened(.09)
  var house_=Node3D.new();house_.name="RegionalHouse_"+region+"_"+service;root.add_child(house_);house_.position=point
  house_.set_meta("regional_architecture",region)
- # Same actual 4.9 x 4.7 occupied footprint as navigation; front steps
- # communicate the door interaction beyond its solid threshold.
- solid(house_,Vector3(0,.05,0),Vector3(4.96,.10,4.76),trim)
- var h=2.45
- if mode in ["royal","citadel","vault","ward"]:h=2.9
- var facade=solid(house_,Vector3(0,h*.5,0),Vector3(3.85,h,3.18),wall,"plaster" if mode in ["tudor","harbor","memorial","snow","dome","royal"] else "stone")
- for x in [-1.82,1.82]:
-  solid(house_,Vector3(x,.23,0),Vector3(.32,.46,3.2),trim)
- for z in [-1.56,1.56]:
-  solid(house_,Vector3(0,.23,z),Vector3(3.92,.46,.30),trim)
- var door_height=1.86 if h<2.8 else 2.15
- if mode in ["dome","vault","royal","citadel","ward","memorial"]:
-  arch(house_,Vector3(0,0,1.68),1.05,door_height,.27,trim,trim.darkened(.40))
-  plain(house_,Vector3(0,.58,1.79),Vector3(.66,.025,.06),accent)
- else:
-  VillageArt.piece(house_,"Door_1_Flat",Vector3(0,0,1.69),Vector3(1.0,door_height,.08))
-  for x in [-.56,.56]:solid(house_,Vector3(x,door_height*.5,1.69),Vector3(.14,door_height,.22),trim,"wood")
-  solid(house_,Vector3(0,door_height,1.69),Vector3(1.30,.16,.23),trim,"wood")
- for side in [-1,1]:
-  window(house_,Vector3(side*1.22,.91,1.725),wall,trim,accent.lightened(.30),mode in ["royal","citadel","dome","vault","ward","memorial"])
-  # Decorative framing within solid footprint; no new walk-blocking prop.
-  solid(house_,Vector3(side*1.78,h*.53,1.66),Vector3(.19,h*.91,.20),trim,"wood" if mode in ["tudor","reed","alpine","snow","harbor","leaf"] else "stone")
- match mode:
-  "dome":
-   solid(house_,Vector3(0,h,0),Vector3(4.42,.26,3.75),trim)
-   var dome=CreatureSculpt.loft(house_,[[Vector3(0,h+.12,0),1.62,1.30],[Vector3(0,h+.47,0),1.53,1.24],[Vector3(0,h+.85,0),1.12,.94],[Vector3(0,h+1.10,0),.55,.47],[Vector3(0,h+1.22,0),.01,.01]],roof,20,.02,.08,.6)
-   for s in [-1,1]:
-    plain(house_,Vector3(s*1.62,h-.17,1.79),Vector3(.19,.28,.22),accent)
-   CompanionDesign.gem(house_,Vector3(0,h+1.30,0),Vector3(.10,.16,.08),accent,.05)
-   var canopy=plain(house_,Vector3(0,1.95,1.96),Vector3(1.5,.12,.68),accent);canopy.rotation.x=.14
-  "leaf":
-   roof_profile(house_,4.40,3.85,h,.90,roof,trim,"leaf")
-   for s in [-1,1]:
-    for j in 4:CompanionDesign.plume(house_,Vector3(s*.17,h+.53,-1.50+j*.95),Vector3(s*2.19,h+.14,-1.26+j*.95),.31,.055,Vector3(0,.22,.08),roof,accent)
-   CreatureSculpt.branch(house_,Vector3(-1.9,.30,1.60),Vector3(-1.9,h+.30,1.60),.12,.06,trim,Vector3(-.12,.14,.03))
-  "vault","memorial":
-   roof_profile(house_,4.42,3.76,h,.95,roof,trim,"vault")
-   for s in [-1,1]:
-    column(house_,Vector3(s*1.86,0,1.62),h-.05,.12,wall,trim)
-    CompanionDesign.gem(house_,Vector3(s*1.8,h+.22,1.8),Vector3(.105,.19,.08),accent,.16)
-  "ward","citadel":
-   roof_profile(house_,4.42,3.80,h,1.26,roof,trim,"ward")
-   for s in [-1,1]:
-    var tall=CreatureSculpt.loft(house_,[[Vector3(s*1.87,h-.1,1.48),.22,.22],[Vector3(s*1.87,h+.40,1.48),.17,.17],[Vector3(s*1.87,h+.83,1.48),.01,.01]],trim,6,.07,.18,.55,false)
-    GearForge.plate(house_,[[s*1.51,1.75],[s*1.70,2.05],[s*1.53,2.32],[s*1.43,2.02]],.03,CreatureSculpt.clay(accent,.20,.38,.1),CreatureSculpt.clay(trim),.12,1.81)
-  "royal":
-   roof_profile(house_,4.45,3.80,h,.74,roof,trim,"gable")
-   solid(house_,Vector3(0,h-.11,1.74),Vector3(3.9,.23,.26),accent)
-   for s in [-1,1]:column(house_,Vector3(s*1.77,0,1.69),h-.04,.15,wall,trim)
-  "forge":
-   roof_profile(house_,4.48,3.80,h,.50,roof,trim,"gable")
-   for j in range(3):
-    solid(house_,Vector3(1.21,h+.32+j*.14,-.82),Vector3(.40,.52,.40),trim)
-   solid(house_,Vector3(1.21,h+.81,-.82),Vector3(.56,.15,.56),accent)
-   var vent=plain(house_,Vector3(-1.18,1.2,1.81),Vector3(.54,.32,.07),accent);vent.material_override=CreatureSculpt.clay(accent,.25,.50,.28)
-  _:
-   var rise=1.35 if mode in ["snow","alpine"] else .94
-   roof_profile(house_,4.55,3.88,h,rise,roof,trim,"gable")
-   for s in [-1,1]:
-    var beam=solid(house_,Vector3(s*.86,2.19,1.70),Vector3(.17,.63,.15),trim,"wood")
-    beam.rotation.z=s*.65
-   if mode=="snow":
-    for s in [-1,1]:
-     var snow=plain(house_,Vector3(s*1.14,h+rise*.5+.10,0),Vector3(2.63,.11,3.97),Color("e2ebed"));snow.rotation.z=-s*atan2(rise,2.275)
-     for j in 5:CreatureSculpt.branch(house_,Vector3(s*2.18,h+.03,-1.54+j*.77),Vector3(s*2.18,h-.12-(j%2)*.10,-1.54+j*.77),.045,.002,Color("bbdce7"))
-   elif mode=="reed":
-    for side in [-1,1]:
-     for i in 5:
-      var reed=plain(house_,Vector3(side*(.27+i*.42),h+rise*(1.-(.27+i*.42)/2.27)+.09,0),Vector3(.18,.10,3.86),accent.darkened(.32))
-      reed.rotation.z=-side*atan2(rise,2.27)
-   elif mode=="harbor":
-    plain(house_,Vector3(0,2.15,1.94),Vector3(1.44,.12,.55),accent)
- # Handcrafted sidewalls and roofline details enrich the silhouette and
- # make individual shops recognizable. Decorative pieces stay inside
- # the foundation footprint and outside the doorway.
- if mode in ["tudor","reed","alpine","snow","harbor","leaf"]:
-  for side in [-1,1]:
-   for z in [-1.36,0,1.36]:
-    solid(house_,Vector3(side*1.94,h*.55,z),Vector3(.11,h*.88,.15),trim,"wood")
-   var diagonal=solid(house_,Vector3(side*1.96,1.67,0),Vector3(.11,.13,2.7),trim,"wood")
-   diagonal.rotation.x=.30*side
-   var sill=solid(house_,Vector3(side*1.23,.68,1.84),Vector3(.78,.28,.32),trim,"wood")
-   for j in 4:
-    CreatureSculpt.form(house_,Vector3(side*1.23-.25+j*.16,.85,1.87),Vector3(.18,.20,.16),roof.lightened(.25),9,.04)
- if mode in ["tudor","alpine","snow","harbor","memorial"]:
-  var chimney=Vector3(1.05,h+.40,-.62)
-  solid(house_,chimney,Vector3(.53,1.18,.56),trim)
-  solid(house_,chimney+Vector3.UP*.58,Vector3(.72,.18,.72),wall)
- if mode in ["dome","royal","vault","ward","citadel","memorial"]:
-  for side in [-1,1]:
-   for j in 3:
-    var tile=plain(house_,Vector3(side*1.32,.49+j*.17,1.75),Vector3(.13,.13,.037),accent)
-    tile.rotation.z=PI/4
- if service!="":service_sign(house_,service,accent,trim)
+ var variant=0
+ if region=="forest":
+  # Actual six addresses use distinct colored roof silhouettes rather
+  # than sharing a tinted generic rectangle.
+  variant={Vector2i(-8,5):0,Vector2i(8,-5):1,Vector2i(8,12):2,Vector2i(-9,-4):3,Vector2i(-11,12):4,Vector2i(7,5):2,Vector2i(12,12):5}.get(Vector2i(roundi(point.x),roundi(point.z)),abs(hash(point))%6)
+ var key="house_"+region+"_"+("home" if service.is_empty() else service)+"_"+str(variant)
+ # The authored art's visible front step is anchored at the actual door.
+ # Naming retains the physical door facing contract used by old tests.
+ var front=RetroWorld.sprite(house_,key,Vector3(0,.0,1.72),4.92)
+ front.name="Door_1_Flat"
+ front.set_meta("front_door_at",Vector3(0,0,1.72))
+ RetroWorld.shadow(house_,Vector3(0,.065,0),4.82,3.95)
+ var h=2.90 if t.model in ["royal","citadel","vault","ward"] else 2.45
  CameraObstacles.box(house_,Vector3(0,h*.5,0),Vector3(4.65,h+1.12,4.1))
  return house_

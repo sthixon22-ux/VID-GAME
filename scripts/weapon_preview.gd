@@ -43,11 +43,21 @@ func show_item(value: String):
  if entry.get("slot","")=="Chest":
   var appearance=State.hero.profile.duplicate(true);appearance["class"]=State.hero.primary
   model=HeroVisual.new({"Chest":value,"Weapon":"None","Shield":"None"},appearance)
- else:model=GearVisual.item(value)
+ else:
+  var sprite=Sprite3D.new()
+  sprite.texture=RetroActorSprite.item_texture(value)
+  sprite.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
+  sprite.shaded=false;sprite.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+  sprite.pixel_size=.045
+  model=sprite
  pivot.add_child(model)
  var boxes:Array[AABB]=[]
  collect_bounds(model,Transform3D.IDENTITY,boxes)
  var bounds=AABB(Vector3.ZERO,Vector3.ONE*0.1)
+ if model is Sprite3D:
+  # Billboard AABBs are inflated for culling; use exact pixel art dimensions.
+  var size=Vector3(model.texture.get_width()*model.pixel_size,model.texture.get_height()*model.pixel_size,.01)
+  bounds=AABB(-size*.5,size)
  if not boxes.is_empty():
   bounds=boxes[0]
   for box in boxes: bounds=bounds.merge(box)

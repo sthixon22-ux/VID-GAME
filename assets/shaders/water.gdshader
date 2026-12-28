@@ -1,17 +1,20 @@
 shader_type spatial;
-render_mode cull_disabled;
-uniform vec3 deep_color : source_color = vec3(0.08,0.25,0.29);
-uniform vec3 shallow_color : source_color = vec3(0.20,0.43,0.43);
+render_mode unshaded, cull_disabled, depth_draw_opaque;
+uniform vec3 deep_color : source_color = vec3(0.12,0.40,0.48);
+uniform vec3 shallow_color : source_color = vec3(0.32,0.73,0.74);
 varying vec3 world_pos;
+float seed(vec2 a){return fract(sin(dot(a,vec2(127.1,311.7)))*43758.5453);}
 void vertex(){world_pos=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;}
 void fragment(){
- float a=world_pos.x*.72+world_pos.z*.43+TIME*.65;
- float b=world_pos.z*1.47-world_pos.x*.28-TIME*.8;
- float ripple=sin(a+sin(b)*.35)*.5+.5;
- float glint=pow(max(sin(b+sin(a)*.5),0.0),32.0);
- ALBEDO=mix(deep_color,shallow_color,ripple*.3)+glint*.035;
- NORMAL_MAP=normalize(vec3(cos(a)*.09,cos(b)*.06,1.0))*.5+.5;
- NORMAL_MAP_DEPTH=.35;
- ROUGHNESS=.30;
- METALLIC=.05;
+ vec2 pixel=floor(world_pos.xz*20.);
+ vec2 cell=floor(pixel/vec2(19.,9.));
+ vec2 q=mod(pixel,vec2(19.,9.));
+ float drift=floor(TIME*2.);
+ float offset=floor(seed(cell)*12.+drift);
+ float wave=sin((pixel.x+floor(pixel.y/9.)*3.+drift)*.18)*.5+.5;
+ vec3 base=mix(deep_color,shallow_color,.38+floor(wave*3.)*.10);
+ bool streak=(q.y==2. || q.y==3.) && mod(q.x+offset,19.)<5.+floor(seed(cell+vec2(4.))*6.);
+ bool glint=q.y==2. && mod(q.x+offset,19.)<3.;
+ ALBEDO=streak?mix(base,shallow_color,.50):base;
+ if(glint)ALBEDO=mix(shallow_color,vec3(.78,.95,.89),.40);
 }

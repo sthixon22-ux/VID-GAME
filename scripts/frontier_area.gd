@@ -159,13 +159,8 @@ func discover_landmark():
  message=str(landmark[1])+": "+str(details.get(region_id,"A distant marker tells of an old road."))+" +%s gold, 1 potion." % paid.total
  State.notice=message
  Sound.cue("confirm")
-func terrain(color_:Color)->ShaderMaterial:
- var material=ShaderMaterial.new();material.shader=load("res://assets/shaders/frontier_ground.gdshader")
- var type_="dirt" if region_id=="sahir" or info.mechanic in ["heat","coolant"] else "grass"
- material.set_shader_parameter("detail",load("res://assets/textures/rpg/"+type_+"_albedo.png"))
- material.set_shader_parameter("normal_detail",load("res://assets/textures/rpg/"+type_+"_normal.png"))
- material.set_shader_parameter("tint",color_)
- return material
+func terrain(_color_:Color,path:bool=false)->ShaderMaterial:
+ return RetroWorld.ground(region_id,path)
 func reserved_terrain_points()->Array:
  # Keep procedural scenery out of all authored interactions and arrivals.
  # Stable seed and keep-out checks make a saved route reproducible.
@@ -199,8 +194,14 @@ func build_region():
  Art.box(self,Vector3(0,-.18,-19),Vector3(240,.3,240),Color.WHITE).material_override=terrain(Color(info.color))
  # Roads terminate at actual towns, monuments, dungeon approaches and exits.
  for trail in region_trails():
-  LandscapeEdge.trail(self,trail,3.25 if trail.size()>4 else 2.35,terrain(Color(info.color).lightened(.20)))
- for pos in [Vector3(-8,0,5),Vector3(8,0,5),Vector3(-8,0,-3),Vector3(8,0,-3)]:VillageArt.cottage(self,pos)
+  LandscapeEdge.trail(self,trail,3.25 if trail.size()>4 else 2.35,terrain(Color(info.color).lightened(.20),true))
+ var homes=[Vector3(-8,0,5),Vector3(8,0,5),Vector3(-8,0,-3),Vector3(8,0,-3)]
+ for pos in homes:VillageArt.cottage(self,pos)
+ RetroWorld.cobbles(self,Vector3(0,.052,1),Vector2(12.1,21.0))
+ RetroWorld.town_dressing(self,homes,region_id)
+ for side in [-1,1]:
+  for z in [-6.5,3.7,9.2]:
+   MarshArt.lantern(self,Vector3(side*5.7,0,z))
  TownServices.signs(self,region_id)
  MarshArt.npc(self,GUIDE,info.quest_npc,info.npc_class,info.npc_sex,info.get("npc_demonic",false))
  MarshArt.npc(self,RoadStory.GREETER,"Gate attendant","Ranger","Male")
@@ -221,7 +222,6 @@ func build_region():
   RegionalLandscape.obstacle(self,p,size_,Color(info.rock),rock_footprints,RegionalArt.theme(region_id).land)
   if region_id=="kharholt" and i%3==0:Art.tree(self,p,1.0)
   if info.mechanic=="heat":
-   Art.shape(self,p+Vector3(0,size_.y*.82,0),Vector3(size_.x*.86,.5,size_.z*.84),Color("e5eef0"))
    if i%3==0:
     for j in 3:
      Art.shape(self,p+Vector3(2.2+j*.5,1.4+j*.4,.2),Vector3(.65,2.5+j*.5,.55),Color("b8dbe8"),"cone")
@@ -244,7 +244,7 @@ func build_region():
  LandscapeEdge.frontier(self,info)
  for i in 3:
   var p=targets()[i]
-  var tablet=Art.shape(self,p+Vector3(0,.7,0),Vector3(1.3,1.4,1.3),Color("bfb59a"),"cylinder")
+  RetroWorld.sprite(self,"survey",p,1.25)
   Art.sign_(self,p+Vector3(0,2.4,0),str(info.inscription)+" %s [E]" % (i+1))
  Art.sign_(self,BACK+Vector3(0,2.4,0),"Return to "+str(info.back_label)+" [E]")
  threshold=RegionThreshold.new(region_id,TOMB);add_child(threshold)
@@ -727,7 +727,7 @@ func _process(delta):
  var contact_from=hero.position
  if not modal():
   var orbit=CameraOrbit.step(yaw,pitch,delta);yaw=orbit.x;pitch=orbit.y
-  direction=Vector3(float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),0,float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W))).rotated(Vector3.UP,yaw).normalized()
+  direction=ExplorationMotion.input_direction()
   hero.position=ExplorationMotion.move(hero.position,direction*(7.5 if Input.is_physical_key_pressed(KEY_SHIFT) else 4.3)*State.travel_multiplier()*delta,walkable)
   if direction.length()>0:hero.rotation.y=lerp_angle(hero.rotation.y,atan2(-direction.x,-direction.z),minf(1,delta*12))
  State.remember_position(hero.position);Art.animate(hero,clock,direction.length()>0)
@@ -796,7 +796,7 @@ func prompt()->String:
   if hero.position.distance_to(p)<2.5:return "[E] Read the ancient inscription"
  var landmark=optional_landmark()
  if not landmark.is_empty() and hero.position.distance_to(landmark[0])<2.5:return "[E] Record scenic discovery"
- return "Explore the paths, ruins and wilderness · Arrow keys / RMB orbit"
+ return "Explore the paths, ruins and wilderness · WASD or arrows"
 func interact():
  if modal():return
  State.notice=""
@@ -1070,7 +1070,6 @@ func character(page:String):
  transitioning=true
  State.menu_page=page;State.save_game();get_tree().change_scene_to_file.call_deferred("res://scenes/character.tscn")
 func _unhandled_input(event):
- if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and not modal():yaw-=event.relative.x*.005*UserSettings.camera_sensitivity;pitch=clampf(pitch-event.relative.y*.004*UserSettings.camera_sensitivity,-1.1,-.15)
  if not event is InputEventKey or not event.pressed or event.echo:return
  if dialogue.active or options.active or auto_panel.active:return
  if event.keycode==KEY_ESCAPE:

@@ -4,6 +4,18 @@ extends RefCounted
 # compatibility renderer. Use the built-in, freely usable face, with a
 # private FontFile so no other theme/resource is mutated.
 static var hud_font:Font
+static var classic_theme:Theme
+const CLASSIC_THEME="res://assets/retro_ui/retro_theme.tres"
+## One shared theme keeps the handcrafted art reusable across every menu and
+## avoids allocating styles/textures repeatedly during long play sessions.
+static func retro_theme()->Theme:
+ if classic_theme==null:
+  var resource=load(CLASSIC_THEME) as Theme
+  classic_theme=resource.duplicate()
+  classic_theme.default_font=readable_font()
+ return classic_theme
+static func frame_style()->StyleBox:
+ return retro_theme().get_stylebox("panel","Panel")
 static func readable_font()->Font:
  if hud_font==null:
   var fallback=ThemeDB.fallback_font
@@ -31,12 +43,7 @@ static func dark_panel(parent:Node,position_:Vector2,size_:Vector2)->Panel:
  panel_.position=position_
  panel_.size=size_
  panel_.mouse_filter=Control.MOUSE_FILTER_IGNORE
- var style=StyleBoxFlat.new()
- style.bg_color=Color(.045,.075,.11,.96)
- style.border_color=Color("927e52")
- style.set_border_width_all(1)
- style.set_corner_radius_all(8)
- panel_.add_theme_stylebox_override("panel",style)
+ panel_.add_theme_stylebox_override("panel",frame_style())
  return panel_
 static func vital_meter(parent:Node,width:float,height:float,color:Color)->Dictionary:
  var bar=ProgressBar.new()
@@ -48,13 +55,17 @@ static func vital_meter(parent:Node,width:float,height:float,color:Color)->Dicti
  bar.mouse_filter=Control.MOUSE_FILTER_IGNORE
  bar.min_value=0.;bar.max_value=1.;bar.step=1.
  var bg=StyleBoxFlat.new()
- bg.bg_color=Color("172331")
- bg.border_color=Color("6d7682")
- bg.set_border_width_all(1)
- bg.set_corner_radius_all(5)
+ bg.bg_color=Color("141829")
+ bg.border_color=Color("b18a4e")
+ bg.set_border_width_all(2)
+ bg.set_corner_radius_all(4)
+ bg.shadow_color=Color("161122")
+ bg.shadow_size=1
  var fill=StyleBoxFlat.new()
  fill.bg_color=color
- fill.set_corner_radius_all(5)
+ fill.border_color=color.lightened(.26)
+ fill.set_border_width_all(1)
+ fill.set_corner_radius_all(3)
  bar.add_theme_stylebox_override("background",bg)
  bar.add_theme_stylebox_override("fill",fill)
  var label_=Label.new()
@@ -72,7 +83,10 @@ static func set_meter(meter:Dictionary,caption:String,value:int,maximum:int,warn
  meter.bar.value=amount
  var text_="%s  %s / %s"%[caption,amount,cap]
  if meter.label.text!=text_:meter.label.text=text_
- meter.fill.bg_color=Color("8a4145") if warn_low and (float(amount)/cap)<.25 else meter.color
+ var tint=Color("8a4145") if warn_low and (float(amount)/cap)<.25 else meter.color
+ if meter.fill.bg_color!=tint:
+  meter.fill.bg_color=tint
+  meter.fill.border_color=tint.lightened(.26)
 static func companion_vitals(hero:Dictionary)->Dictionary:
  var companion:Dictionary=hero.get("companion",{})
  var id=str(companion.get("current","intro_wolf"))
@@ -88,29 +102,7 @@ static func panel(parent: Node, position: Vector2, size: Vector2) -> VBoxContain
  parent.add_child(layer)
  var panel_=PanelContainer.new()
  layer.add_child(panel_)
- var theme_=Theme.new()
- theme_.default_font=readable_font()
- theme_.default_font_size=17
- var frame=StyleBoxFlat.new()
- frame.bg_color=Color(0.055,0.095,0.15,0.94)
- frame.border_color=Color("b6a272")
- frame.set_border_width_all(2)
- frame.set_corner_radius_all(10)
- frame.content_margin_left=14
- frame.content_margin_right=14
- frame.content_margin_top=10
- frame.content_margin_bottom=10
- theme_.set_stylebox("panel","PanelContainer",frame)
- for style in ["normal","hover","pressed","focus"]:
-  var button_style=StyleBoxFlat.new()
-  button_style.bg_color=Color("35516c") if style=="hover" else Color("1c3046")
-  button_style.set_corner_radius_all(5)
-  button_style.content_margin_top=7
-  button_style.content_margin_bottom=7
-  button_style.content_margin_left=12
-  theme_.set_stylebox(style,"Button",button_style)
- theme_.set_color("font_color","Label",Color("f5e8cc"))
- panel_.theme=theme_
+ panel_.theme=retro_theme()
  panel_.position=position
  panel_.size=size
  var scroll=ScrollContainer.new()
@@ -123,6 +115,8 @@ static func panel(parent: Node, position: Vector2, size: Vector2) -> VBoxContain
 static func label(parent: Node, text_: String) -> Label:
  var l=Label.new()
  l.text=text_
+ if text_.length()<54 and text_.length()>3 and text_==text_.to_upper() and text_!=text_.to_lower() and not text_.contains("\n"):
+  l.add_theme_color_override("font_color",Color("f3cf81"))
  if parent is VBoxContainer:
   l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
   l.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -131,6 +125,7 @@ static func label(parent: Node, text_: String) -> Label:
 static func button(parent: Node, text_: String, action: Callable) -> Button:
  var b=Button.new()
  b.text=text_
+ b.theme=retro_theme()
  if parent is VBoxContainer: b.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
  parent.add_child(b)
  b.pressed.connect(action)

@@ -17,6 +17,7 @@ static func show(host:Node3D,actor:Node3D,target:Node3D,label:String)->bool:
    var spirit=CompanionVisual.build("dragon");effect.add_child(spirit);spirit.scale=Vector3.ONE*.6;spirit.position=actor.position+Vector3(0,.7,0)
    spirit.look_at(target.position+Vector3.UP)
    for mesh in spirit.find_children("*","MeshInstance3D",true,false):mesh.material_override=BattleMotion.effect_material(Color("f4bd7c"),.32)
+   for sprite in spirit.find_children("*","Sprite3D",true,false):sprite.modulate=Color(Color("f4bd7c"),.65)
    var swoop=UserSettings.tween(host);swoop.tween_property(spirit,"position",target.position+Vector3(0,1.3,-1),.65);swoop.tween_property(spirit,"scale",Vector3.ONE*.01,.25)
    for i in 16:BattleMotion.mote(effect,actor.position+Vector3(0,1+i*.025,0),at+Vector3(sin(i*.7),cos(i*.7)*.6,0),Color("f5a35b"),.5,.14)
    BattleMotion.arc(effect,at,Color("f9b36e"),true)

@@ -16,21 +16,20 @@ static func piece(root: Node3D, model: String, point: Vector3, dimensions: Vecto
  root.add_child(holder)
  holder.position=point
  holder.rotation.y=yaw
- var asset=load("res://assets/vendor/quaternius_village/%s.gltf" % model).instantiate()
- for mesh in asset.find_children("*","MeshInstance3D",true,false):
-  for i in mesh.mesh.get_surface_count():
-   var material=mesh.get_active_material(i)
-   if material is StandardMaterial3D:
-    var surface:StandardMaterial3D=material.duplicate()
-    surface.normal_scale=.3
-    surface.roughness=.85
-    surface.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-    mesh.set_surface_override_material(i,surface)
- var box=bounds(asset)
- var scale_=dimensions/Vector3(maxf(box.size.x,0.01),maxf(box.size.y,0.01),maxf(box.size.z,0.01))
- holder.add_child(asset)
- asset.scale=scale_
- asset.position=-Vector3(box.get_center().x,box.position.y,box.get_center().z)*scale_
+ if model=="Floor_UnevenBrick":
+  var floor_=Art.box(holder,Vector3(0,dimensions.y*.5,0),dimensions,Color.WHITE)
+  floor_.material_override=RetroWorld.material(Color.WHITE,"paving",true)
+ elif model=="Prop_Crate":
+  RetroWorld.shadow(holder,Vector3(0,.042,0),dimensions.x,dimensions.z)
+  RetroWorld.sprite(holder,"crate",Vector3(0,0,dimensions.z*.16),dimensions.x)
+ elif model=="Window_Wide_Flat1":
+  RegionalArt.window(holder,Vector3.ZERO,Color("e8c891"),Color("745448"),Color("6bafc9"),false)
+ else:
+  # Other physical scenery, if added in future, retains its original
+  # footprint while using the new palette nearest texture.
+  var block=Art.box(holder,Vector3(0,dimensions.y*.5,0),dimensions,Color("ad865b"))
+  block.material_override=Art.surface(Color("ad865b"),"wood")
+
  return holder
 static func cottage(root:Node3D,point:Vector3):
  var region=RegionalArt.region_of(root)

@@ -39,7 +39,9 @@ func toggle(hero:HeroVisual,companion:Node3D,walkable:Callable)->String:
  companion.position=hero.position;companion.rotation.y=hero.rotation.y
  hero.set_mounted_visual(true)
  hero.mounted_modifier.mount_type=State.hero.companion.current
- if State.hero.companion.current=="warhorse":make_reins(companion)
+ if State.hero.companion.current=="warhorse":
+  make_reins(companion)
+  reins.hide() # original reins still track the mount rig; rider pixel pose is visible
  update(hero,companion,walkable,false,false)
  return "Mounted "+State.companion_name()+" · [M] Dismount."
 func dismount(hero:HeroVisual,companion:Node3D):

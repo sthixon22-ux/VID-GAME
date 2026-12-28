@@ -71,14 +71,14 @@ static func actor(kind: String, gear: Dictionary={}) -> Node3D:
 static func tree(root:Node3D,pos:Vector3,size_:float=1.0):
  LandscapeFlora.tree(root,pos,size_)
 static func sign_(root: Node3D, pos: Vector3, text_: String) -> Label3D:
- var label=Label3D.new()
+ var label=ClassicSign.new()
  label.font=UI.readable_font()
  root.add_child(label)
  label.position=pos
  label.text=text_.replace("[E] ","").replace(" · [E]","").replace(" [E]","")
  label.font_size=22
- label.pixel_size=0.0065
- label.visibility_range_end=10
+ label.pixel_size=.012
+ label.visibility_range_end=0
  label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
  label.modulate=Color("fff0ca")
  label.outline_size=5
@@ -88,7 +88,7 @@ static func environment_(root: Node3D):
  light.rotation_degrees=Vector3(-48,-28,0)
  light.light_color=Color("fff4df")
  light.light_energy=.92
- light.shadow_enabled=true
+ light.shadow_enabled=false
  light.directional_shadow_max_distance=42.0
  root.add_child(light)
  var env=WorldEnvironment.new()
@@ -104,17 +104,17 @@ static func environment_(root: Node3D):
  env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
  env.environment.ambient_light_color=Color("c3d5db")
  env.environment.ambient_light_energy=0.48
- env.environment.fog_enabled=true
+ env.environment.fog_enabled=false
  env.environment.fog_density=.0025
  env.environment.fog_light_color=Color("97b6ad")
- env.environment.tonemap_mode=Environment.TONE_MAPPER_FILMIC
+ env.environment.tonemap_mode=Environment.TONE_MAPPER_LINEAR
  env.environment.tonemap_exposure=1.0
- env.environment.adjustment_enabled=true
+ env.environment.adjustment_enabled=false
  env.environment.adjustment_saturation=1.07
  root.add_child(env)
  var ground=box(root,Vector3(0,-0.25,0),Vector3(240,0.4,240),Color("537a43"))
  ground.name="OpaqueTerrain"
- ground.material_override=surface(Color("d4d5b6"),"grass",95)
+ ground.material_override=RetroWorld.ground("forest")
  # Flat ground can receive shadows without filling every shadow cascade.
  ground.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -123,58 +123,24 @@ static func surface(color: Color, texture_: String, tiles: float=1.0) -> Materia
  var key="%s_%s_%s" % [color.to_html(),texture_,tiles]
  if materials.has(key): return materials[key]
  if texture_ in ["grass","dirt"]:
-  var ground=ShaderMaterial.new()
-  ground.shader=load("res://assets/shaders/fantasy_ground.gdshader")
-  ground.set_shader_parameter("detail_color",load("res://assets/textures/rpg/%s_albedo.png" % texture_))
-  ground.set_shader_parameter("detail_normal",load("res://assets/textures/rpg/%s_normal.png" % texture_))
-  ground.set_shader_parameter("stone_color",load("res://assets/vendor/quaternius_village/T_UnevenBrick_BaseColor.png"))
-  ground.set_shader_parameter("tint",Color("557640")*color if texture_=="grass" else Color("a38d65")*color)
-  ground.set_shader_parameter("path",texture_=="dirt")
-  materials[key]=ground
-  return ground
+  var mat=ShaderMaterial.new()
+  mat.shader=load("res://assets/shaders/fantasy_ground.gdshader")
+  mat.set_shader_parameter("detail_color",RetroWorld.texture("ground_forest" if texture_=="grass" else "dirt"))
+  mat.set_shader_parameter("tint",Color.WHITE.lerp(color,.20))
+  mat.set_shader_parameter("path",texture_=="dirt")
+  materials[key]=mat;return mat
  if texture_=="wood":
-  var wood=ShaderMaterial.new()
-  wood.shader=load("res://assets/shaders/fantasy_wood.gdshader")
-  wood.set_shader_parameter("atlas",load("res://assets/vendor/quaternius_village/T_WoodTrim_BaseColor.png"))
-  wood.set_shader_parameter("tint",color)
-  materials[key]=wood
-  return wood
- var mat=StandardMaterial3D.new()
- mat.albedo_color=color
- var mapped={"stone":"T_UnevenBrick","wood":"T_WoodTrim","tile":"T_RoundTiles","metal":"T_MetalOrnaments","plaster":"T_Plaster"}.get(texture_,"")
- if texture_ in ["grass","dirt","fabric"]:
-  var surface_name="cloth" if texture_=="fabric" else texture_
-  mat.albedo_texture=load("res://assets/textures/rpg/%s_albedo.png" % surface_name)
-  mat.normal_enabled=true
-  mat.normal_texture=load("res://assets/textures/rpg/%s_normal.png" % surface_name)
-  mat.normal_scale=0.45
-  mat.roughness_texture=load("res://assets/textures/rpg/%s_roughness.png" % surface_name)
- elif mapped!="":
-  mat.albedo_texture=load("res://assets/vendor/quaternius_village/%s_BaseColor.png" % mapped)
-  var normal_path="res://assets/vendor/quaternius_village/%s_Normal.png" % mapped
-  if ResourceLoader.exists(normal_path):
-   mat.normal_enabled=true
-   mat.normal_texture=load(normal_path)
-  var roughness_path="res://assets/vendor/quaternius_village/%s_Roughness.png" % mapped
-  if ResourceLoader.exists(roughness_path): mat.roughness_texture=load(roughness_path)
- else: mat.albedo_texture=load("res://assets/textures/%s.png" % texture_)
- mat.uv1_scale=Vector3(tiles,tiles,tiles)
- mat.roughness=0.9
- mat.normal_scale=.25
- mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
- if texture_=="stone":
-  mat.uv1_triplanar=true
-  mat.uv1_world_triplanar=true
-  mat.uv1_scale=Vector3.ONE*.7
- if texture_=="wood":
-  # Sample the wood-grain strip of the pack's trim atlas, not its stone/end-grain rows.
-  mat.uv1_scale=Vector3(1,0.28,1)
-  mat.uv1_offset=Vector3(0,0.015,0)
- if texture_=="plaster":
-  mat.roughness_texture=load("res://assets/vendor/quaternius_village/T_Plaster_ORM.png")
-  mat.roughness_texture_channel=BaseMaterial3D.TEXTURE_CHANNEL_GREEN
- materials[key]=mat
- return mat
+  var mat=ShaderMaterial.new()
+  mat.shader=load("res://assets/shaders/fantasy_wood.gdshader")
+  mat.set_shader_parameter("atlas",RetroWorld.texture("wood"))
+  mat.set_shader_parameter("tint",color)
+  materials[key]=mat;return mat
+ # Hand-painted nearest-filtered tile imagery on authored architectural
+ # surfaces and moving doors; no smooth normal-map sheen remains.
+ if texture_ in ["stone","tile","metal","plaster","fabric"]:
+  var material=RetroWorld.material(color,texture_)
+  materials[key]=material;return material
+ return RetroWorld.material(color,"stone")
 static func mossling()->Node3D:
  return CompanionVisual.model("res://assets/models/enemies/mossling.glb")
 static func warden()->Node3D:

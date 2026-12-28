@@ -8,7 +8,7 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 [rendering]
 renderer/rendering_method="gl_compatibility"
-anti_aliasing/quality/msaa_3d=1
+anti_aliasing/quality/msaa_3d=0
 anti_aliasing/quality/msaa_3d.windows=0
 environment/defaults/default_clear_color=Color(0.16,0.24,0.25,1)
 [autoload]

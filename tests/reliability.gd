@@ -51,9 +51,9 @@ func run():
  arena.add_child(camera)
  await get_tree().physics_frame
  await get_tree().physics_frame
- camera.update_view(Vector3(0,1,0),Vector3(0,0,8),0.1)
+ camera.update_legacy_view(Vector3(0,1,0),Vector3(0,0,8),0.1)
  check(camera.distance<3.5 and camera.distance>2.8,"Camera sphere sweep stops before wall")
- camera.update_view(Vector3(0,1,0),Vector3(8,0,0),1.0)
+ camera.update_legacy_view(Vector3(0,1,0),Vector3(8,0,0),1.0)
  check(camera.distance>7,"Camera eases outward after obstruction clears")
  arena.queue_free()
  UserSettings.set_option("battle_speed",2.5)

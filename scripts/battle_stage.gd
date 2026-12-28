@@ -14,11 +14,11 @@ static func build(root:Node3D,region:String,dungeon:bool,boss:bool):
   env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
   env.environment.ambient_light_color=accent.lightened(.30)
   env.environment.ambient_light_energy=.48;root.add_child(env)
-  var key=DirectionalLight3D.new();key.rotation_degrees=Vector3(-48,-32,0);key.light_color=Color("fff2dc");key.light_energy=.92;key.shadow_enabled=true;root.add_child(key)
+  var key=DirectionalLight3D.new();key.rotation_degrees=Vector3(-48,-32,0);key.light_color=Color("fff2dc");key.light_energy=.92;key.shadow_enabled=false;root.add_child(key)
  var palette=Color("819d6b") if region=="forest" else Color("83967b") if region=="mirefen" else Color(ExpeditionRules.regions.get(region,{}).get("color","87917a"))
  var base=Art.box(root,Vector3(0,-.22,-2),Vector3(35,.42,32),Color.WHITE)
  if dungeon:base.material_override=DungeonArt.floor_material(region,wall.darkened(.23))
- else:base.material_override=Art.surface(palette,"dirt" if region in ["sahir","cinderfall","nivehold","black_march"] else "grass",7)
+ else:base.material_override=RetroWorld.ground(region)
  if boss:
   var platform=Art.shape(root,Vector3(0,.012,0),Vector3(11,.065,8.6),wall,"cylinder")
   platform.material_override=DungeonArt.floor_material(region,wall.darkened(.18))
@@ -55,7 +55,7 @@ static func build(root:Node3D,region:String,dungeon:bool,boss:bool):
   "canopy":
    for i in 7:
     var p=Vector3(-11+i*3.7,0,-8.5)
-    LandscapeFlora.tree(root,p,1.7)
+    LandscapeFlora.tree(root,p,1.7,"canopy")
     for j in 4:CompanionDesign.plume(root,p+Vector3(j*.2,1.0,.3),p+Vector3(j*.48,2.1,.95),.31,.045,Vector3(0,.35,0),roof,accent)
   "nivehold":
    for i in 8:

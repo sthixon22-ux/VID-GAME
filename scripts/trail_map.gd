@@ -62,8 +62,9 @@ func _draw():
   for house in houses:draw_rect(Rect2(point(house)-Vector2(3.7,3.2),Vector2(7.4,6.4)),Color("a3936e"))
  for marker in markers:
   draw_circle(point(marker.position),3,marker.color)
- draw_circle(point(hero_position),4.7,Color("fff0bd"))
- draw_arc(point(hero_position),6.4,0,TAU,20,Color("182b33"),1.8,true)
+ var hero_dot=point(hero_position)
+ draw_colored_polygon(PackedVector2Array([hero_dot+Vector2(0,-7),hero_dot+Vector2(6,0),hero_dot+Vector2(0,7),hero_dot+Vector2(-6,0)]),Color("432a29"))
+ draw_colored_polygon(PackedVector2Array([hero_dot+Vector2(0,-5),hero_dot+Vector2(4,0),hero_dot+Vector2(0,5),hero_dot+Vector2(-4,0)]),Color("fff0bd"))
  var title=region.to_upper().replace("_"," ")
  if ExpeditionRules.is_region(region):title=String(ExpeditionRules.regions[region].name).to_upper()
  elif region=="reliquary":title="SUNKEN RELIQUARY"
@@ -74,10 +75,5 @@ func _draw():
  var short_title=title
  while font.get_string_size(short_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x>size.x-24 and short_title.length()>4:short_title=short_title.substr(0,short_title.length()-2)+"…"
  draw_string(font,Vector2(12,21),short_title,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("fff0d6"))
-func frame()->StyleBoxFlat:
- var style=StyleBoxFlat.new()
- style.bg_color=Color(0.04,0.07,0.09,0.92)
- style.border_color=Color("aa9873")
- style.set_border_width_all(1)
- style.set_corner_radius_all(12)
- return style
+func frame()->StyleBox:
+ return UI.frame_style()

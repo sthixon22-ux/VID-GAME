@@ -149,7 +149,7 @@ func run():
  var key=InputEventKey.new();key.physical_keycode=KEY_RIGHT;key.keycode=KEY_RIGHT;key.pressed=true
  Input.parse_input_event(key);Input.flush_buffered_events()
  area._process(.25)
- check(area.yaw>yaw_before+.1 and area.hero.position.is_equal_approx(position_before),"Arrow key rotates exploration camera without moving the hero")
+ check(absf(area.yaw)<.001 and area.hero.position.x>position_before.x and is_equal_approx(area.hero.position.z,position_before.z),"Arrow key moves east in the fixed north-up view")
  var released=key.duplicate();released.pressed=false
  Input.parse_input_event(released);Input.flush_buffered_events()
  print("Equipment/town checks: %s Failures: %s" % [checks,failures])

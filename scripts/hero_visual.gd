@@ -44,8 +44,11 @@ var outfit_id=""
 var skin_id=""
 var skin_profile:Dictionary
 var sex="Female"
+var retro_sprite:RetroActorSprite
+var retro_appearance:Dictionary
 func _init(equipment:Dictionary={},appearance:Dictionary={}):
  gear=equipment.duplicate(true)
+ retro_appearance=appearance.duplicate(true)
  body=Node3D.new()
  body.name="Body"
  add_child(body)
@@ -176,9 +179,15 @@ func _ready():
  HeroWardrobeDesign.apply(self)
  if has_meta("demon_horns"):HeroWardrobeDesign.demon_head(self)
  if has_meta("royal_court"):HeroWardrobeDesign.crown(self,str(get_meta("royal_court")))
+ retro_sprite=RetroActorSprite.new()
+ add_child(retro_sprite)
+ var hidden_weapon=weapon_prop!=null and not weapon_prop.visible
+ retro_sprite.use_humanoid(gear,retro_appearance,str(get_meta("royal_court","")),has_meta("demon_horns"),hidden_weapon)
+ body.hide()
  motion(false)
 func set_mounted_visual(active:bool):
  mounted_visual=active
+ if is_instance_valid(retro_sprite):retro_sprite.mount_pose(active)
  mounted_modifier.riding_pose=active
  if not active:body.position=Vector3.ZERO
  for item_name in ["EquippedWeapon","EquippedOffhandWeapon","EquippedShield"]:
@@ -187,6 +196,7 @@ func set_mounted_visual(active:bool):
  if bow_arrow:bow_arrow.hide()
  current_motion=""
 func motion(moving:bool,sprint=false):
+ if is_instance_valid(retro_sprite):retro_sprite.locomotion(moving,sprint)
  if action_remaining>0 or locked_pose:return
  if mounted_visual:
   var sitting="Sitting_Idle" if player.has_animation("Sitting_Idle") else ("Sitting_Idle_Loop" if player.has_animation("Sitting_Idle_Loop") else "Idle")
@@ -243,9 +253,11 @@ func play_action(action:String)->float:
  player.speed_scale=animation.length/duration*speed
  player.play(clip,.07)
  action_remaining=duration/speed
+ if is_instance_valid(retro_sprite):retro_sprite.start_action(action,action_remaining)
  if action in ["Shield raised","Shield Bash"]:guarding=true
  return duration
 func _process(delta):
+ if is_instance_valid(retro_sprite) and mounted_visual:retro_sprite.mount_pose(true,mounted_modifier.seat)
  if action_remaining>0:
   action_elapsed+=delta*(UserSettings.battle_speed if battle else 1.0)
   action_remaining=maxf(0,action_remaining-delta)
@@ -260,6 +272,7 @@ func play_reaction():
  player.speed_scale=player.get_animation(clip).length/.45*speed
  player.play(clip,.05)
  action_remaining=.45/speed
+ if is_instance_valid(retro_sprite):retro_sprite.react(action_remaining)
 
 func setup_bow():
  for mesh in weapon_prop.find_children("*","MeshInstance3D",true,false):

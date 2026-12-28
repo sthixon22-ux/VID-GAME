@@ -60,6 +60,9 @@ var ready_shot=false
 var finished=false
 var clock=0.0
 var shot_age=0.0
+var current_size=9.0
+var desired_size=9.0
+var classic_offset=Vector3(0,30,18.8)
 
 static func title_for(id:String)->String:
  if SPECIAL.has(id):return SPECIAL[id]
@@ -82,17 +85,13 @@ func start(world:Node3D,id:String,skip:Callable)->bool:
  old_camera=get_viewport().get_camera_3d()
  if not is_instance_valid(old_camera):return false
  cinematic_camera=Camera3D.new();add_child(cinematic_camera)
- cinematic_camera.fov=48;cinematic_camera.near=.15;cinematic_camera.far=200
+ cinematic_camera.projection=Camera3D.PROJECTION_ORTHOGONAL;cinematic_camera.size=9.0;cinematic_camera.near=.15;cinematic_camera.far=200
+ if "actors" in world:classic_offset=Vector3(0,9.3,16.0)
  cinematic_camera.global_transform=old_camera.global_transform
  cinematic_camera.make_current()
  overlay=CanvasLayer.new();overlay.layer=19;add_child(overlay)
- var screen=Control.new();screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);screen.mouse_filter=Control.MOUSE_FILTER_IGNORE;overlay.add_child(screen)
- for upper in [true,false]:
-  var bar=ColorRect.new();bar.color=Color("101923");bar.mouse_filter=Control.MOUSE_FILTER_IGNORE
-  bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE if upper else Control.PRESET_BOTTOM_WIDE)
-  if upper:bar.offset_bottom=54
-  else:bar.offset_top=-14
-  screen.add_child(bar)
+ var screen=Control.new();screen.theme=UI.retro_theme();screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);screen.mouse_filter=Control.MOUSE_FILTER_IGNORE;overlay.add_child(screen)
+ UI.dark_panel(screen,Vector2(10,3),Vector2(1260,52))
  chapter=Label.new();chapter.text="VERDANT OATH  /  "+title_for(id).to_upper();chapter.position=Vector2(32,15)
  UI.readable_label(chapter,20)
  chapter.add_theme_color_override("font_color",Color("e5d5a8"));chapter.add_theme_font_size_override("font_size",21);screen.add_child(chapter)
@@ -153,23 +152,19 @@ func frame_line(index:int,who:String):
  var op=other_position(hp,who)
  var span=op-hp;span.y=0
  if span.length()<.5:span=Vector3.FORWARD
- var axis=span.normalized()
- var side=Vector3(-axis.z,0,axis.x)
  var guardian="_boss_" in key or key in ["boss","boss_win"]
- var speaker_hero=who=="Hero"
- # Establish geography, then alternate close speaker and reverse angle.
- # The camera stays on one side of the action axis (180-degree rule).
- var broad=index==0 or (index%5==4)
- var focus=hp.lerp(op,.52) if broad else (hp if speaker_hero else op)
- var lift=1.4 if speaker_hero or not guardian else 2.0
- if broad:lift=1.6 if not guardian else 2.1
- focus+=Vector3.UP*lift
- var offset=side*(5.4 if broad else 3.4)+axis*(-2.8 if broad else (1.8 if speaker_hero else -1.8))+Vector3.UP*(3.5 if broad else (1.7 if guardian else 1.25))
- var preferred=focus+offset
+ var broad=index==0 or index%5==4
+ # Classic overhead staging: show the actual two actors together (a wider
+ # shot for distant actors), then favor the speaker with a gentle pan.
+ # Never rotate the north-up view or let a cinematic camera cross walls.
+ var focus=hp.lerp(op,.5 if broad else (.25 if who=="Hero" else .75))
+ focus.y=1.25 if guardian else .55
  desired_focus=focus
- desired_eye=safe_eye(focus,preferred)
+ desired_eye=focus+classic_offset
+ desired_size=maxf(8.6 if broad else 7.5,span.length()*.62+4.2)
+ if guardian:desired_size=maxf(desired_size,9.4)
  if not ready_shot:
-  current_eye=desired_eye;current_focus=desired_focus;ready_shot=true
+  current_eye=desired_eye;current_focus=desired_focus;current_size=desired_size;ready_shot=true
   apply_camera()
  # The two visual seal beats occur only at the lines that actually explain
  # them. No royal parentage image or title appears before dungeon eight.
@@ -177,7 +172,8 @@ func frame_line(index:int,who:String):
  if reveal and not is_instance_valid(emblem):build_emblem(hp,op)
  if reveal and is_instance_valid(emblem):
   desired_focus=emblem.global_position
-  desired_eye=safe_eye(desired_focus,desired_focus+side*3.7+Vector3.UP*1.2)
+  desired_eye=desired_focus+classic_offset
+  desired_size=6.2
  elif not reveal and is_instance_valid(emblem):emblem.queue_free();emblem=null
 
 func safe_eye(focus:Vector3,preferred:Vector3)->Vector3:
@@ -197,22 +193,26 @@ func safe_eye(focus:Vector3,preferred:Vector3)->Vector3:
 func build_emblem(hp:Vector3,op:Vector3):
  emblem=Node3D.new();add_child(emblem)
  emblem.global_position=hp.lerp(op,.45)+Vector3.UP*1.7
- var color=Color("c7a46b")
- var rim=Art.shape(emblem,Vector3.ZERO,Vector3(.82,.12,.82),color,"cylinder")
- rim.rotation.x=PI/2
- var core=Art.shape(emblem,Vector3(0,0,.09),Vector3(.63,.075,.63),Color("486b66"),"cylinder")
- core.rotation.x=PI/2
- # A small original three-vine witness mark on the bronze seal, not an
- # image from any existing game or a new inventory/story flag.
- for n in 3:
-  var a=TAU*float(n)/3.0
-  var leaf=Art.shape(emblem,Vector3(sin(a)*.18,cos(a)*.18,.145),Vector3(.12,.29,.07),Color("e7c783"))
-  leaf.rotation.z=-a
- var light=OmniLight3D.new();light.light_color=Color("e6c88f");light.light_energy=.55;light.omni_range=2.5;emblem.add_child(light)
+ var image=Image.create(40,40,false,Image.FORMAT_RGBA8)
+ image.fill(Color.TRANSPARENT)
+ for y in 40:
+  for x in 40:
+   var px=x-19;var py=y-19;var r=px*px+py*py
+   if r>342:continue
+   var color=Color("382839") if r>297 else Color("9b612f") if r>255 else Color("f4ce75") if r>208 else Color("337b75") if r>135 else Color("24545e")
+   if r>255 and px+py<0:color=Color("ffedaf")
+   if r<165 and abs(px)<=1 and py>=-13 and py<=13:color=Color("e8b95a")
+   if r<160 and ((px>0 and abs(py+px-5)<3) or (px<0 and abs(py-px+4)<3) or (abs(px)<4 and py<-5)):color=Color("ffe1a0")
+   image.set_pixel(x,y,color)
+ var sprite=Sprite3D.new();sprite.texture=ImageTexture.create_from_image(image)
+ sprite.pixel_size=.035;sprite.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+ sprite.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST
+ sprite.shaded=false;emblem.add_child(sprite)
 
 func apply_camera():
  if current_eye.distance_to(current_focus)<.25:current_eye=current_focus+Vector3(0,2,3)
  cinematic_camera.global_position=current_eye
+ cinematic_camera.size=current_size
  cinematic_camera.look_at(current_focus,Vector3.UP)
 
 func _process(delta):
@@ -224,9 +224,9 @@ func _process(delta):
  # It moves toward the tested line of sight, never past the focus.
  var moving_eye=desired_eye.lerp(desired_focus,.035*(1.0-exp(-shot_age*.45)))
  current_eye=current_eye.lerp(moving_eye,blend)
+ current_size=lerpf(current_size,desired_size,blend)
  apply_camera()
  if is_instance_valid(emblem):
-  emblem.rotation.y=clock*.8
   emblem.position.y+=sin(clock*2.1)*delta*.045
 
 func stop():

@@ -95,24 +95,21 @@ func _build_town():
  var stone=Color("9b9781")
  var grass=Color("80936e")
  var floor_mesh=Art.box(self,Vector3(0,-.11,-5),Vector3(56,.18,40),grass)
- floor_mesh.material_override=Art.surface(Color("9eaa83"),"grass",15)
+ floor_mesh.material_override=RetroWorld.ground("mirefen")
  LandscapeEdge.mirefen(self,false)
  for path in MirefenLayout.TOWN_ROUTES:LandscapeEdge.trail(self,path,4.0,Art.surface(Color("beae82"),"dirt",2))
  for p in MirefenLayout.HOUSES:VillageArt.cottage(self,p)
+ RetroWorld.town_dressing(self,MirefenLayout.HOUSES,"mirefen")
  TownServices.signs(self,"mirefen")
  MarshArt.settlement(self)
  # Raised civic plaza and walkable covered market, rather than four
  # cottages strung along a corridor. All original services retain positions.
- var plaza=Art.box(self,Vector3(0,.015,-1),Vector3(13,.07,10),stone)
- plaza.material_override=Art.surface(Color("a8a58e"),"stone",3)
+ RetroWorld.cobbles(self,Vector3(0,.044,-1),Vector2(13,10))
  for side in [-1,1]:
+  RetroWorld.ground_sprite(self,"flowerbed_"+str(0 if side<0 else 1),Vector3(side*6.5,.078,-1),2.9,1.5)
   var p=Vector3(side*25,0,0)
-  for z in [-1.8,1.8]:
-   Art.box(self,p+Vector3(0,1.35,z),Vector3(.20,2.7,.20),Color("6e5740"))
-  var awning=Art.box(self,p+Vector3(0,2.65,0),Vector3(2.8,.16,4.1),Color("809da0") if side>0 else Color("b38357"))
-  awning.material_override=Art.surface(Color("809da0") if side>0 else Color("b38357"),"fabric",3)
-  Art.box(self,p+Vector3(0,.62,0),Vector3(1.5,1.24,3.2),Color("9e8052"))
-  for k in 3:Art.box(self,p+Vector3(0,1.48,-1+k),Vector3(.65,.48,.65),Color("ac9268"))
+  RetroWorld.shadow(self,p+Vector3.UP*.044,2.8,4.1)
+  RetroWorld.sprite(self,"market_"+str(0 if side>0 else 1),p+Vector3(0,0,1.9),3.6)
  # Stone walls make the caravan road a real guarded portal.
  LandscapeEdge.road_gate(self,SAHIR_GATE,Color("8b826d"),Color("9f9971"))
  Art.sign_(self,SAHIR_GATE+Vector3(0,3.9,0),"Sahir caravan road")
@@ -126,7 +123,7 @@ func _build_town():
  RegionalLandscape.cover(self,"mirefen",-27,27,-24,14,walkable,func(p):return absf(p.x)<10 or absf(p.z+17)<3 or absf(p.z)<3,350)
 
 func _build_river():
- Art.box(self,Vector3(0,-.13,-29),Vector3(60,.22,78),Color("7d8b65")).material_override=Art.surface(Color("9baa82"),"grass",20)
+ Art.box(self,Vector3(0,-.13,-29),Vector3(60,.22,78),Color("7d8b65")).material_override=RetroWorld.ground("mirefen")
  LandscapeEdge.mirefen(self,true)
  var water=ShaderMaterial.new();water.shader=load("res://assets/shaders/water.gdshader")
  water.set_shader_parameter("deep_color",Color("244b58"));water.set_shader_parameter("shallow_color",Color("719ca3"))
@@ -163,9 +160,8 @@ func _build_river():
  for p in SURVEYS:MarshArt.survey_stone(self,p)
  for i in REEDS.size():
   var clump=Node3D.new();add_child(clump);clump.position=REEDS[i]
-  for n in 5:
-   var sprig=Art.shape(clump,Vector3((n-2)*.13,.55,0),Vector3(.11,1.1,.11),Color("b8cfa7"),"cone")
-   sprig.rotation.z=(n-2)*.12
+  RetroWorld.ground_sprite(clump,"detail_mirefen",Vector3.UP*.042,.9)
+  RetroWorld.sprite(clump,"silverreed",Vector3.ZERO,.64)
   reeds.append(clump)
  # Frames on the actual terrain, not a map-wide scatter of decorations.
  for p in [Vector3(-26,0,-7),Vector3(27,0,-10),Vector3(-27,0,-34),Vector3(27,0,-33),Vector3(-27,0,-60),Vector3(24,0,-58)]:
@@ -232,9 +228,6 @@ func _input(event:InputEvent)->void:
   menu.get_parent().get_parent().hide();get_viewport().set_input_as_handled()
 func _unhandled_input(event:InputEvent)->void:
  if dialogue.active or options.active or auto_panel.active or transitioning:return
- if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-  yaw-=event.relative.x*.005*UserSettings.camera_sensitivity
-  pitch=clampf(pitch-event.relative.y*.004*UserSettings.camera_sensitivity,-1.1,-.15)
  if not event is InputEventKey or not event.pressed or event.echo:return
  match event.keycode:
   KEY_E:interact()
@@ -260,8 +253,7 @@ func _process(delta:float)->void:
  var direction:=Vector3.ZERO
  var contact_from=hero.position
  if free:
-  var input:=Vector3(float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),0,float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W)))
-  direction=input.rotated(Vector3.UP,yaw).normalized()
+  direction=ExplorationMotion.input_direction()
   var speed=(7.5 if Input.is_physical_key_pressed(KEY_SHIFT) else 4.3)*State.travel_multiplier()
   hero.position=ExplorationMotion.move(hero.position,direction*speed*delta,walkable)
   if direction.length()>0:hero.rotation.y=lerp_angle(hero.rotation.y,atan2(-direction.x,-direction.z),minf(1,delta*12))

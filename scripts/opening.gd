@@ -39,7 +39,7 @@ func build_stage():
    child.light_energy=.92
   elif child is WorldEnvironment:
    child.environment.ambient_light_energy=.62
-   var sky=child.environment.sky.sky_material as ProceduralSkyMaterial
+   var sky=child.environment.sky.sky_material as ProceduralSkyMaterial if child.environment.sky!=null else null
    if sky:
     sky.sky_top_color=Color("536779");sky.sky_horizon_color=Color("e7b886")
  LandscapeEdge.trail(self,[Vector3(0,0,22),Vector3(0,0,8),Vector3(0,0,-8)],3.2,Art.surface(Color("b3a480"),"dirt",1.5))
@@ -58,17 +58,17 @@ func build_stage():
  hero=Art.actor("Hero",State.hero.equipment);add_child(hero)
  mira=Art.actor("Mira");add_child(mira);mira.position=Vector3(-1.5,0,-.7);mira.rotation.y=PI
  wolf=CompanionVisual.build("intro_wolf");add_child(wolf);wolf.position=Vector3(1.4,0,.0);wolf.rotation.y=.7
- camera=Camera3D.new();add_child(camera);camera.current=true;camera.fov=55;camera.near=.12;camera.far=125
+ camera=Camera3D.new();add_child(camera);camera.current=true;camera.projection=Camera3D.PROJECTION_ORTHOGONAL;camera.size=11.5;camera.near=.12;camera.far=160
 func build_overlay():
  var layer=CanvasLayer.new();layer.layer=30;add_child(layer)
- var root=Control.new();root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);root.mouse_filter=Control.MOUSE_FILTER_IGNORE;layer.add_child(root)
- var top=ColorRect.new();top.color=Color("101923");top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE);top.offset_bottom=74;top.mouse_filter=Control.MOUSE_FILTER_IGNORE;root.add_child(top)
+ var root=Control.new();root.theme=UI.retro_theme();root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);root.mouse_filter=Control.MOUSE_FILTER_IGNORE;layer.add_child(root)
+ UI.dark_panel(root,Vector2(10,8),Vector2(1260,60))
  chapter=Label.new();chapter.position=Vector2(40,16);chapter.size=Vector2(1000,42);chapter.add_theme_font_size_override("font_size",25);chapter.add_theme_color_override("font_color",Color("d8cda8"));root.add_child(chapter)
- var bottom=ColorRect.new();bottom.color=Color("101923");bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE);bottom.offset_top=-168;bottom.mouse_filter=Control.MOUSE_FILTER_IGNORE;root.add_child(bottom)
+ UI.dark_panel(root,Vector2(14,546),Vector2(1252,164))
  title=Label.new();title.text="VERDANT OATH  /  PROLOGUE";title.position=Vector2(40,550);title.add_theme_font_size_override("font_size",16);title.add_theme_color_override("font_color",Color("b5a77d"));root.add_child(title)
  subtitle=Label.new();subtitle.position=Vector2(40,579);subtitle.size=Vector2(1180,78);subtitle.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;subtitle.add_theme_font_size_override("font_size",23);subtitle.add_theme_color_override("font_color",Color("f6ebd1"));root.add_child(subtitle)
- var next=Button.new();next.text="Continue  [Space]";next.position=Vector2(826,668);next.size=Vector2(200,42);next.pressed.connect(advance);root.add_child(next)
- var skip=Button.new();skip.text="Skip prologue  [Esc]";skip.position=Vector2(1040,668);skip.size=Vector2(200,42);skip.pressed.connect(finish);root.add_child(skip)
+ var next=Button.new();next.text="Continue  [Space]";next.position=Vector2(826,660);next.size=Vector2(200,42);next.pressed.connect(advance);root.add_child(next)
+ var skip=Button.new();skip.text="Skip prologue  [Esc]";skip.position=Vector2(1040,660);skip.size=Vector2(200,42);skip.pressed.connect(finish);root.add_child(skip)
  var fade_layer=CanvasLayer.new();fade_layer.layer=31;add_child(fade_layer)
  fade=ColorRect.new();fade.color=Color.BLACK;fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);fade.mouse_filter=Control.MOUSE_FILTER_IGNORE;fade_layer.add_child(fade)
 func set_shot(index:int):
@@ -77,7 +77,7 @@ func set_shot(index:int):
  chapter.text="CHAPTER I  ·  "+str(SHOTS[index][0])
  subtitle.text=str(SHOTS[index][1])
  hero.position=HERO_START[index]
- hero.rotation.y=0.0
+ hero.rotation.y=0.0 if index<2 else PI/2
  fade.modulate.a=1.0
 func _process(delta:float):
  if finished:return
@@ -86,8 +86,9 @@ func _process(delta:float):
  hero.position=HERO_START[shot].lerp(HERO_END[shot],t)
  Art.animate(hero,clock,shot<3)
  Art.animate(mira,clock,false);Art.animate(wolf,clock,false)
- camera.position=CAM_START[shot].lerp(CAM_END[shot],t)
- var focus=hero.position+Vector3.UP*1.05 if shot<2 else Vector3(-.35,1.0,-.25)
+ var focus=hero.position+Vector3(0,.4,-.8) if shot<2 else Vector3(-.25,.5,-.1)
+ camera.size=lerpf(12.8,11.5,t) if shot<2 else 8.2
+ camera.position=focus+Vector3(0,30,18.8)
  camera.look_at(focus)
  fade.modulate.a=maxf(1.0-elapsed/.65,clampf((t-.93)/.07,0.0,1.0)*.82)
  if elapsed>=float(SHOTS[shot][2]):advance()

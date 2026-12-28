@@ -32,7 +32,7 @@ func build(root:Node3D):
  Art.environment_(root)
  # Broad meadow and woodland floors, with winding dirt rather than bright disc paths.
  var plains=Art.box(root,Vector3(48,-0.12,-54),Vector3(62,0.2,53),Color("84905e"))
- plains.material_override=Art.surface(Color("aaa77c"),"grass",24)
+ plains.material_override=RetroWorld.ground("forest")
  LandscapeEdge.trail(root,ROUTE,3.1,Art.surface(Color("b3a480"),"dirt",1.5))
  var water=Art.box(root,Vector3(18,0.04,-32),Vector3(3.6,0.06,98),Color("446b76"))
  var water_material=ShaderMaterial.new()
@@ -43,9 +43,18 @@ func build(root:Node3D):
  for z in [-55.6,-52.4]:
   Art.box(root,Vector3(18,0.9,z),Vector3(5.2,0.12,0.13),Color("6f5945"))
   for x in [15.5,18,20.5]: Art.box(root,Vector3(x,0.55,z),Vector3(0.16,1.1,0.16),Color("6f5945"))
- for pos in [Vector3(-8,0,5),Vector3(7,0,5),Vector3(-9,0,-4),Vector3(8,0,-5),Vector3(-11,0,12),Vector3(12,0,12)]:
+ var homes=[Vector3(-8,0,5),Vector3(7,0,5),Vector3(-9,0,-4),Vector3(8,0,-5),Vector3(-11,0,12),Vector3(12,0,12)]
+ for pos in homes:
   VillageArt.cottage(root,pos)
   houses.append(pos)
+ RetroWorld.cobbles(root,Vector3(0,.052,1),Vector2(11.5,23.1))
+ RetroWorld.town_dressing(root,homes,"forest")
+ # Flowerbeds, lamp posts and colored plaza mosaic fill the village
+ # without creating any new route or collision obstacles.
+ for side in [-1,1]:
+  for z in [-8.5,-2.,5.5,11.]:
+   RetroWorld.ground_sprite(root,"flowerbed_"+str(abs(int(z))%3),Vector3(side*5.82,.083,z),1.8,1.1)
+   MarshArt.lantern(root,Vector3(side*5.5,0,z))
  Art.sign_(root,Vector3(0,3,-14),"WILLOWBROOK\nWoodland road · north")
  for x in [-3.2,3.2]:
   Art.shape(root,Vector3(x,1.7,-14),Vector3(0.5,3.4,0.5),Color("60675c"),"cylinder").material_override=Art.surface(Color("a5aa96"),"stone",2)
@@ -66,15 +75,9 @@ func build(root:Node3D):
  root.add_child(elian);elian.position=ELIAN_POS;elian.rotation.y=PI
  Art.sign_(elian,Vector3(0,2.6,0),"Elian · Reedcross messenger")
  elian.visible=State.hero.journey.finished and not State.hero.companion.owned.is_empty()
- for i in range(8):
-  var angle=i*TAU/8
-  Art.shape(root,Vector3(sin(angle)*0.7,0.12,cos(angle)*0.7+2),Vector3(0.36,0.24,0.36),Color("777b70"))
- Art.shape(root,Vector3(0,0.45,2),Vector3(0.45,0.7,0.45),Color("dc995d"),"cone")
- var fire=OmniLight3D.new()
- fire.position=Vector3(0,1,2)
- fire.light_color=Color("ffbc69")
- fire.omni_range=5
- root.add_child(fire)
+ # Willowbrook's original camp stays at the same rest/interact point.
+ RetroWorld.ground_sprite(root,"plaza_forest",Vector3(0,.088,2),3.85,3.85)
+ RetroWorld.sprite(root,"campfire",Vector3(0,0,2.32),1.55)
  for index in range(3):
   var profile=[["Warrior","Male"],["Wizard","Female"],["Druid","Male"]][index]
   var npc=HeroVisual.new({"Chest":"Leather Vest","Weapon":"None","Shield":"None"},{"class":profile[0],"sex":profile[1]})
@@ -93,18 +96,14 @@ func build(root:Node3D):
   var herb=Node3D.new()
   root.add_child(herb)
   herb.position=pos
-  for i in range(5):
-   Art.shape(herb,Vector3(sin(i*2)*0.23,0.3,cos(i*2)*0.23),Vector3(0.16,0.6,0.16),Color("64844f"),"cone")
-   Art.shape(herb,Vector3(sin(i*2)*0.23,0.6,cos(i*2)*0.23),Vector3(0.15,0.18,0.15),Color("ad83b0"))
+  RetroWorld.sprite(herb,"moonleaf",Vector3.ZERO,.85)
   Art.sign_(herb,Vector3(0,1.3,0),"Moonleaf")
   herbs.append(herb)
  for pos in CRYSTALS:
   var crystal=Node3D.new()
   root.add_child(crystal)
   crystal.position=pos
-  for i in range(4):
-   var shard=Art.shape(crystal,Vector3(sin(i*2)*0.25,0.3,cos(i*2)*0.25),Vector3(0.25,0.7,0.25),Color("79aebd"),"cone")
-   shard.rotation.z=sin(i)*0.3
+  RetroWorld.sprite(crystal,"crystal_blue",Vector3.ZERO,1.05)
   Art.sign_(crystal,Vector3(0,1.5,0),"Skyglass")
   crystals.append(crystal)
  var rng=RandomNumberGenerator.new()
@@ -129,12 +128,9 @@ func build(root:Node3D):
   var pos=Vector3(rng.randf_range(-26,76),0,rng.randf_range(-80,-17))
   if near_route(pos,2) or absf(pos.x-18)<2: continue
   if i%4==0:
-   var rock=Art.shape(root,pos+Vector3(0,0.2,0),Vector3(0.8,0.65,0.7),Color("6f776d"))
-   rock.material_override=Art.surface(Color("a3aaa0"),"stone",1)
-  else:
-   for blade in range(3):
-    var tuft=Art.shape(root,pos+Vector3(blade*0.12,0.2,0),Vector3(0.09,0.65,0.16),Color("728256"),"cone")
-    tuft.rotation.z=(blade-1)*0.3
+   RetroWorld.sprite(root,"rock_limestone_"+str(i%3),pos+Vector3(0,0,.08),.70)
+  elif can_walk(pos):
+   RetroWorld.ground_sprite(root,"detail_forest",pos+Vector3.UP*.060,.75)
  # Continuous, layered ridgelines replace the old round backdrop hills.
  for layer in range(3):
   var surface=SurfaceTool.new()

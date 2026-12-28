@@ -14,6 +14,7 @@ func _ready():
  elif species in ["DrownedSentinel","ReliquaryKeeper"]:
   WildCreatureDesign.construct(native,species)
  if species=="ReliquaryKeeper":native.scale=Vector3.ONE*1.48
+ if is_instance_valid(native.retro_sprite):native.retro_sprite.use_creature(species)
  set_meta("creature_identity",species)
 func motion(moving:bool,sprint:bool=false):
  if native and native.has_method("motion"):native.motion(moving,sprint)

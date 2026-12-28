@@ -90,7 +90,7 @@ func build():
   else:
    var stock=ShopBook.display_stock(State.shop_id,false) if service!="items" else ["potion","ether","treat"]
    for i in mini(3,stock.size()):
-    var prop=GearVisual.item(stock[i]);add_child(prop)
+    var prop=GearVisual.display_item(stock[i]);add_child(prop)
     prop.position=Vector3(side*4.5,.7+i*.6,-3.8)
     prop.scale=Vector3.ONE*.45
  # Storefront hardware and room identity. Back wall displays are visible
@@ -106,7 +106,7 @@ func build():
    var stock=ShopBook.display_stock(State.shop_id,false)
    if stock.is_empty():break
    var index=mini(stock.size()-1,i*maxi(1,floori(stock.size()/5.0)))
-   var sample=GearVisual.item(stock[index]);add_child(sample)
+   var sample=GearVisual.display_item(stock[index]);add_child(sample)
    sample.position=Vector3(-2.3+i*1.15,1.73,-5.55);sample.scale=Vector3.ONE*.43
  elif service=="armor":
   for side in [-1,1]:
@@ -141,7 +141,7 @@ func _process(delta:float):
  elapsed+=delta
  var moving=false
  if not options.active and not panel.get_parent().get_parent().visible:
-  var direction=Vector3(float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A)),0,float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W))).rotated(Vector3.UP,yaw).normalized()
+  var direction=ExplorationMotion.input_direction()
   moving=direction.length()>.1
   hero.position=ExplorationMotion.move(hero.position,direction*delta*4.3,walkable)
   if moving:hero.rotation.y=lerp_angle(hero.rotation.y,atan2(-direction.x,-direction.z),minf(1,delta*12))
@@ -154,9 +154,6 @@ func _process(delta:float):
  hud.update_view(hero.position,title,prompt,message,delta)
 func _unhandled_input(event):
  if options.active:return
- if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-  yaw-=event.relative.x*.005*UserSettings.camera_sensitivity
-  pitch=clampf(pitch-event.relative.y*.004,-1.1,-.2)
  if not event is InputEventKey or not event.pressed or event.echo:return
  match event.keycode:
   KEY_E:interact()

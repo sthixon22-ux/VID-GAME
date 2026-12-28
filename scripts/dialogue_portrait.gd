@@ -6,9 +6,12 @@ extends RefCounted
 ## An unillustrated speaker (including the customizable hero) gets a
 ## named text-only line, never a white box or an unrelated stock face.
 const PORTRAITS={
- "Mira":preload("res://assets/portraits/mira.svg"),
- "The Hollow Warden":preload("res://assets/portraits/warden.svg"),
- "Wolf":preload("res://assets/portraits/wolf.svg")
+ "Mira":"res://assets/retro_ui/mira_portrait.svg",
+ "The Hollow Warden":"res://assets/retro_ui/warden_portrait.svg",
+ "Wolf":"res://assets/retro_ui/wolf_portrait.svg"
 }
+static var cached:Dictionary={}
 static func texture_for(who:String)->Texture2D:
- return PORTRAITS.get(who,null)
+ if not PORTRAITS.has(who):return null
+ if not cached.has(who):cached[who]=load(PORTRAITS[who]) as Texture2D
+ return cached[who]

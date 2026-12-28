@@ -1,22 +1,7 @@
 class_name MarshArt
 extends RefCounted
 static func atmosphere(root:Node3D,interior:bool=false):
- for child in root.get_children():
-  if child is WorldEnvironment:
-   child.environment.fog_enabled=true
-   child.environment.fog_light_color=Color("729b9e")
-   child.environment.fog_density=.012 if interior else .008
-   child.environment.ambient_light_color=Color("a9caca")
-   child.environment.ambient_light_energy=.35 if interior else .5
-   child.environment.tonemap_exposure=.85
-   if child.environment.sky and child.environment.sky.sky_material is ProceduralSkyMaterial:
-    var sky=child.environment.sky.sky_material
-    sky.sky_top_color=Color("405c70")
-    sky.sky_horizon_color=Color("809d9d")
-    sky.ground_horizon_color=Color("687f7c")
-  if child is DirectionalLight3D:
-   child.light_color=Color("cadce0")
-   child.light_energy=.7
+ RetroWorld.soften_environment(root)
 static func npc(root:Node3D,pos:Vector3,label:String,class_:String,sex:String,demonic:bool=false):
  var actor=load("res://scripts/hero_visual.gd").new({"Chest":"Leather Vest","Weapon":"None","Shield":"None"},{"class":class_,"sex":sex})
  actor.set_meta("story_speaker",label)
@@ -30,16 +15,7 @@ static func decorate_demon(actor:Node3D):
   actor.set_meta("demon_horns",true)
   if actor.is_node_ready():HeroWardrobeDesign.demon_head(actor)
 static func lantern(root:Node3D,pos:Vector3,label:String=""):
- Art.box(root,pos+Vector3(0,.65,0),Vector3(.22,1.3,.22),Color("685a43"))
- var glass=Art.shape(root,pos+Vector3(0,1.5,0),Vector3(.3,.45,.3),Color("82e5d7"))
- glass.material_override.emission_enabled=true
- glass.material_override.emission=Color("44b4b7")
- var light=OmniLight3D.new()
- light.position=pos+Vector3(0,1.7,0)
- light.light_color=Color("82d9d8")
- light.light_energy=.7
- light.omni_range=4
- root.add_child(light)
+ RetroWorld.sprite(root,"lantern",pos,.59)
  if label!="":Art.sign_(root,pos+Vector3(0,2.4,0),label)
 static func settlement(root:Node3D):
  npc(root,Vector3(-3.5,0,0),"Messenger Elian","Ranger","Male")
@@ -56,14 +32,7 @@ static func survey_stone(root:Node3D,point:Vector3):
  # The engraved stone and blue survey flame are offset from the player's
  # approach point so interacting with the reading does not sink into mesh.
  var p=point+Vector3(-.68,0,0)
- var gray=Color("8a9b93")
- Art.box(root,p+Vector3(0,.13,0),Vector3(1.05,.26,.88),gray.darkened(.12)).material_override=Art.surface(gray,"stone",2)
- Art.box(root,p+Vector3(0,.70,0),Vector3(.70,1.20,.56),gray).material_override=Art.surface(gray,"stone",3)
- Art.box(root,p+Vector3(0,1.30,0),Vector3(.86,.18,.72),gray.lightened(.17))
- for i in 3:
-  Art.box(root,p+Vector3(0,.44+i*.23,.30),Vector3(.38-.05*(i%2),.065,.035),Color("3c6666"))
- var gem=Art.shape(root,p+Vector3(0,1.53,0),Vector3(.28,.38,.28),Color("8de9df"),"cone")
- gem.material_override.emission_enabled=true;gem.material_override.emission=Color("64c5cc")
+ RetroWorld.sprite(root,"survey",p,1.03)
  Art.sign_(root,p+Vector3(0,2.2,0),"Blue survey stone")
 static func ferry_remnant(root:Node3D,p:Vector3,covered:bool):
  var wood=Color("8e7552")

@@ -1,0 +1,283 @@
+{
+  "humanoids": {
+    "cloth_male": 0,
+    "cloth_female": 1,
+    "leather_male": 2,
+    "leather_female": 3,
+    "plate_male": 4,
+    "plate_female": 5,
+    "robe_male": 6,
+    "robe_female": 7,
+    "coat_male": 8,
+    "coat_female": 9
+  },
+  "weapons": {
+    "sword": 0,
+    "greatsword": 1,
+    "dagger": 2,
+    "spear": 3,
+    "staff": 4,
+    "wand": 5,
+    "scythe": 6,
+    "axe": 7,
+    "hammer": 8,
+    "mace": 9,
+    "bow": 10,
+    "claws": 11
+  },
+  "ornaments": {
+    "hood": 0,
+    "plate": 1,
+    "aldren": 2,
+    "vaelor": 3,
+    "horns": 4,
+    "shield": 5,
+    "accessory": 6
+  },
+  "creatures": {
+    "intro_wolf": [
+      "creatures_0",
+      0
+    ],
+    "dire_wolf": [
+      "creatures_0",
+      1
+    ],
+    "spirit_fox": [
+      "creatures_0",
+      2
+    ],
+    "warhorse": [
+      "creatures_0",
+      3
+    ],
+    "griffin": [
+      "creatures_0",
+      4
+    ],
+    "dragon": [
+      "creatures_0",
+      5
+    ],
+    "golem": [
+      "creatures_0",
+      6
+    ],
+    "drake": [
+      "creatures_0",
+      7
+    ],
+    "Goblin": [
+      "creatures_1",
+      0
+    ],
+    "Mossling": [
+      "creatures_1",
+      1
+    ],
+    "VerdantWarden": [
+      "creatures_1",
+      2
+    ],
+    "Bristleback": [
+      "creatures_1",
+      3
+    ],
+    "MireLeech": [
+      "creatures_1",
+      4
+    ],
+    "BogWisp": [
+      "creatures_1",
+      5
+    ],
+    "ReedStalker": [
+      "creatures_1",
+      6
+    ],
+    "DrownedSentinel": [
+      "creatures_1",
+      7
+    ],
+    "ReliquaryKeeper": [
+      "creatures_2",
+      0
+    ],
+    "SandDrake": [
+      "creatures_2",
+      1
+    ],
+    "Scarab": [
+      "creatures_2",
+      2
+    ],
+    "GlassWisp": [
+      "creatures_2",
+      3
+    ],
+    "GlassSovereign": [
+      "creatures_2",
+      4
+    ],
+    "CragHound": [
+      "creatures_2",
+      5
+    ],
+    "ForgeSentinel": [
+      "creatures_2",
+      6
+    ],
+    "StormRoc": [
+      "creatures_2",
+      7
+    ],
+    "IronrootColossus": [
+      "creatures_3",
+      0
+    ],
+    "Thorncat": [
+      "creatures_3",
+      1
+    ],
+    "VenomIdol": [
+      "creatures_3",
+      2
+    ],
+    "CanopyWisp": [
+      "creatures_3",
+      3
+    ],
+    "FangKeeper": [
+      "creatures_3",
+      4
+    ],
+    "Frostling": [
+      "creatures_3",
+      5
+    ],
+    "RimeHound": [
+      "creatures_3",
+      6
+    ],
+    "IceSentinel": [
+      "creatures_3",
+      7
+    ],
+    "FrostWarden": [
+      "creatures_4",
+      0
+    ],
+    "StormHarpy": [
+      "creatures_4",
+      1
+    ],
+    "TideCrawler": [
+      "creatures_4",
+      2
+    ],
+    "LightningWisp": [
+      "creatures_4",
+      3
+    ],
+    "StormWarden": [
+      "creatures_4",
+      4
+    ],
+    "MemoryEcho": [
+      "creatures_4",
+      5
+    ],
+    "VaultSentinel": [
+      "creatures_4",
+      6
+    ],
+    "GlyphWisp": [
+      "creatures_4",
+      7
+    ],
+    "MemoryKeeper": [
+      "creatures_5",
+      0
+    ],
+    "AshFiend": [
+      "creatures_5",
+      1
+    ],
+    "EmberHound": [
+      "creatures_5",
+      2
+    ],
+    "SlagConstruct": [
+      "creatures_5",
+      3
+    ],
+    "AshboundGeneral": [
+      "creatures_5",
+      4
+    ],
+    "OathEcho": [
+      "creatures_5",
+      5
+    ],
+    "MournHound": [
+      "creatures_5",
+      6
+    ],
+    "VowSentinel": [
+      "creatures_5",
+      7
+    ],
+    "OathboundSpecter": [
+      "creatures_6",
+      0
+    ],
+    "GateRaider": [
+      "creatures_6",
+      1
+    ],
+    "ObsidianHound": [
+      "creatures_6",
+      2
+    ],
+    "VoidWatcher": [
+      "creatures_6",
+      3
+    ],
+    "GateChampion": [
+      "creatures_6",
+      4
+    ],
+    "TetherGuard": [
+      "creatures_6",
+      5
+    ],
+    "GateEngine": [
+      "creatures_6",
+      6
+    ],
+    "AshHerald": [
+      "creatures_6",
+      7
+    ],
+    "SiegeSentinel": [
+      "creatures_7",
+      0
+    ]
+  },
+  "items": {
+    "Shield": 0,
+    "Helmet": 1,
+    "Gauntlets": 2,
+    "Boots": 3,
+    "Pants": 4,
+    "Accessory": 5,
+    "Chest": 6,
+    "potion": 7,
+    "ether": 8,
+    "elixir": 9,
+    "treat": 10,
+    "escape_rope": 11,
+    "waystone": 12,
+    "camp_kit": 13
+  }
+}

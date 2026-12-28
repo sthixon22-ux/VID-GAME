@@ -62,51 +62,19 @@ static func limb(parent:Node3D,a:Vector3,b:Vector3,r0:float,r1:float,material:Ma
  parent.add_child(mesh)
  return mesh
 
-static func tree(root:Node3D,pos:Vector3,size_:float=1.0):
+static func tree(root:Node3D,pos:Vector3,size_:float=1.0,species_override:String=""):
  var species="oak"
- if root.scene_file_path.ends_with("mirefen.tscn") or root.scene_file_path.ends_with("mirefen_river.tscn"):species="willow"
- if root.scene_file_path.ends_with("kharholt.tscn") or root.scene_file_path.ends_with("nivehold.tscn"):species="pine"
- if root.scene_file_path.ends_with("canopy.tscn"):species="canopy"
- var actor=Node3D.new();root.add_child(actor);actor.position=pos;actor.scale=Vector3.ONE*size_
- var rng=RandomNumberGenerator.new();rng.seed=int(absf(pos.x*137+pos.z*331))+55
- var tilt=Vector3(rng.randf_range(-.45,.45),0,rng.randf_range(-.45,.45))
- var bark=Art.surface(Color("70533d") if species!="willow" else Color("686353"),"wood",1.3)
- limb(actor,Vector3(0,-.17,0),Vector3(0,1.4,0),.38,.23,bark)
- limb(actor,Vector3(0,1.4,0),Vector3.UP*3.05+tilt,.23,.18,bark)
- limb(actor,Vector3.UP*3.05+tilt,Vector3.UP*4.45+tilt*1.5,.18,.075,bark)
- for j in 5:
-  var a=j*TAU/5
-  limb(actor,Vector3(cos(a)*.65,-.04,sin(a)*.65),Vector3(0,.43,0),.07,.19,bark)
+ var region=RegionalArt.region_of(root)
+ var path=root.scene_file_path
+ if region=="mirefen" or path.ends_with("mirefen_river.tscn"):species="willow"
+ if region in ["kharholt","nivehold"]:species="pine"
+ if region=="canopy":species="canopy"
+ if species_override!="":species=species_override
+ var actor=Node3D.new();actor.name="RetroTree";root.add_child(actor);actor.position=pos;actor.scale=Vector3.ONE*size_
+ var variant=abs(hash(Vector2(roundf(pos.x*2),roundf(pos.z*2))))%4
+ RetroWorld.shadow(actor,Vector3(0,.048,0),3.7,2.2)
+ RetroWorld.sprite(actor,"tree_"+species+"_"+str(variant),Vector3(0,0,.10),4.38 if species!="pine" else 3.65)
+ # Original solid trunk and camera collision at exactly the same
+ # location as the navigation footprint.
  CameraObstacles.box(actor,Vector3(0,2,0),Vector3(.8,4,.8))
- var clusters=MultiMeshInstance3D.new()
- var multi=MultiMesh.new();multi.transform_format=MultiMesh.TRANSFORM_3D;multi.use_colors=true
- multi.mesh=crown_mesh(species)
- var count=14 if species!="pine" else 8
- multi.instance_count=count
- for i in count:
-  var a=i*2.39996+rng.randf_range(-.23,.23)
-  var spread=1.35 if i<9 else .72
-  var y=4.2+float(i%4)*.42
-  if species=="pine":spread=(1.-float(i)/count)*.38;y=3.+i*.45
-  var p=Vector3(cos(a)*spread,y,sin(a)*spread)+tilt
-  var scale_=Vector3(1.18,.85,1.14)*rng.randf_range(.8,1.13)
-  if species=="willow":scale_=Vector3(.78,1.50,.8);p.y-=.55
-  elif species=="pine":scale_=Vector3(1.65-float(i)*.13,1.1,1.65-float(i)*.13)
-  elif species=="canopy":scale_*=1.24
-  if species!="pine" and i<7:
-   limb(actor,Vector3.UP*(2.5+float(i%3)*.26)+tilt,p-Vector3.UP*.45,.12,.055,bark)
-  multi.set_instance_transform(i,Transform3D(Basis(Vector3.UP,a).scaled(scale_),p))
-  var tone=rng.randf_range(.83,1.0);multi.set_instance_color(i,Color(tone,tone,lerpf(tone,1,.35)))
- # Merge all branches and roots of a tree into one draw call. The
- # existing world-space bark material preserves its grain.
- var trunk=SurfaceTool.new();trunk.begin(Mesh.PRIMITIVE_TRIANGLES)
- for child in actor.get_children():
-  if child is MeshInstance3D and child.mesh:
-   trunk.append_from(child.mesh,0,child.transform)
-   actor.remove_child(child);child.queue_free()
- var trunk_mesh=MeshInstance3D.new();trunk_mesh.mesh=trunk.commit()
- trunk_mesh.material_override=bark;actor.add_child(trunk_mesh)
- multi.custom_aabb=AABB(Vector3(-4,1,-4),Vector3(8,8,8))
- clusters.multimesh=multi;clusters.material_override=paint()
- actor.add_child(clusters)
  return actor

@@ -5,18 +5,12 @@ extends RefCounted
 ## mats are explicitly low, traversable dressing. No new story barriers.
 static var ground_meshes:Dictionary={}
 static func organic_rock(root:Node3D,p:Vector3,size_:Vector3,stone:Color,kind:String):
- var holder=Node3D.new();root.add_child(holder);holder.position=p
- var base=CreatureSculpt.loft(holder,[[Vector3(0,-.08,0),size_.x*.49,size_.z*.45],[Vector3(.04,size_.y*.25,.02),size_.x*.48,size_.z*.45],[Vector3(-size_.x*.09,size_.y*.66,.09),size_.x*.39,size_.z*.33],[Vector3(-size_.x*.17,size_.y*.96,.08),size_.x*.13,size_.z*.16]],stone,9,.13,0.,.91,false)
- if kind in ["glacier","obsidian","volcanic","archive"]:
-  var accent=stone.lightened(.27)
-  if kind=="glacier":accent=Color("c5e0e9")
-  if kind=="volcanic":accent=Color("bf724e")
-  if kind=="archive":accent=Color("8d9bb8")
-  for i in 3:
-   CompanionDesign.gem(holder,Vector3(-size_.x*.15+i*.22,size_.y*(.45+i*.11),size_.z*.36-i*.07),Vector3(.14*size_.x,.15*size_.y,.08*size_.z),accent,.06 if kind=="volcanic" else 0.)
- elif kind in ["sandstone","porphyry","limestone"]:
-  # Flat layered erosion follows the silhouette, unlike spherical props.
-  CreatureSculpt.loft(holder,[[Vector3(0,size_.y*.34,0),size_.x*.43,size_.z*.43],[Vector3(.01,size_.y*.38,.01),size_.x*.43,size_.z*.43],[Vector3(-.01,size_.y*.45,0),size_.x*.39,size_.z*.40]],stone.lightened(.10),9,.08,0.,.92,false)
+ var holder=Node3D.new();holder.name="RetroRock_"+kind;root.add_child(holder);holder.position=p
+ var variant=abs(hash(Vector2(roundf(p.x*2),roundf(p.z*2))))%3
+ if not kind in ["limestone","wetland","sandstone","basalt","rootstone","glacier","seacliff","archive","volcanic","marble","obsidian","porphyry"]:kind="limestone"
+ RetroWorld.shadow(holder,Vector3(0,.038,0),size_.x,size_.z*.98)
+ var image=RetroWorld.sprite(holder,"rock_"+kind+"_"+str(variant),Vector3(0,0,size_.z*.16),size_.x)
+ image.scale.y=maxf(.48,(size_.y*.72+size_.z*.32)/(size_.x*70./68.))
  return holder
 
 static func valid_site(p:Vector3,r:float,reserved:Array)->bool:
@@ -92,31 +86,9 @@ static func cache_site(root:Node3D,p:Vector3,region:String,footprints:Array,rese
   footprints.append({"center":q,"radius":Vector2(.68,.65)})
   CameraObstacles.box(root,q+Vector3(0,.6,0),Vector3(1.2,1.2,1.1))
 
-static func ground_mesh(region:String)->ArrayMesh:
+static func ground_mesh(region:String)->QuadMesh:
  if ground_meshes.has(region):return ground_meshes[region]
- var t=RegionalArt.theme(region)
- var tier=String(t.land)
- var color=Color(t.accent).lerp(Color(t.roof),.42)
- var st=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
- # Small stylized blades with actual triangular facets. Low sufficiently
- # that the player can traverse them, like grass rather than barriers.
- for i in 5:
-  var a=i*2.399
-  var x=cos(a)*.10;var z=sin(a)*.10
-  var height=.32+sin(i*1.5)*.07
-  if tier in ["sandstone","volcanic","obsidian","glacier","archive"]:height*=.56
-  var side=Vector3(cos(a)*.044,0,sin(a)*.044)
-  var base=Vector3(x,0,z)
-  var mid=base+Vector3(sin(a)*.06,height*.60,cos(a)*.06)
-  var tip=base+Vector3(sin(a)*.12,height,cos(a)*.12)
-  for j in range(3):
-   var pts=[base-side,base+side,mid+side*.5,mid-side*.5,tip]
-   for index in [0,1,2,0,2,3,3,2,4]:
-    st.set_color(color.darkened(.22) if index<2 else color.lightened(.10 if index==4 else 0.0))
-    st.add_vertex(pts[index])
-   break
- st.generate_normals()
- var mesh=st.commit();ground_meshes[region]=mesh;return mesh
+ var mesh=QuadMesh.new();mesh.size=Vector2(.93,.93);ground_meshes[region]=mesh;return mesh
 
 static func cover(root:Node3D,region:String,min_x:float,max_x:float,min_z:float,max_z:float,walkable:Callable,quiet:Callable,count:int=780):
  var rng=RandomNumberGenerator.new();rng.seed=abs(hash(region))+1707
@@ -127,76 +99,29 @@ static func cover(root:Node3D,region:String,min_x:float,max_x:float,min_z:float,
   var density=.26+.19*sin(p.x*.27)+.19*cos(p.z*.32)
   if rng.randf()>density+.26:continue
   var scale_=rng.randf_range(.68,1.22)
-  points.append(Transform3D(Basis(Vector3.UP,rng.randf()*TAU).scaled(Vector3.ONE*scale_),p))
+  points.append(Transform3D(Basis(Vector3.UP,rng.randf()*TAU)*Basis(Vector3.RIGHT,-PI*.5).scaled(Vector3.ONE*scale_),p+Vector3.UP*.057))
  var mesh=MultiMeshInstance3D.new()
  var multi=MultiMesh.new();multi.transform_format=MultiMesh.TRANSFORM_3D
  multi.mesh=ground_mesh(region);multi.instance_count=points.size()
  for i in points.size():multi.set_instance_transform(i,points[i])
  multi.custom_aabb=AABB(Vector3(min_x-1,-1,min_z-1),Vector3(max_x-min_x+2,3,max_z-min_z+2))
  mesh.multimesh=multi
- var mat=CreatureSculpt.clay(Color.WHITE,0.,.95);mat.vertex_color_use_as_albedo=true;mesh.material_override=mat
+ var mat=StandardMaterial3D.new();mat.albedo_texture=RetroWorld.texture("detail_"+RetroWorld.region_key(region));mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+ mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_NEAREST;mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR;mat.alpha_scissor_threshold=.5
+ mat.cull_mode=BaseMaterial3D.CULL_DISABLED;mesh.material_override=mat
  mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  mesh.name="RegionalGroundCover";root.add_child(mesh)
 
 static func civic(root:Node3D,region:String,info:Dictionary,reserved:Array,footprints:Array):
- var t=RegionalArt.theme(region)
- var wall=Color(t.wall);var trim=Color(t.trim);var accent=Color(t.accent)
  var p=Vector3(-15,0,13)
  if not valid_site(p,2.7,reserved):p=Vector3(15,0,13)
  if not valid_site(p,2.7,reserved):return
  var feature=Node3D.new();feature.name="CivicLandmark_"+region;root.add_child(feature);feature.position=p
- var r=2.1
- # Broad, traversable courtyard around a truly solid central monument.
- var plaza=Art.shape(feature,Vector3(0,.028,0),Vector3(6.8,.055,6.8),Color.WHITE,"cylinder")
- plaza.material_override=DungeonArt.floor_material(region,wall.darkened(.13))
- match region:
-  "sahir":
-   # Caravanserai water basin, bright mosaic coping and real deep water.
-   var ring=Art.shape(feature,Vector3(0,.32,0),Vector3(4.0,.64,4.0),trim,"cylinder")
-   ring.material_override=Art.surface(wall,"stone",1)
-   var pool=Art.shape(feature,Vector3(0,.66,0),Vector3(3.42,.035,3.42),accent,"cylinder")
-   var water=ShaderMaterial.new();water.shader=load("res://assets/shaders/water.gdshader");water.set_shader_parameter("deep_color",Color("27696d"));water.set_shader_parameter("shallow_color",Color("75b9bb"));pool.material_override=water
-   RegionalArt.column(feature,Vector3.ZERO,2.5,.34,wall,trim)
-   var spout=Art.shape(feature,Vector3(0,2.45,0),Vector3(1.15,.20,1.15),accent,"cylinder")
-  "kharholt":
-   RegionalArt.solid(feature,Vector3(0,.42,0),Vector3(3.4,.84,3.3),wall)
-   CreatureSculpt.loft(feature,[[Vector3(0,.80,0),1.48,1.29],[Vector3(0,2.45,0),1.10,.93],[Vector3(0,3.2,0),.68,.66],[Vector3(0,5.4,0),.39,.40]],trim,8,.045,.15,.7,false)
-   var hearth=Art.box(feature,Vector3(0,1.45,1.09),Vector3(.98,.76,.22),accent);hearth.material_override=CreatureSculpt.clay(Color("f0a865"),.25,.45,.42)
-  "canopy":
-   LandscapeFlora.tree(feature,Vector3.ZERO,1.65)
-   for j in 6:
-    var a=j*TAU/6
-    CreatureSculpt.branch(feature,Vector3.ZERO,Vector3(cos(a)*1.8,.38,sin(a)*1.8),.30,.08,trim,Vector3(0,.24,0))
-    CompanionDesign.gem(feature,Vector3(cos(a)*1.1,.69,sin(a)*1.1),Vector3(.15,.24,.14),accent,.10)
-  "nivehold":
-   CreatureSculpt.loft(feature,[[Vector3(0,0,0),1.8,1.5],[Vector3(0,.5,0),1.47,1.37],[Vector3(0,2.0,0),.90,.80],[Vector3(0,4.3,0),.05,.05]],Color("adcfe0"),7,.07,.25,.42,false)
-   for j in 4:
-    var a=j*TAU/4
-    CompanionDesign.gem(feature,Vector3(sin(a)*1.15,1.25,cos(a)*1.15),Vector3(.30,.85,.28),Color("d1eff4"),.20)
-  "galecrest":
-   CreatureSculpt.loft(feature,[[Vector3(0,0,0),1.65,1.65],[Vector3(0,.4,0),1.40,1.4],[Vector3(0,3.8,0),.76,.76],[Vector3(0,4.9,0),.82,.82]],wall,12,.01,.1,.8)
-   Art.shape(feature,Vector3(0,5.0,0),Vector3(2.0,.28,2.0),trim,"cylinder")
-   CompanionDesign.gem(feature,Vector3(0,5.5,0),Vector3(.32,.55,.32),Color("fff1b5"),.36)
-   RegionalArt.roof_profile(feature,2.35,2.20,5.93,.72,Color(t.roof),trim,"gable")
-  "underdeep":
-   RegionalArt.solid(feature,Vector3(0,.45,0),Vector3(3.4,.9,3.4),wall)
-   for j in 5:
-    var a=j*TAU/5;CompanionDesign.gem(feature,Vector3(cos(a)*.79,1.58,sin(a)*.79),Vector3(.40,.9,.37),accent,.2)
-   CompanionDesign.gem(feature,Vector3(0,2.65,0),Vector3(.52,1.05,.48),accent.lightened(.12),.35)
-  "cinderfall":
-   RegionalLandscape.organic_rock(feature,Vector3.ZERO,Vector3(4.0,3.7,3.6),trim,"volcanic")
-   for j in 4:CompanionDesign.gem(feature,Vector3((j-1.5)*.68,1.0+j*.42,1.15),Vector3(.19,.52,.14),Color("ec9f61"),.30)
-  "mournglen":
-   RegionalArt.solid(feature,Vector3.ZERO+Vector3.UP*.22,Vector3(3.8,.44,3.7),trim)
-   for j in [-1,0,1]:
-    RegionalArt.column(feature,Vector3(j*1.05,.44,0),2.25+(.58 if j==0 else 0.),.29,wall,accent)
-    CompanionDesign.gem(feature,Vector3(j*1.05,2.65+(.58 if j==0 else 0.),0),Vector3(.16,.22,.15),accent,.12)
-  _:
-   RegionalArt.solid(feature,Vector3(0,.34,0),Vector3(3.85,.68,3.70),trim)
-   RegionalArt.arch(feature,Vector3(0,.68,0),2.18,3.50,.72,wall,trim,true)
-   var emblem=CompanionDesign.gem(feature,Vector3(0,3.75,0),Vector3(.34,.49,.23),accent,.23)
-   for s in [-1,1]:
-    RegionalArt.column(feature,Vector3(s*1.38,.68,0),3.1,.22,wall,accent)
+ # The mosaic is traversable exactly as its former circular foundation;
+ # only the center remains blocked. Distinct original monument art.
+ RetroWorld.ground_sprite(feature,"plaza_"+region,Vector3(0,.070,0),6.8,6.8)
+ RetroWorld.shadow(feature,Vector3(0,.086,0),4.10,3.65)
+ RetroWorld.sprite(feature,"monument_"+region,Vector3(0,0,1.28),4.45)
  Art.sign_(feature,Vector3(0,5.1,0),str(info.town))
- footprints.append({"center":p,"radius":Vector2(r,r)})
- CameraObstacles.box(feature,Vector3(0,1.5,0),Vector3(r*1.7,3.0,r*1.7))
+ footprints.append({"center":p,"radius":Vector2(2.1,2.1)})
+ CameraObstacles.box(feature,Vector3(0,1.5,0),Vector3(3.57,3.0,3.57))

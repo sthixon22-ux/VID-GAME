@@ -124,9 +124,6 @@ func _build() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
  if transitioning or options.active or auto_panel.active or dialogue.active: return
- if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-  yaw -= event.relative.x * 0.005 * UserSettings.camera_sensitivity
-  pitch = clampf(pitch - event.relative.y * 0.004 * UserSettings.camera_sensitivity, -1.1, -0.15)
  if not event is InputEventKey or not event.pressed or event.echo: return
  match event.keycode:
   KEY_E: interact()
@@ -152,8 +149,7 @@ func _process(delta: float) -> void:
  var direction := Vector3.ZERO
  var contact_from=hero.position
  if not options.active and not auto_panel.active and not dialogue.active:
-  var input := Vector3(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), 0, float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
-  direction = input.rotated(Vector3.UP, yaw).normalized()
+  direction=ExplorationMotion.input_direction()
   var next = hero.position + direction * (7.5 if Input.is_physical_key_pressed(KEY_SHIFT) else 4.3) * delta
   hero.position=ExplorationMotion.move(hero.position,next-hero.position,walkable)
   if direction.length() > 0:

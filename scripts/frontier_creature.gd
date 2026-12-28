@@ -28,6 +28,7 @@ func _ready():
  if kind in GUARDIANS and kind!="OathboundSpecter":
   native.scale=Vector3.ONE*(1.55 if kind in CONSTRUCTS else 1.75)
  elif kind=="StormRoc":native.scale=Vector3.ONE*1.22
+ if is_instance_valid(native.retro_sprite):native.retro_sprite.use_creature(kind)
  set_meta("creature_identity",kind)
 func motion(moving:bool,sprint:bool=false):
  if native and native.has_method("motion"):native.motion(moving,sprint)
